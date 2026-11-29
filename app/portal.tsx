@@ -62,18 +62,27 @@ function RegistrationBackground({ paused }: { paused: boolean }) {
  useEffect(() => {
   const player = video.current;
   if (!player) return;
+  const phone = window.matchMedia("(max-width: 640px)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   function syncPlayback() {
-   if (paused || reducedMotion.matches) player?.pause();
-   else void player?.play().catch(() => {});
+   if (!player) return;
+   const asset = phone.matches ? "registration-background-mobile" : "registration-background";
+   const source = `/videos/${asset}.mp4`;
+   player.poster = `/images/${asset}.webp`;
+   if (player.getAttribute("src") !== source) player.src = source;
+   if (paused || reducedMotion.matches) player.pause();
+   else void player.play().catch(() => {});
   }
   syncPlayback();
+  phone.addEventListener("change", syncPlayback);
   reducedMotion.addEventListener("change", syncPlayback);
-  return () => reducedMotion.removeEventListener("change", syncPlayback);
+  return () => {
+   phone.removeEventListener("change", syncPlayback);
+   reducedMotion.removeEventListener("change", syncPlayback);
+  };
  }, [paused]);
 
- return <video ref={video} className="registration-background" aria-hidden="true" muted playsInline loop preload="none"
-  poster="/images/registration-background.webp" src="/videos/registration-background.mp4"/>;
+ return <video ref={video} className="registration-background" aria-hidden="true" muted playsInline loop preload="none"/>;
 }
 function Field({label,icon,children}:{label:string;icon?:React.ReactNode;children:React.ReactNode}) {return <label className="field"><span>{label}</span><span className="input-wrap">{icon&&<span className="input-icon">{icon}</span>}{children}</span></label>;}
 function ProcurementField({buyer}:{buyer:Buyer|null}) {
