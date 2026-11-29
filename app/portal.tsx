@@ -8,7 +8,7 @@ import BuyerHubInsights from "@/app/buyer-hub-insights";
 import FurniturePreview from "@/app/furniture-preview";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, Building2, UserRound, Mail, Phone, Loader2, Menu, Download, BadgePercent, Pause, Play, X } from "lucide-react";
+import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, Building2, UserRound, Mail, Phone, Loader2, Download, BadgePercent, Pause, Play } from "lucide-react";
 import { initializeClientVisit, endClientVisit, finishClientPage, isInternalVisitExit, prepareAdminVisit, forgetClientContinuation } from "@/lib/client-visit";
 import { DOCUMENT_TYPES, isDocumentKind, type DocumentKind } from "@/lib/document-types";
 import DocumentRequests from "@/app/document-requests";
@@ -16,7 +16,8 @@ import CityField from "@/app/city-field";
 import AccountPanel from "@/app/account-panel";
 import {RadioGroup,RadioGroupItem} from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Sheet, SheetContent, SheetTitle, SheetClose } from "@/components/ui/sheet";
+import BuyerMenu, { ServiceIcon } from "@/app/buyer-menu";
+import { buyerDestination, navigation, paths } from "@/lib/buyer-navigation";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,33 +29,6 @@ import type { SiteSettings, SiteStore } from "@/lib/site-types";
 import { BRAND_NAME } from "@/lib/company";
 
 type ApiReply = { error?: string; next: string; buyer: Buyer | null; authenticated: boolean; hasAccount: boolean; orderId: string; total?: number; summary?: PriceQuote; pdfUrl?: string; notification?: string; customerNotification?: string; store?: SiteStore; isAdmin?: boolean };
-const navigation = [
- ["remise", "Remise d’achat"],
- ["imported", "Mobilier de bureaux importation haut de gamme"],
- ["moroccan", "Mobilier de bureaux marocain"],
- ["facture", "Demande de facture"],
- ["livraison", "Demande de bon de livraison"],
- ["echantillons", "Demande de bon de livraison des échantillons"],
- ...Object.entries(extraServices),
-];
-const serviceIcons: Record<string, string> = {
- remise: "remise-mark",
- imported: "imported",
- moroccan: "moroccan-chair",
- facture: "facture-mark",
- livraison: "livraison-mark",
- echantillons: "echantillons-mark",
- caution: "caution",
- references: "references",
- reglementation: "reglementation",
- echanges: "echanges",
- autres: "autres",
-};
-function ServiceIcon({id,size=40}:{id:string;size?:number}) {
- const icon = serviceIcons[id] ?? serviceIcons.facture;
- return <img className="service-asset-icon" src={`/images/service-${icon}.webp`} width={size} height={size} alt="" aria-hidden="true" style={{width:size,height:size}}/>;
-}
-const paths: Record<string,string> = {access:"/",register:"/inscription",hub:"/marches-publics",remise:"/remise",requests:"/demandes",facture:"/demandes?type=facture",livraison:"/demandes?type=livraison",echantillons:"/demandes?type=echantillons",imported:"/catalogue/bureau",moroccan:"/catalogue/maroc",...Object.fromEntries(Object.keys(extraServices).map(id=>[id,`/services/${id}`]))};
 async function api(action:string,data:Record<string,unknown>={}) {await initializeClientVisit();const r=await fetch("/api/tawzala",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...data})});const result=await r.json() as ApiReply;if(!r.ok)throw Object.assign(new Error(result.error||"La demande n’a pas pu être enregistrée."),{status:r.status});return result;}
 function Brand({name=BRAND_NAME}:{name?:string}) {
  return <span className="brand"><img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/><span className="brand-word">{name}</span></span>;
@@ -133,13 +107,13 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const remiseRate=store.settings.remiseRate, brandName=BRAND_NAME;
  const router=useRouter(); const [screen,setScreen]=useState(initialScreen),[buyer,setBuyer]=useState<Buyer|null>(null),[authenticated,setAuthenticated]=useState(false),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const [receipt,setReceipt]=useState<{orderId:string;total?:number;discount?:number;pdfUrl?:string;customerNotification?:string}|null>(null);
- const [passwordVisible,setPasswordVisible]=useState(false),[menuOpen,setMenuOpen]=useState(false);
+ const [passwordVisible,setPasswordVisible]=useState(false);
  const [amount,setAmount]=useState("0");
  const [hasAccount,setHasAccount]=useState(false),[accountMode,setAccountMode]=useState<"signup"|"signin">(initialAccountMode),[accountPasswordVisible,setAccountPasswordVisible]=useState(false);
  const [paymentMethod,setPaymentMethod]=useState("");
  const authEpoch=useRef(0),submissionKey=useRef<string|null>(null);
  const calculation=useMemo(()=>{const value=Number(amount.replace(",","."));if(!amount.trim()||value===0)return {amount:0,rate:remiseRate,discount:0,net:0};try{return calculateRemise(value,remiseRate);}catch{return null;}},[amount,remiseRate]);
- function go(next:string,entry?:"signup"|"signin"){if(next==="imported"||next==="moroccan"){setMenuOpen(false);router.push(paths[next]+"?depuis=services");return;}if(isDocumentKind(next))setDocumentKind(next);else if(next==="requests")setDocumentKind(null);setScreen(isDocumentKind(next)?"requests":next);setError("");setMenuOpen(false);if(next==="remise")submissionKey.current=null;if(entry)setAccountMode(entry);router.push(paths[next]+(next==="register"&&entry==="signin"?"?mode=connexion":""));window.scrollTo({top:0,behavior:"instant"});}
+ function go(next:string,entry?:"signup"|"signin"){if(paths[next].startsWith("/catalogue/")){router.push(buyerDestination(next));return;}if(isDocumentKind(next))setDocumentKind(next);else if(next==="requests")setDocumentKind(null);setScreen(isDocumentKind(next)?"requests":next);setError("");if(next==="remise")submissionKey.current=null;if(entry)setAccountMode(entry);router.push(paths[next]+(next==="register"&&entry==="signin"?"?mode=connexion":""));window.scrollTo({top:0,behavior:"instant"});}
  useEffect(()=>{setDocumentKind(initialDocumentKind);},[initialDocumentKind]);
  useEffect(()=>{setScreen(initialScreen);setError("");window.scrollTo({top:0,behavior:"instant"});},[initialScreen]);
  useEffect(()=>{if(initialScreen==="register"){setAccountMode(initialAccountMode);setAccountPasswordVisible(false);}},[initialScreen,initialAccountMode]);
@@ -147,7 +121,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  useEffect(()=>{if(!ready||screen==="access")return;if(!authenticated){router.replace("/");setScreen("access");}else if(!buyer&&screen!=="register"){setAccountMode("signin");router.replace("/inscription?mode=connexion");setScreen("register");}else if(buyer&&!hasAccount&&screen!=="register"){router.replace("/inscription");setScreen("register");}else if(buyer&&hasAccount&&screen==="register"){router.replace("/marches-publics");setScreen("hub");}},[ready,authenticated,buyer,hasAccount,screen,router]);
  useEffect(()=>{document.title=brandName+" | Acheteur public";},[brandName]);
  useEffect(()=>{const c=(document as unknown as {modelContext?:{registerTool:(tool:unknown,options:{signal:AbortSignal})=>Promise<void>|void}}).modelContext;if(!c?.registerTool||screen!=="remise")return;const life=new AbortController();Promise.resolve(c.registerTool({name:"calculate_bdg_remise",title:"Calculer une remise",description:"Calcule une remise et met à jour le calcul affiché. N’envoie aucune demande.",inputSchema:{type:"object",properties:{amount:{type:"number",exclusiveMinimum:0,maximum:1e10}},required:["amount"],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:async(input:unknown)=>{const d=input as {amount:number};if(typeof d.amount!=="number")throw new Error("Montant numérique obligatoire.");const result=calculateRemise(d.amount,remiseRate);setAmount(String(d.amount));submissionKey.current=null;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return result;}},{signal:life.signal})).catch(()=>{});return()=>life.abort();},[screen,remiseRate]);
- function clearPrivateSpace(){authEpoch.current++;setReady(true);setBusy(false);setBuyer(null);setAuthenticated(false);setHasAccount(false);setAccountOpen(false);setMenuOpen(false);setReceipt(null);setAmount("0");setPaymentMethod("");setPasswordVisible(false);setAccountPasswordVisible(false);submissionKey.current=null;setStore(value=>({...value,products:[]}));setScreen("access");setError("");}
+ function clearPrivateSpace(){authEpoch.current++;setReady(true);setBusy(false);setBuyer(null);setAuthenticated(false);setHasAccount(false);setAccountOpen(false);setReceipt(null);setAmount("0");setPaymentMethod("");setPasswordVisible(false);setAccountPasswordVisible(false);submissionKey.current=null;setStore(value=>({...value,products:[]}));setScreen("access");setError("");}
  useEffect(()=>{
   function leave(){if(isInternalVisitExit())return;flushSync(clearPrivateSpace);finishClientPage();}
   function restore(event:PageTransitionEvent){if(event.persisted){flushSync(()=>{clearPrivateSpace();setReady(false);});router.replace("/");void endClientVisit().then(()=>initializeClientVisit()).then(()=>setReady(true)).catch(error=>{setReady(true);setError((error as Error).message);});}}
@@ -199,7 +173,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
     event.currentTarget.animate?.([{transform:"scale(.9)"},{transform:"translateY(-3px) scale(1.1)"},{transform:"none"}],{duration:260,easing:"ease-out"});
    }
    go(id);
-  }}><ServiceIcon id={id}/></button></TooltipTrigger><TooltipContent side="bottom" sideOffset={10}>{label}</TooltipContent></Tooltip>)}</nav><div className="header-actions"><button className="user-name account-trigger" onClick={()=>setAccountOpen(true)} disabled={!buyer||!hasAccount} aria-label="Ouvrir mon compte"><UserRound size={16}/><span>{buyer?.name.split(" ")[0]}</span></button><button className="icon-button logout-desktop" aria-label="Se déconnecter" onClick={logout} disabled={busy}><LogOut size={19}/></button><button className="icon-button mobile-toggle" aria-label="Ouvrir le menu" onClick={()=>setMenuOpen(true)}><Menu size={23}/></button></div></>}</header>
+  }}><ServiceIcon id={id}/></button></TooltipTrigger><TooltipContent side="bottom" sideOffset={10}>{label}</TooltipContent></Tooltip>)}</nav><div className="header-actions"><button className="user-name account-trigger" onClick={()=>setAccountOpen(true)} disabled={!buyer||!hasAccount} aria-label="Ouvrir mon compte"><UserRound size={16}/><span>{buyer?.name.split(" ")[0]}</span></button><button className="icon-button logout-desktop" aria-label="Se déconnecter" onClick={logout} disabled={busy}><LogOut size={19}/></button><BuyerMenu current={screen==="requests"?(documentKind ?? "requests"):screen} onNavigate={go} onLogout={logout} busy={busy}/></div></>}</header>
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="access"&&<FurniturePreview/>}
   {screen==="register"&&<RegistrationBackground paused={welcomePaused}/>}
@@ -301,21 +275,6 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  </main>}
  <footer className="site-footer page-width"><Brand name={brandName}/><div className="footer-copyright"><span>© {new Date().getFullYear()} {brandName}</span>{screen==="hub"&&<a className="hub-admin-access" href="/admin" onClick={prepareAdminVisit} aria-label="Espace admin" title="Espace admin"><ShieldCheck size={12}/></a>}</div><button className="text-button" onClick={logout} disabled={busy}><LogOut size={15}/>Se déconnecter</button></footer></>}</div>}
  {buyer&&hasAccount&&<AccountPanel open={accountOpen} onOpenChange={setAccountOpen} buyer={buyer} onChangePassword={async values=>{const epoch=authEpoch.current;const d=await api("account-password",values);if(epoch!==authEpoch.current)return;if(d.buyer)setBuyer(d.buyer);setHasAccount(!!d.hasAccount);}}/>}
- <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-  <SheetContent className="buyer-mobile-menu" showCloseButton={false} aria-describedby={undefined}>
-   <SheetClose className="buyer-mobile-menu-close" aria-label="Fermer le menu"><X size={18} aria-hidden="true"/></SheetClose>
-   <SheetTitle className="buyer-mobile-menu-brand"><Brand name={brandName}/></SheetTitle>
-   <nav className="buyer-mobile-menu-nav" aria-label="Services BDG">
-    {navigation.map(([id,label])=><button key={id} type="button" className="buyer-mobile-menu-row" aria-current={(screen==="requests"?documentKind:screen)===id?"page":undefined} onClick={()=>go(id)}>
-     <span className="buyer-mobile-menu-icon" aria-hidden="true"><ServiceIcon id={id} size={32}/></span>
-     <span>{label}</span><ChevronRight size={16} aria-hidden="true"/>
-    </button>)}
-   </nav>
-   <div className="buyer-mobile-menu-footer">
-    <button type="button" className="buyer-mobile-menu-row" onClick={()=>{setMenuOpen(false);void logout();}} disabled={busy}><LogOut size={18} aria-hidden="true"/><span>Se déconnecter</span></button>
-   </div>
-  </SheetContent>
- </Sheet>
  <Dialog open={!!receipt} onOpenChange={o=>!o&&setReceipt(null)}><DialogContent className="receipt-dialog"><div className="receipt-icon"><CheckCircle2 size={33}/></div><DialogTitle>Votre demande est enregistrée.</DialogTitle><DialogDescription>{receipt?.customerNotification==="sent"?"Un email de confirmation avec les informations de votre demande et le PDF a été envoyé à votre email de contact.":"Votre demande est enregistrée. L’envoi de votre confirmation par email n’a pas encore été confirmé. Vous pouvez télécharger votre PDF ici."}</DialogDescription><div className="receipt-reference"><span>Référence de votre demande</span><strong>{receipt?.orderId}</strong></div>{receipt?.total!==undefined&&<div className="receipt-total"><span>Remise d’achat enregistrée</span><strong>{money(receipt.discount||0)}</strong><small>Prix après remise : {money(receipt.total)}</small></div>}{receipt&&<p className="receipt-deadline">Le versement de votre remise d’achat est prévu sous 24 heures via le service choisi.</p>}{receipt?.pdfUrl&&<a className="primary-button pdf-download" href={receipt.pdfUrl} download><Download size={18}/>Télécharger le PDF</a>}<button className="secondary-button" onClick={()=>setReceipt(null)}>Continuer</button></DialogContent></Dialog>
  </TooltipProvider></>;
 }

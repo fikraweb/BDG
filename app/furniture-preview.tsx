@@ -18,7 +18,7 @@ function FurniturePhoto({ photo }: { photo: PreviewPhoto }) {
 }
 
 export function CatalogueBackLink({ fromServices }: { fromServices: boolean }) {
-  return <a className="furniture-catalogue-back" href={fromServices ? "/marches-publics" : "/"} onClick={fromServices ? prepareCatalogueReturn : undefined}>
+  return <a className="furniture-catalogue-back" href={fromServices ? "/marches-publics" : "/"} onClick={fromServices ? () => prepareCatalogueReturn() : undefined}>
     <ArrowLeft size={18} aria-hidden="true"/>{fromServices ? "Retour aux services" : "Retour à l’accès"}
   </a>;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import BuyerMenu from "@/app/buyer-menu";
 import { CatalogueBackLink, FurnitureGallery } from "@/app/furniture-preview";
 import { furnitureCategories } from "@/lib/furniture-preview";
 
@@ -21,6 +22,7 @@ export default async function FurnitureCatalogue({ params, searchParams }: PageP
   const { depuis } = await searchParams;
 
   return <main className="furniture-catalogue bdg-themed">
+    {depuis === "services" && <div className="furniture-catalogue-toolbar"><BuyerMenu current={{ bureau: "imported", maroc: "moroccan", chine: "china" }[current.id] ?? ""}/></div>}
     <header className="furniture-catalogue-hero">
       <div className="furniture-catalogue-body">
         <CatalogueBackLink fromServices={depuis === "services"}/>

@@ -1,12 +1,14 @@
 "use client";
 
+import { isBuyerReturnPath } from "@/lib/buyer-navigation";
+
 const CONTINUATION = "tawzala:internal-visit";
 const VISIT = "tawzala:current-visit";
 let initialization: Promise<void> | null = null;
 let internalExit = false;
 let adminEntered = false;
 let buyerReturnAllowed = false;
-type Continuation = { route: "/admin" | "/marches-publics"; expiresAt: number };
+type Continuation = { route: string; expiresAt: number };
 type Visit = { expiresAt: number };
 function readVisit(): Visit | null {
   try {
@@ -23,7 +25,7 @@ export function isReload() { return window.performance.getEntriesByType?.("navig
 function readContinuation(): Continuation | null {
   try {
     const value = JSON.parse(sessionStorage.getItem(CONTINUATION) || "null");
-    return value && ["/admin", "/marches-publics"].includes(value.route) && Number.isFinite(value.expiresAt) && value.expiresAt > Date.now() ? value : null;
+    return value && (value.route === "/admin" || isBuyerReturnPath(value.route)) && Number.isFinite(value.expiresAt) && value.expiresAt > Date.now() ? value : null;
   } catch { return null; }
 }
 function forgetContinuation() { try { sessionStorage.removeItem(CONTINUATION); } catch { /* A fresh login is the safe fallback. */ } }
@@ -35,7 +37,7 @@ export function initializeClientVisit() {
   if (!initialization) {
     const continuation = readContinuation();
     forgetContinuation();
-    const returning = continuation?.route === "/marches-publics" && window.location.pathname === continuation.route;
+    const returning = continuation?.route !== "/admin" && window.location.pathname === continuation?.route;
     // Only a reload of this tab or an explicit admin return keeps the visit.
     // The marker contains no credentials; the server still validates its cookie.
     const reloading = isReload() && readVisit() !== null;
@@ -76,9 +78,10 @@ export function finishClientPage() {
   internalExit = false;
 }
 
-export function prepareCatalogueReturn() {
-  if (!readVisit()) return;
+export function prepareCatalogueReturn(href = "/marches-publics") {
+  const route = href.split("?")[0];
+  if (!isBuyerReturnPath(route) || !readVisit()) return;
   try {
-    sessionStorage.setItem(CONTINUATION, JSON.stringify({ route: "/marches-publics", expiresAt: Date.now() + 120000 }));
+    sessionStorage.setItem(CONTINUATION, JSON.stringify({ route, expiresAt: Date.now() + 120000 }));
   } catch { /* The access gate handles a fresh visit. */ }
 }
