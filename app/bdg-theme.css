@@ -137,7 +137,6 @@ body:has(.buyer-workspace, .admin-shell.bdg-themed) :is([data-slot="dialog-conte
 
 .furniture-catalogue.bdg-themed .furniture-catalogue-hero { border-bottom-color: var(--bdg-panel-edge); }
 .furniture-catalogue.bdg-themed p { color: var(--bdg-soft-text); }
-.furniture-catalogue.bdg-themed .furniture-preview-photo figcaption { border-top-color: #dec79e; }
 
 @media (prefers-reduced-motion: no-preference) {
   .buyer-workspace > main,
@@ -539,17 +538,28 @@ body:has(.admin-dashboard) .document-editor-dialog .document-form-grid :is(input
 @media (max-width: 1100px) {
   .buyer-workspace .service-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.buyer-mobile-menu-trigger { display: none; }
+.buyer-mobile-toolbar { display: none; }
 @media (max-width: 760px) {
   .buyer-page-layout { grid-template-columns: minmax(0, 1fr); }
   .buyer-page-layout > .buyer-sidebar { display: none; }
+  .buyer-mobile-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px 0;
+  }
+  .buyer-mobile-home-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    filter: drop-shadow(1px 3px 0 #4b2c12) drop-shadow(2px 7px 6px #000a);
+  }
   .buyer-mobile-menu-trigger {
     display: inline-flex;
     justify-self: start;
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    margin: 12px 0 0 12px;
     padding: 6px 12px;
     border: 1px solid #dabc796e;
     border-radius: 9px;
@@ -748,3 +758,47 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .procurement-reader-scroll .procurement-page-pending { display: none; }
 .procurement-reader-status { padding: 12px; }
 .procurement-sources { margin-top: 20px; }
+
+
+.furniture-catalogue .furniture-preview-photo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+.furniture-card-caption {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-top: 1px solid #dec79e;
+  overflow-wrap: anywhere;
+}
+.furniture-card-caption strong { margin-top: auto; font-variant-numeric: tabular-nums; }
+.furniture-preview-photo:focus-visible { outline: 2px solid var(--bdg-gold); outline-offset: 3px; }
+[data-slot="dialog-content"].furniture-product-dialog {
+  max-width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: clamp(14px, 4vw, 24px);
+  background: #fff8e9;
+  color: #19392e;
+}
+.furniture-product-dialog [data-slot="dialog-title"] { padding-inline-end: 24px; }
+.furniture-product-dialog img {
+  width: 100%;
+  max-height: 62dvh;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f3eee3;
+}
+.furniture-product-price { font-size: 1.15rem; }
+@media (max-width: 760px) {
+  .furniture-catalogue .furniture-preview-photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(5px, 2vw, 12px);
+  }
+  .furniture-catalogue .furniture-preview-photo { border-radius: 8px; }
+  .furniture-card-caption { padding: 6px 4px; font-size: clamp(.67rem, 2.5vw, .875rem); line-height: 1.3; }
+}

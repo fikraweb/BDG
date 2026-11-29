@@ -3,17 +3,31 @@
 import { useState } from "react";
 import { ArrowLeft, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { money } from "@/lib/catalog";
 import { furnitureCategories, type PreviewPhoto } from "@/lib/furniture-preview";
 
 function FurniturePhoto({ photo }: { photo: PreviewPhoto }) {
   const [failed, setFailed] = useState(false);
-  const displayed = failed ? photo.fallback : photo;
+  const displayed = failed ? photo.fallback ?? photo : photo;
+  const price = money(displayed.price);
 
-  return <figure className="furniture-preview-photo">
-    {displayed && <img src={displayed.image} alt={displayed.label} loading="lazy" onError={() => setFailed(true)}/>}
-    {displayed && <figcaption>{money(displayed.price)}</figcaption>}
-  </figure>;
+  return <Dialog>
+    <DialogTrigger asChild>
+      <button type="button" className="furniture-preview-photo">
+        <img src={displayed.image} alt="" loading="lazy" onError={() => setFailed(true)}/>
+        <span className="furniture-card-caption">
+          <span>{displayed.label}</span>
+          <strong>{price}</strong>
+        </span>
+      </button>
+    </DialogTrigger>
+    <DialogContent className="furniture-product-dialog" aria-describedby={undefined}>
+      <DialogTitle>{displayed.label}</DialogTitle>
+      <img src={displayed.image} alt={displayed.label} onError={() => setFailed(true)}/>
+      <strong className="furniture-product-price">{price}</strong>
+    </DialogContent>
+  </Dialog>;
 }
 
 export function CatalogueContent({ category, onReturn }: {

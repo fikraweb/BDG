@@ -54,9 +54,12 @@ export default function BuyerMenu(props: BuyerMenuProps) {
   return <>
     <BuyerSidebar {...props}/>
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <button type="button" className="buyer-mobile-menu-trigger"><Menu size={20} aria-hidden="true"/>Menu</button>
-      </SheetTrigger>
+      <div className="buyer-mobile-toolbar">
+        <SheetTrigger asChild>
+          <button type="button" className="buyer-mobile-menu-trigger"><Menu size={20} aria-hidden="true"/>Menu</button>
+        </SheetTrigger>
+        {props.current === "hub" && <img className="buyer-mobile-home-logo" src="/images/bdg-logo.webp" width={56} height={56} alt={BRAND_NAME}/>}
+      </div>
       <SheetContent side="left" className="buyer-mobile-drawer" showCloseButton={false} aria-describedby={undefined}>
         <SheetTitle className="sr-only">Menu des services BDG</SheetTitle>
         <SheetClose className="buyer-mobile-drawer-close" aria-label="Fermer le menu"><X size={20} aria-hidden="true"/></SheetClose>
