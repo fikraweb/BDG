@@ -538,10 +538,29 @@ body:has(.admin-dashboard) .document-editor-dialog .document-form-grid :is(input
 @media (max-width: 1100px) {
   .buyer-workspace .service-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.buyer-mobile-toolbar { display: none; }
+.buyer-mobile-toolbar, .buyer-mobile-home-shortcut { display: none; }
 @media (max-width: 760px) {
   .buyer-page-layout { grid-template-columns: minmax(0, 1fr); }
   .buyer-page-layout > .buyer-sidebar { display: none; }
+  .buyer-mobile-home-shortcut {
+    position: fixed;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border: 1px solid #dabc79;
+    border-radius: 50%;
+    background: #143c2d;
+    color: #f6d89b;
+    box-shadow: 0 4px 16px #0006;
+  }
+  .buyer-mobile-home-shortcut:focus-visible { outline: 2px solid #f1d294; outline-offset: 3px; }
+  .buyer-page-layout:has(> .buyer-mobile-home-shortcut) .site-footer {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
   .buyer-mobile-toolbar {
     display: flex;
     align-items: center;

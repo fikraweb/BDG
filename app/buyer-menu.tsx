@@ -53,6 +53,9 @@ export default function BuyerMenu(props: BuyerMenuProps) {
 
   return <>
     <BuyerSidebar {...props}/>
+    {props.current !== "hub" && <button type="button" className="buyer-mobile-home-shortcut" aria-label="Retour à l’accueil des services" onClick={() => props.onNavigate("hub")}>
+      <House size={23} aria-hidden="true"/>
+    </button>}
     <Sheet open={open} onOpenChange={setOpen}>
       <div className="buyer-mobile-toolbar">
         <SheetTrigger asChild>
