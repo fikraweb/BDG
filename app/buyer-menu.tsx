@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, FileText, House, LogOut } from "lucide-react";
+import { ChevronRight, FileText, House, LogOut, UserRound } from "lucide-react";
 import { buyerDestination, navigation } from "@/lib/buyer-navigation";
 import { prepareCatalogueReturn } from "@/lib/client-visit";
 import { BRAND_NAME } from "@/lib/company";
@@ -31,18 +31,29 @@ export function ServiceIcon({id,size=40}:{id:string;size?:number}) {
  </span>;
 }
 
-export default function BuyerMenu({ current, onNavigate, onLogout, busy }: {
+export default function BuyerMenu({ current, onNavigate, onAccount, onLogout, busy }: {
   current: string;
   onNavigate?: (id: string) => void;
+  onAccount?: () => void;
   onLogout?: () => Promise<void>;
   busy?: boolean;
 }) {
   return <aside className="buyer-sidebar">
-    <div className="buyer-sidebar-brand">
-      <img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/>
-      <span>{BRAND_NAME}</span>
-    </div>
+    <a className="buyer-sidebar-brand" href={buyerDestination("hub")} aria-label={BRAND_NAME + " — Accueil des services"} onClick={event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (onNavigate) {
+        event.preventDefault();
+        onNavigate("hub");
+      } else {
+        prepareCatalogueReturn();
+      }
+    }}>
+      <img className="brand-logo" src="/images/bdg-logo.webp" width={88} height={88} alt=""/>
+    </a>
     <nav className="buyer-sidebar-nav" aria-label="Services BDG">
+      {onAccount && <button type="button" className="buyer-sidebar-row" onClick={onAccount}>
+        <span className="buyer-sidebar-icon"><UserRound size={18} aria-hidden="true"/></span><span>Mon compte</span>
+      </button>}
       {menuEntries.map(([id, label]) => {
         const href = buyerDestination(id);
         const row = <>

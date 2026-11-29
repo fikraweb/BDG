@@ -18,7 +18,6 @@ import {RadioGroup,RadioGroupItem} from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import BuyerMenu, { ServiceIcon } from "@/app/buyer-menu";
 import { buyerDestination, navigation, paths } from "@/lib/buyer-navigation";
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
@@ -163,17 +162,11 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const { brandText, welcomeText, flags } = store.settings.accessBanners;
  const access=screen==="access"||screen==="register";
 
- return <><TooltipProvider delayDuration={180}><Toaster position="top-center" theme="light"/><header className={`site-header${access?" access-header access-header-emblem":" buyer-header"}`}>{access?<>
+ return <><Toaster position="top-center" theme="light"/>
+ {access&&<header className="site-header access-header access-header-emblem">
   <FlagStrip flags={flags} paused={welcomePaused}/>
   <AccessStrip label={brandText} paused={welcomePaused}><Brand name={brandText}/></AccessStrip>
- </>:<>
-  <button className="brand-link" onClick={()=>go(authenticated&&buyer?"hub":"access")} aria-label={brandName+" — Accueil"}><Brand name={brandName}/></button>
-  <nav className="desktop-nav" aria-label="Navigation principale">{navigation.map(([id,label])=><Tooltip key={id}><TooltipTrigger asChild><button className={(screen==="requests"?documentKind:screen)===id?"active":""} aria-label={label} aria-current={(screen==="requests"?documentKind:screen)===id?"page":undefined} onClick={event=>{
-   if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    event.currentTarget.animate?.([{transform:"scale(.9)"},{transform:"translateY(-3px) scale(1.1)"},{transform:"none"}],{duration:260,easing:"ease-out"});
-   }
-   go(id);
-  }}><ServiceIcon id={id}/></button></TooltipTrigger><TooltipContent side="bottom" sideOffset={10}>{label}</TooltipContent></Tooltip>)}</nav><div className="header-actions"><button className="user-name account-trigger" onClick={()=>setAccountOpen(true)} disabled={!buyer||!hasAccount} aria-label="Ouvrir mon compte"><UserRound size={16}/><span>{buyer?.name.split(" ")[0]}</span></button><button className="icon-button logout-desktop" aria-label="Se déconnecter" onClick={logout} disabled={busy}><LogOut size={19}/></button></div></>}</header>
+ </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="access"&&<FurniturePreview/>}
   {screen==="register"&&<RegistrationBackground paused={welcomePaused}/>}
@@ -241,7 +234,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   </footer>}
 
  </main>:<div className="bdg-themed buyer-workspace">{!ready||!buyer?<main className="page-width loading-page"><Skeleton className="h-12 w-72 mb-8"/><Skeleton className="h-72 w-full"/><p>Chargement de votre espace…</p>{error&&<p role="alert">{error}</p>}</main>:<div className="buyer-page-layout">
- <BuyerMenu current={screen==="requests"?(documentKind ?? "requests"):screen} onNavigate={go} onLogout={logout} busy={busy}/>
+ <BuyerMenu current={screen==="requests"?(documentKind ?? "requests"):screen} onNavigate={go} onAccount={hasAccount?()=>setAccountOpen(true):undefined} onLogout={logout} busy={busy}/>
  <div className="buyer-page-content">
  {screen==="hub"&&<main className="page-width hub-page compact-hub"><h1 className="sr-only">Services BDG</h1>
   <RemiseTicker rate={remiseRate}/>
@@ -278,5 +271,5 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  <footer className="site-footer page-width"><Brand name={brandName}/><div className="footer-copyright"><span>© {new Date().getFullYear()} {brandName}</span>{screen==="hub"&&<a className="hub-admin-access" href="/admin" onClick={prepareAdminVisit} aria-label="Espace admin" title="Espace admin"><ShieldCheck size={12}/></a>}</div><button className="text-button" onClick={logout} disabled={busy}><LogOut size={15}/>Se déconnecter</button></footer></div></div>}</div>}
  {buyer&&hasAccount&&<AccountPanel open={accountOpen} onOpenChange={setAccountOpen} buyer={buyer} onChangePassword={async values=>{const epoch=authEpoch.current;const d=await api("account-password",values);if(epoch!==authEpoch.current)return;if(d.buyer)setBuyer(d.buyer);setHasAccount(!!d.hasAccount);}}/>}
  <Dialog open={!!receipt} onOpenChange={o=>!o&&setReceipt(null)}><DialogContent className="receipt-dialog"><div className="receipt-icon"><CheckCircle2 size={33}/></div><DialogTitle>Votre demande est enregistrée.</DialogTitle><DialogDescription>{receipt?.customerNotification==="sent"?"Un email de confirmation avec les informations de votre demande et le PDF a été envoyé à votre email de contact.":"Votre demande est enregistrée. L’envoi de votre confirmation par email n’a pas encore été confirmé. Vous pouvez télécharger votre PDF ici."}</DialogDescription><div className="receipt-reference"><span>Référence de votre demande</span><strong>{receipt?.orderId}</strong></div>{receipt?.total!==undefined&&<div className="receipt-total"><span>Remise d’achat enregistrée</span><strong>{money(receipt.discount||0)}</strong><small>Prix après remise : {money(receipt.total)}</small></div>}{receipt&&<p className="receipt-deadline">Le versement de votre remise d’achat est prévu sous 24 heures via le service choisi.</p>}{receipt?.pdfUrl&&<a className="primary-button pdf-download" href={receipt.pdfUrl} download><Download size={18}/>Télécharger le PDF</a>}<button className="secondary-button" onClick={()=>setReceipt(null)}>Continuer</button></DialogContent></Dialog>
- </TooltipProvider></>;
+ </>;
 }
