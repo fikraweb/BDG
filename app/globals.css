@@ -830,3 +830,9 @@
   }
   .access-minimal .access-emblem-footer a { display: none; }
 }
+
+@media (width > 640px) {
+  .access-emblem.access-minimal .access-card {
+    transform: translateX(calc(-1 * clamp(28px, 7vw, 96px)));
+  }
+}
