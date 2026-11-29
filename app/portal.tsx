@@ -279,7 +279,6 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   </AccessStrip>
   {screen==="access"&&<footer className="access-emblem-footer">
    <span>© {new Date().getFullYear()} {brandName}</span>
-   <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Morocco_(simple).svg" target="_blank" rel="noreferrer">Crédits de l’emblème</a>
   </footer>}
 
  </main>:<div className="bdg-themed buyer-workspace">{!ready||!buyer?<main className="page-width loading-page"><Skeleton className="h-12 w-72 mb-8"/><Skeleton className="h-72 w-full"/><p>Chargement de votre espace…</p>{error&&<p role="alert">{error}</p>}</main>:<div className="buyer-page-layout">

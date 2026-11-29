@@ -828,11 +828,21 @@
     justify-content: flex-end;
     padding-bottom: 12px;
   }
-  .access-minimal .access-emblem-footer a { display: none; }
 }
 
 @media (width > 640px) {
-  .access-emblem.access-minimal .access-card {
-    transform: translateX(calc(-1 * clamp(28px, 7vw, 96px)));
+  .access-layout.access-emblem.access-minimal {
+    background: #0a1927;
+  }
+  .access-layout.access-emblem.access-minimal::before {
+    inset-inline-start: 34%;
+    background:
+      linear-gradient(90deg, #0a1927, transparent 24%),
+      url("/images/access-cover-desktop.webp") left center / cover no-repeat;
+  }
+  .access-emblem.access-minimal .access-form-panel {
+    max-width: none;
+    align-items: flex-start;
+    padding-inline-start: clamp(32px, 11vw, 170px);
   }
 }
