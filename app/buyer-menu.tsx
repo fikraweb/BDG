@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ChevronRight, FileText, House, LogOut, UserRound } from "lucide-react";
 import { buyerDestination, navigation } from "@/lib/buyer-navigation";
 import { prepareCatalogueReturn } from "@/lib/client-visit";
@@ -38,6 +39,30 @@ export default function BuyerMenu({ current, onNavigate, onAccount, onLogout, bu
   onLogout?: () => Promise<void>;
   busy?: boolean;
 }) {
+  const navigationRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const menu = navigationRef.current;
+    const active = menu?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!menu || !active) return;
+    const reveal = () => {
+      const visible = menu.getBoundingClientRect();
+      const row = active.getBoundingClientRect();
+      const left = visible.left + menu.clientLeft;
+      const top = visible.top + menu.clientTop;
+      const right = left + menu.clientWidth;
+      const bottom = top + menu.clientHeight;
+      if (row.left < left) menu.scrollLeft += row.left - left;
+      else if (row.right > right) menu.scrollLeft += row.right - right;
+      if (row.top < top) menu.scrollTop += row.top - top;
+      else if (row.bottom > bottom) menu.scrollTop += row.bottom - bottom;
+    };
+    const observer = new ResizeObserver(reveal);
+    observer.observe(menu);
+    reveal();
+    return () => observer.disconnect();
+  }, [current]);
+
   return <aside className="buyer-sidebar">
     <a className="buyer-sidebar-brand" href={buyerDestination("hub")} aria-label={BRAND_NAME + " — Accueil des services"} onClick={event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -50,7 +75,7 @@ export default function BuyerMenu({ current, onNavigate, onAccount, onLogout, bu
     }}>
       <img className="brand-logo" src="/images/bdg-logo.webp" width={88} height={88} alt=""/>
     </a>
-    <nav className="buyer-sidebar-nav" aria-label="Services BDG">
+    <nav ref={navigationRef} className="buyer-sidebar-nav" aria-label="Services BDG">
       {onAccount && <button type="button" className="buyer-sidebar-row" onClick={onAccount}>
         <span className="buyer-sidebar-icon"><UserRound size={18} aria-hidden="true"/></span><span>Mon compte</span>
       </button>}

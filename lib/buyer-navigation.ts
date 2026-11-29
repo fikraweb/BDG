@@ -21,3 +21,19 @@ export function isBuyerReturnPath(path: string) {
   return Object.entries(paths).some(([id, href]) =>
     id !== "access" && id !== "register" && !href.startsWith("/catalogue/") && href.split("?")[0] === path);
 }
+
+export function buyerCatalogueId(id: string) {
+  const href = paths[id];
+  return href?.startsWith("/catalogue/") ? href.slice("/catalogue/".length) : undefined;
+}
+
+export function buyerPageId(pathname: string, search: URLSearchParams) {
+  if (pathname === paths.requests) {
+    const type = search.get("type");
+    return type === "facture" || type === "livraison" || type === "echantillons" ? type : "requests";
+  }
+  return Object.keys(paths).find(id => {
+    if (id === "access" || id === "register" || paths[id] !== pathname) return false;
+    return !buyerCatalogueId(id) || search.get("depuis") === "services";
+  });
+}

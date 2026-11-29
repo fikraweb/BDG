@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ArrowLeft, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { prepareCatalogueReturn } from "@/lib/client-visit";
 import { money } from "@/lib/catalog";
 import { furnitureCategories, type PreviewPhoto } from "@/lib/furniture-preview";
 
@@ -17,10 +16,24 @@ function FurniturePhoto({ photo }: { photo: PreviewPhoto }) {
   </figure>;
 }
 
-export function CatalogueBackLink({ fromServices }: { fromServices: boolean }) {
-  return <a className="furniture-catalogue-back" href={fromServices ? "/marches-publics" : "/"} onClick={fromServices ? () => prepareCatalogueReturn() : undefined}>
-    <ArrowLeft size={18} aria-hidden="true"/>{fromServices ? "Retour aux services" : "Retour à l’accès"}
-  </a>;
+export function CatalogueContent({ category, onReturn }: {
+  category: typeof furnitureCategories[number];
+  onReturn?: () => void;
+}) {
+  return <main className="furniture-catalogue bdg-themed">
+    <header className="furniture-catalogue-hero">
+      <div className="furniture-catalogue-body">
+        {onReturn
+          ? <button type="button" className="furniture-catalogue-back" onClick={onReturn}><ArrowLeft size={18} aria-hidden="true"/>Retour aux services</button>
+          : <a className="furniture-catalogue-back" href="/"><ArrowLeft size={18} aria-hidden="true"/>Retour à l’accès</a>}
+        <h1>{category.label}</h1>
+      </div>
+    </header>
+    <div className="furniture-catalogue-body">
+      <p>Photos d’illustration · Prix indicatifs en MAD</p>
+      <FurnitureGallery photos={category.photos}/>
+    </div>
+  </main>;
 }
 
 export function FurnitureGallery({ photos }: { photos: PreviewPhoto[] }) {

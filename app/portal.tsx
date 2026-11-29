@@ -5,7 +5,7 @@ import BuyerService from "@/app/buyer-service";
 import { extraServices, isExtraService } from "@/lib/buyer-services";
 import RemiseTicker from "@/app/remise-ticker";
 import BuyerHubInsights from "@/app/buyer-hub-insights";
-import FurniturePreview from "@/app/furniture-preview";
+import FurniturePreview, { CatalogueContent } from "@/app/furniture-preview";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, Building2, UserRound, Mail, Phone, Loader2, Download, BadgePercent, Pause, Play, X } from "lucide-react";
@@ -17,7 +17,7 @@ import AccountPanel from "@/app/account-panel";
 import {RadioGroup,RadioGroupItem} from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import BuyerMenu, { ServiceIcon } from "@/app/buyer-menu";
-import { buyerDestination, navigation, paths } from "@/lib/buyer-navigation";
+import { buyerCatalogueId, buyerDestination, buyerPageId, navigation, paths } from "@/lib/buyer-navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import { PROCUREMENT_OPTIONS } from "@/lib/procurement";
 import { calculateRemise, money, type PriceQuote, type Buyer } from "@/lib/catalog";
 import type { SiteSettings, SiteStore } from "@/lib/site-types";
+import { furnitureCategories } from "@/lib/furniture-preview";
 import { BRAND_NAME } from "@/lib/company";
 
 type ApiReply = { error?: string; next: string; buyer: Buyer | null; authenticated: boolean; hasAccount: boolean; orderId: string; total?: number; summary?: PriceQuote; pdfUrl?: string; notification?: string; customerNotification?: string; store?: SiteStore; isAdmin?: boolean };
@@ -129,7 +130,35 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   setRemiseApproved(false);
   navigate(next,entry);
  }
- function navigate(next:string,entry?:"signup"|"signin"){if(paths[next].startsWith("/catalogue/")){router.push(buyerDestination(next));return;}if(isDocumentKind(next))setDocumentKind(next);else if(next==="requests")setDocumentKind(null);setScreen(isDocumentKind(next)?"requests":next);setError("");if(next==="remise")submissionKey.current=null;if(entry)setAccountMode(entry);router.push(paths[next]+(next==="register"&&entry==="signin"?"?mode=connexion":""));window.scrollTo({top:0,behavior:"instant"});}
+ function selectBuyerPage(next: string) {
+  setDocumentKind(isDocumentKind(next) ? next : null);
+  setScreen(isDocumentKind(next) ? "requests" : next);
+  setError("");
+  if(next==="remise")submissionKey.current=null;
+ }
+ function navigate(next:string,entry?:"signup"|"signin"){
+  selectBuyerPage(next);
+  if(entry)setAccountMode(entry);
+  const href=buyerDestination(next)+(next==="register"&&entry==="signin"?"?mode=connexion":"");
+  if(ready&&buyer&&hasAccount&&screen!=="access"&&screen!=="register"&&next!=="access"&&next!=="register"){
+   if(window.location.pathname+window.location.search!==href)window.history.pushState(null,"",href);
+  }else{
+   router.push(href);
+  }
+  window.scrollTo({top:0,behavior:"instant"});
+ }
+ useEffect(()=>{
+  if(!ready||!buyer||!hasAccount)return;
+  function restoreBuyerPage(){
+   const next=buyerPageId(window.location.pathname,new URLSearchParams(window.location.search));
+   if(!next)return;
+   setRemiseIntroOpen(false);
+   setRemiseApproved(false);
+   selectBuyerPage(next);
+  }
+  window.addEventListener("popstate",restoreBuyerPage);
+  return()=>window.removeEventListener("popstate",restoreBuyerPage);
+ },[ready,buyer,hasAccount]);
  useEffect(()=>{setDocumentKind(initialDocumentKind);},[initialDocumentKind]);
  useEffect(()=>{setScreen(initialScreen);if(initialScreen!=="remise"){setRemiseApproved(false);setRemiseIntroOpen(false);}setError("");window.scrollTo({top:0,behavior:"instant"});},[initialScreen]);
  useEffect(()=>{if(initialScreen==="register"){setAccountMode(initialAccountMode);setAccountPasswordVisible(false);}},[initialScreen,initialAccountMode]);
@@ -178,6 +207,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const [welcomePaused,setWelcomePaused]=useState(false);
  const { brandText, welcomeText, flags } = store.settings.accessBanners;
  const access=screen==="access"||screen==="register";
+ const catalogue=furnitureCategories.find(category=>category.id===buyerCatalogueId(screen));
  const directRemiseIntro=screen==="remise"&&!remiseApproved;
 
  return <><Toaster position="top-center" theme="light"/>
@@ -260,6 +290,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   <BuyerHubInsights key={buyer.id} rate={remiseRate} onOpenRemise={()=>go("remise")} onOpenRequests={()=>go("requests")}/>
   <button type="button" className="hub-contact" onClick={()=>go("autres")} aria-label="Contacter BDG"><Mail size={21}/></button>
  </main>}
+ {catalogue&&<CatalogueContent key={catalogue.id} category={catalogue} onReturn={()=>go("hub")}/>}
  {isExtraService(screen)&&<main key={screen} className="page-width document-page">
   <button className="breadcrumb" onClick={()=>go("hub")}>Services<ChevronRight size={15}/><span>{extraServices[screen]}</span></button>
   <div className="section-heading"><div>{screen==="reglementation"&&<span className="eyebrow">Documentation</span>}<h1>{extraServices[screen]}</h1>{screen==="reglementation"&&<p>Consultez le document complet directement dans votre espace.</p>}</div><div className="section-icon"><ServiceIcon id={screen} size={48}/></div></div>

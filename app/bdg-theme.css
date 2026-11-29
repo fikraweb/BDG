@@ -469,7 +469,7 @@ body:has(.admin-dashboard) .document-editor-dialog .document-form-grid :is(input
   max-height: 100dvh;
   border-inline-end: 1px solid #dabc795c;
   border-bottom: 1px solid #dabc795c;
-  background: linear-gradient(155deg, #214639, #102f25 46%, #0a241c);
+  background: linear-gradient(155deg, #142f27, #0b211a 46%, #061812);
   color: #fff4dd;
 }
 .buyer-sidebar-brand {
