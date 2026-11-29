@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BANNER_TEXT_LIMIT, FLAG_CODES, OIC_FLAG_CODES, flagName, type FlagCode } from "@/lib/access-banners";
+import { BANNER_TEXT_LIMIT, OIC_FLAG_CODES, flagName, type FlagCode } from "@/lib/access-banners";
 import type { SiteSettings } from "@/lib/site-types";
 
 export default function AccessBannersPanel({ settings, locked, onSave }: {
@@ -9,7 +9,7 @@ export default function AccessBannersPanel({ settings, locked, onSave }: {
 }) {
   const [draft, setDraft] = useState(settings.accessBanners);
   const [country, setCountry] = useState<FlagCode | "">("");
-  const available = FLAG_CODES.filter(code => !draft.flags.includes(code)).sort((a, b) => flagName(a).localeCompare(flagName(b), "fr"));
+  const available = OIC_FLAG_CODES.filter(code => !draft.flags.includes(code)).sort((a, b) => flagName(a).localeCompare(flagName(b), "fr"));
 
   return <section className="admin-panel">
     <div className="admin-panel-heading"><h2>Bandeaux de la page d’accès</h2><p>Modifiez les textes défilants et choisissez les drapeaux à afficher dans le bandeau supérieur.</p></div>
