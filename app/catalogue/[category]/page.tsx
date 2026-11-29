@@ -21,17 +21,21 @@ export default async function FurnitureCatalogue({ params, searchParams }: PageP
   if (!current) notFound();
   const { depuis } = await searchParams;
 
-  return <main className="furniture-catalogue bdg-themed">
-    {depuis === "services" && <div className="furniture-catalogue-toolbar"><BuyerMenu current={{ bureau: "imported", maroc: "moroccan", chine: "china" }[current.id] ?? ""}/></div>}
-    <header className="furniture-catalogue-hero">
-      <div className="furniture-catalogue-body">
-        <CatalogueBackLink fromServices={depuis === "services"}/>
-        <h1>{current.label}</h1>
-      </div>
-    </header>
-    <div className="furniture-catalogue-body">
-      <p>Photos d’illustration · Prix indicatifs en MAD</p>
-      <FurnitureGallery photos={current.photos}/>
+  return <div className="furniture-catalogue bdg-themed">
+    <div className={depuis === "services" ? "buyer-page-layout" : undefined}>
+      {depuis === "services" && <BuyerMenu current={{ bureau: "imported", maroc: "moroccan", chine: "china" }[current.id] ?? ""}/>}
+      <main className="buyer-page-content">
+        <header className="furniture-catalogue-hero">
+          <div className="furniture-catalogue-body">
+            <CatalogueBackLink fromServices={depuis === "services"}/>
+            <h1>{current.label}</h1>
+          </div>
+        </header>
+        <div className="furniture-catalogue-body">
+          <p>Photos d’illustration · Prix indicatifs en MAD</p>
+          <FurnitureGallery photos={current.photos}/>
+        </div>
+      </main>
     </div>
-  </main>;
+  </div>;
 }
