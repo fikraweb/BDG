@@ -358,7 +358,7 @@
 
 :root {
   --access-strip-height: clamp(52px, 7.5svh, 68px);
-  --bdg-flag-height: clamp(30px, 4.6svh, 42px);
+  --bdg-flag-height: clamp(46px, 6.5svh, 64px);
 }
 
 .access-strip {

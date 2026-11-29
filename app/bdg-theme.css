@@ -893,3 +893,35 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 }
 .hub-social-links a:hover { background: #193d2c; }
 .hub-social-links a:focus-visible { outline: 2px solid var(--bdg-gold); outline-offset: 2px; }
+
+.admin-access-promotion { margin-top: 16px; }
+.admin-access-promotion-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.admin-access-promotion-preview img { width: min(200px, 100%); max-height: 140px; object-fit: contain; border-radius: 8px; }
+.access-promotion {
+  order: -1;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+  width: min(calc(100% - 24px), 900px);
+  margin-block: 12px 2px;
+  padding: 8px 12px;
+  border: 1px solid #dabc7980;
+  border-radius: 12px;
+  background: #102d24;
+  color: #fff4dd;
+}
+.access-promotion img {
+  flex: none;
+  width: clamp(72px, 22vw, 168px);
+  height: clamp(56px, 10vh, 88px);
+  object-fit: contain;
+  border-radius: 6px;
+}
+.access-promotion p {
+  min-width: 0;
+  font-size: clamp(.8rem, 2.9vw, 1.05rem);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

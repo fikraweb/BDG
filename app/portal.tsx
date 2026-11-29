@@ -207,6 +207,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  }
  const [welcomePaused,setWelcomePaused]=useState(false);
  const { brandText, welcomeText, flags } = store.settings.accessBanners;
+ const promotion = store.settings.accessPromotion;
  const access=screen==="access"||screen==="register";
  const catalogue=furnitureCategories.find(category=>category.id===buyerCatalogueId(screen));
  const directRemiseIntro=screen==="remise"&&!remiseApproved;
@@ -218,6 +219,10 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="access"&&<FurniturePreview/>}
+  {screen==="access"&&promotion.enabled&&<aside className="access-promotion" aria-label="Annonce BDG">
+   <img src={promotion.image} alt=""/>
+   <p>{promotion.text}</p>
+  </aside>}
   {screen==="register"&&<RegistrationBackground paused={welcomePaused}/>}
   <section className="access-form-panel"><div className="access-card">
    {screen==="register"&&<>

@@ -1,3 +1,4 @@
+import { emptyAccessPromotion, promotionImageLimit, promotionTextLimit } from "@/lib/access-promotion";
 import { socialPlatforms, type SocialLinks } from "@/lib/social-links";
 import { BANNER_TEXT_LIMIT, DEFAULT_ACCESS_BANNERS, FLAG_CATALOG_VERSION, OIC_FLAG_CODES, isFlagCode } from "@/lib/access-banners";
 import { REMISE_RATE } from "@/lib/catalog";
@@ -14,22 +15,26 @@ export async function readSettings(): Promise<SiteSettings> {
   }
   if (!row) throw new Error("Site settings unavailable");
   const stored = JSON.parse(row.value) as Omit<SiteSettings, "revision">;
+  const accessPromotion = stored.accessPromotion ?? emptyAccessPromotion;
   const socialLinks = stored.socialLinks ?? {};
   const content = stored.content ?? { otherServices: [], references: [] };
   const accessBanners = stored.accessBanners ?? DEFAULT_ACCESS_BANNERS;
   if (accessBanners.flagCatalogVersion !== FLAG_CATALOG_VERSION) {
-    return { ...stored, content, socialLinks, revision: row.revision, accessBanners: {
+    return { ...stored, content, socialLinks, accessPromotion, revision: row.revision, accessBanners: {
       ...accessBanners,
       flags: [...OIC_FLAG_CODES],
       flagCatalogVersion: FLAG_CATALOG_VERSION,
     } };
   }
-  return { ...stored, content, socialLinks, accessBanners, revision: row.revision };
+  return { ...stored, content, socialLinks, accessPromotion, accessBanners, revision: row.revision };
 }
 
 export async function readPublicSettings(): Promise<SiteSettings> {
   const settings = await readSettings();
-  return { ...settings, content: {
+  const accessPromotion = settings.accessPromotion.enabled
+    ? { ...settings.accessPromotion, image: `/api/access-promotion?v=${settings.revision}` }
+    : emptyAccessPromotion;
+  return { ...settings, accessPromotion, content: {
     otherServices: settings.content.otherServices.filter(entry => entry.visible),
     references: settings.content.references.filter(entry => entry.visible),
   } };
@@ -104,6 +109,25 @@ export async function saveSocialLinks(body: Record<string, unknown>) {
   }
   const settings = await readSettings();
   await updateSettings({ ...settings, socialLinks }, revision(body.revision));
+}
+
+export async function saveAccessPromotion(body: Record<string, unknown>) {
+  const { enabled, image } = body;
+  if (typeof enabled !== "boolean" || typeof image !== "string" || image.length > promotionImageLimit || typeof body.text !== "string") {
+    throw new ApiError("Bandeau publicitaire invalide.");
+  }
+  const text = body.text.trim();
+  if (text.length > promotionTextLimit) throw new ApiError("Le texte du bandeau est trop long.");
+  if (enabled && (!image || !text)) throw new ApiError("Ajoutez une image et un texte avant d’afficher le bandeau.");
+  if (image) {
+    if (!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(image)) throw new ApiError("L’image du bandeau est invalide.");
+    let bytes;
+    try { bytes = atob(image.slice("data:image/jpeg;base64,".length)); }
+    catch { throw new ApiError("L’image du bandeau est invalide."); }
+    if (!bytes.endsWith("\xff\xd9")) throw new ApiError("L’image du bandeau est incomplète.");
+  }
+  const settings = await readSettings();
+  await updateSettings({ ...settings, accessPromotion: { enabled, image, text } }, revision(body.revision));
 }
 
 async function updateSettings({ revision: storedRevision, ...settings }: SiteSettings, expectedRevision: number) {
