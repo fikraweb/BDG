@@ -816,3 +816,12 @@
   object-position: center;
   pointer-events: none;
 }
+
+@media (max-width: 640px) {
+  .access-layout.access-emblem.access-minimal::before {
+    inset: 8px 10px calc(var(--access-strip-height) + 28px);
+    background: url("/images/access-cover-mobile.webp") center / contain no-repeat;
+    opacity: .8;
+  }
+  .access-minimal .access-emblem-footer a { display: none; }
+}
