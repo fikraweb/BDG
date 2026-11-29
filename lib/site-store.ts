@@ -1,4 +1,4 @@
-import { BANNER_TEXT_LIMIT, DEFAULT_ACCESS_BANNERS, FLAG_CODES, isFlagCode } from "@/lib/access-banners";
+import { BANNER_TEXT_LIMIT, DEFAULT_ACCESS_BANNERS, FLAG_CATALOG_VERSION, FLAG_CODES, OIC_FLAG_CODES, isFlagCode } from "@/lib/access-banners";
 import { REMISE_RATE } from "@/lib/catalog";
 import type { SiteSettings } from "@/lib/site-types";
 import { COMPANY, type Company } from "@/lib/company";
@@ -12,7 +12,16 @@ export async function readSettings(): Promise<SiteSettings> {
     row = await db().prepare("SELECT value,revision FROM site_settings WHERE id='main'").first<SettingsRow>();
   }
   if (!row) throw new Error("Site settings unavailable");
-  return { accessBanners: DEFAULT_ACCESS_BANNERS, ...JSON.parse(row.value), revision: row.revision };
+  const stored = JSON.parse(row.value) as Omit<SiteSettings, "revision">;
+  const accessBanners = stored.accessBanners ?? DEFAULT_ACCESS_BANNERS;
+  if (accessBanners.flagCatalogVersion !== FLAG_CATALOG_VERSION) {
+    return { ...stored, revision: row.revision, accessBanners: {
+      ...accessBanners,
+      flags: [...new Set([...OIC_FLAG_CODES, ...accessBanners.flags])],
+      flagCatalogVersion: FLAG_CATALOG_VERSION,
+    } };
+  }
+  return { ...stored, accessBanners, revision: row.revision };
 }
 
 function cleanText(value: unknown, label: string, max: number) {
@@ -43,7 +52,7 @@ export async function saveAccessBanners(body: Record<string, unknown>) {
   const settings = await readSettings();
   const flags = body.flags;
   if (!Array.isArray(flags) || flags.length < 1 || flags.length > FLAG_CODES.length || !flags.every(isFlagCode) || new Set(flags).size !== flags.length) throw new ApiError("Sélectionnez au moins un drapeau, sans doublon.");
-  const accessBanners = { brandText: cleanText(body.brandText, "Le texte du bandeau supérieur", BANNER_TEXT_LIMIT), welcomeText: cleanText(body.welcomeText, "Le texte du bandeau inférieur", BANNER_TEXT_LIMIT), flags };
+  const accessBanners = { brandText: cleanText(body.brandText, "Le texte du bandeau supérieur", BANNER_TEXT_LIMIT), welcomeText: cleanText(body.welcomeText, "Le texte du bandeau inférieur", BANNER_TEXT_LIMIT), flags, flagCatalogVersion: FLAG_CATALOG_VERSION };
   await updateSettings({ ...settings, accessBanners }, revision(body.revision));
 }
 

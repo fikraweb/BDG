@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BANNER_TEXT_LIMIT, FLAG_CODES, flagName, type FlagCode } from "@/lib/access-banners";
+import { BANNER_TEXT_LIMIT, FLAG_CODES, OIC_FLAG_CODES, flagName, type FlagCode } from "@/lib/access-banners";
 import type { SiteSettings } from "@/lib/site-types";
 
 export default function AccessBannersPanel({ settings, locked, onSave }: {
@@ -33,6 +33,10 @@ export default function AccessBannersPanel({ settings, locked, onSave }: {
             setDraft({ ...draft, flags: [...draft.flags, country] });
             setCountry("");
           }}>Ajouter</button>
+          <button type="button" className="admin-save" disabled={OIC_FLAG_CODES.every(code => draft.flags.includes(code))} onClick={() => {
+            setDraft({ ...draft, flags: [...new Set([...draft.flags, ...OIC_FLAG_CODES])] });
+            setCountry("");
+          }}>Ajouter les 57 drapeaux de l’OCI</button>
           <ul className="admin-flag-list" aria-label="Drapeaux sélectionnés">
             {draft.flags.map(code => <li key={code}>
               <svg aria-hidden="true" width="30" height="20"><use href={`/images/access-flags.svg#${code}`}/></svg>
