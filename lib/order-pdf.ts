@@ -4,7 +4,7 @@ import { COMPANY, type Company } from "@/lib/company";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { money, type Buyer } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
-import { TAWZALA_CROWN_PNG } from "@/lib/company-mark";
+import { embedBdgLogo } from "@/lib/company-mark";
 import { payoutName, type PayoutMethod } from "@/lib/payout-types";
 import { createRemisePage } from "@/lib/remise-pdf";
 import { documentFooterLayout, drawDocumentFooters } from "@/lib/document-footer";
@@ -44,13 +44,13 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   const features = order.kind === "remise" && !payout ? { liga: false } : undefined;
   const regular = await pdf.embedFont(fontBytes(regularFont), { subset: false, features });
   const bold = await pdf.embedFont(fontBytes(boldFont), { subset: false, features });
-  const crown = await pdf.embedPng(fontBytes(TAWZALA_CROWN_PNG));
+  const logo = await embedBdgLogo(pdf);
   pdf.setTitle(title + " " + order.id);
   pdf.setAuthor(supplier.name);
   pdf.setSubject(string(order.details.objet, "Demande BDG"));
   pdf.setCreationDate(new Date(order.createdAt));
   pdf.setModificationDate(new Date(order.createdAt));
-  if (order.kind === "remise" && !payout) { createRemisePage(pdf, order, supplier, regular, bold, crown); return pdf.save(); }
+  if (order.kind === "remise" && !payout) { createRemisePage(pdf, order, supplier, regular, bold, logo); return pdf.save(); }
   const date = new Intl.DateTimeFormat("fr-MA", { timeZone: "Africa/Casablanca", dateStyle: "short" }).format(order.createdAt);
   let page!: PDFPage, y = 0;
   function draw(text: string, x: number, top: number, size = 10, font = regular, color = navy) {
@@ -83,10 +83,11 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   const brandLines = wrap(companyName, RIGHT - LEFT - 40, bold, 16);
   function newPage() {
     page = pdf.addPage([W, H]);
-    const crownWidth = 64, crownHeight = crown.height * crownWidth / crown.width;
-    page.drawImage(crown, { x: (W - crownWidth) / 2, y: H - 25 - crownHeight, width: crownWidth, height: crownHeight });
-    brandLines.forEach((text, i) => centered(text, H - 66 - i * 21, 16, bold));
-    const titleTop = H - 66 - brandLines.length * 21 - 13;
+    const logoWidth = 64, logoHeight = logo.height * logoWidth / logo.width;
+    page.drawImage(logo, { x: (W - logoWidth) / 2, y: H - 25 - logoHeight, width: logoWidth, height: logoHeight });
+    const brandTop = H - 43 - logoHeight;
+    brandLines.forEach((text, i) => centered(text, brandTop - i * 21, 16, bold));
+    const titleTop = brandTop - brandLines.length * 21 - 13;
     centered(title, titleTop, 14, bold);
     const referenceTop = titleTop - 27;
     draw("Référence : " + order.id, LEFT, referenceTop, 9, regular, muted);

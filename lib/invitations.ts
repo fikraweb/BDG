@@ -1,4 +1,5 @@
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { embedBdgLogo } from "@/lib/company-mark";
 import { money } from "@/lib/catalog";
 import { invitationCatalogue } from "@/lib/invitation-catalogue";
 import { bytesToBase64 } from "@/lib/order-pdf";
@@ -13,6 +14,9 @@ async function catalogueAttachment(selected: string[]) {
   const draw = (text: string, y: number, size: number, strong = false) =>
     page.drawText(text, { x: 42, y, size, font: strong ? bold : font, color: ink });
 
+  const logo = await embedBdgLogo(pdf);
+  const mark = logo.scaleToFit(58, 58);
+  page.drawImage(logo, { x: 553 - mark.width, y: 805 - mark.height, ...mark });
   draw("BDG | Sélection de mobilier", 786, 24, true);
   draw("Prix indicatifs en dirhams marocains", 756, 11);
   let y = 707;

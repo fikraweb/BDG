@@ -9,7 +9,7 @@ import { payoutName } from "@/lib/payout-types";
 // Measure the complete request before drawing. Remise requests never contain
 // a product table. A4 is used normally; unusually dense, maximum-length fields
 // use one A3 sheet to preserve every word at a readable size.
-export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: Company, regular: PDFFont, bold: PDFFont, crown: PDFImage, largeSheet = false): void {
+export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: Company, regular: PDFFont, bold: PDFFont, logo: PDFImage, largeSheet = false): void {
   const W = largeSheet ? 841.89 : 595.28, H = largeSheet ? 1190.55 : 841.89, L = 36, R = W - L, width = R - L;
   const navy = rgb(.07,.17,.29), muted = rgb(.35,.40,.46), pale = rgb(.95,.97,.98), rule = rgb(.80,.84,.88), white = rgb(1,1,1);
   const clean = (value: unknown, fallback = "Non renseigné") => typeof value === "string" && value.trim() ? value.replace(/\s+/g, " ").trim() : fallback;
@@ -44,13 +44,13 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: C
   const signatureHeight = 64;
   function measure(size: number) {
     const compact = size <= 8.5, gap = compact ? 2 : 5, leading = size * (compact ? 1.18 : 1.35), heading = compact ? 21 : 27;
-    const brandSize = compact ? 12 : 15, names = wrap(brand,bold,brandSize), crownWidth = compact ? 46 : 56, crownHeight = crown.height * crownWidth / crown.width;
-    const top = H - 20 - crownHeight - 7 - names.length * (brandSize + 4) - 23 - 27;
+    const brandSize = compact ? 12 : 15, names = wrap(brand,bold,brandSize), logoWidth = compact ? 46 : 56, logoHeight = logo.height * logoWidth / logo.width;
+    const top = H - 20 - logoHeight - 7 - names.length * (brandSize + 4) - 23 - 27;
     const paragraphs = [...requestFields,payment,...clientFields];
     const textHeight = paragraphs.reduce((sum,text) => sum + wrap(text,regular,size).length * leading + gap,0);
     const hero = compact ? 62 : 78, summary = compact ? 33 : 40;
     const height = hero + summary + heading * 2 + textHeight + gap * 4 + signatureHeight + 20;
-    return { size, gap, leading, heading, brandSize, names, crownWidth, crownHeight, top, hero, summary, height };
+    return { size, gap, leading, heading, brandSize, names, logoWidth, logoHeight, top, hero, summary, height };
   }
   let layout = measure(10);
   for (const size of [9.5,9,8.5,8]) { if (layout.top - layout.height >= bottom) break; layout = measure(size); }
@@ -62,14 +62,14 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: C
     layout.height = layout.hero + layout.summary + layout.heading * 2 + paragraphs.reduce((sum,text)=>sum+wrap(text,regular,layout.size).length*layout.leading+layout.gap,0) + layout.gap*4 + signatureHeight + 20;
   }
   if (layout.top - layout.height < bottom) {
-    if (!largeSheet) return createRemisePage(pdf,order,company,regular,bold,crown,true);
+    if (!largeSheet) return createRemisePage(pdf,order,company,regular,bold,logo,true);
     throw new Error("Remise PDF content exceeds one page");
   }
   const page = pdf.addPage([W,H]);
   function draw(text: string, x: number, top: number, size = layout.size, font = regular, color = navy) { page.drawText(text,{x,y:top-size,size,font,color}); }
   function center(text: string, top: number, size: number, font = regular, color = navy) { draw(text,(W-font.widthOfTextAtSize(text,size))/2,top,size,font,color); }
-  page.drawImage(crown,{x:(W-layout.crownWidth)/2,y:H-20-layout.crownHeight,width:layout.crownWidth,height:layout.crownHeight});
-  const brandTop = H-20-layout.crownHeight-7;
+  page.drawImage(logo,{x:(W-layout.logoWidth)/2,y:H-20-layout.logoHeight,width:layout.logoWidth,height:layout.logoHeight});
+  const brandTop = H-20-layout.logoHeight-7;
   layout.names.forEach((text,index)=>center(text,brandTop-index*(layout.brandSize+4),layout.brandSize,bold));
   const titleTop=brandTop-layout.names.length*(layout.brandSize+4)-3;
   center("DEMANDE DE REMISE D’ACHAT",titleTop,14,bold);

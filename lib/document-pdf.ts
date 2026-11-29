@@ -1,7 +1,7 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
-import { TAWZALA_CROWN_PNG } from "@/lib/company-mark";
+import { embedBdgLogo } from "@/lib/company-mark";
 import type { Company } from "@/lib/company";
 import { money } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
@@ -17,7 +17,7 @@ export async function createBusinessPdf(request: DocumentRequest, company: Compa
   // keeps document references and legal details searchable in the PDF text.
   const regular = await pdf.embedFont(bytes(regularFont), { subset: false, features: { liga: false } });
   const bold = await pdf.embedFont(bytes(boldFont), { subset: false, features: { liga: false } });
-  const crown = await pdf.embedPng(bytes(TAWZALA_CROWN_PNG));
+  const logo = await embedBdgLogo(pdf);
   const draft = issued?.draft, contact = draft?.contact || request.contact;
   const brand = company.name.replaceAll("🕸", " ").replace(/\s+/g, " ");
   const market = !!issued && request.kind === "facture" && contact.procurementType === "marches";
@@ -50,12 +50,12 @@ export async function createBusinessPdf(request: DocumentRequest, company: Compa
   }
   function newPage() {
     page = pdf.addPage([W, H]);
-    const crownWidth = 54, crownHeight = crown.height * crownWidth / crown.width;
-    page.drawImage(crown, { x: (W - crownWidth) / 2, y: H - 24 - crownHeight, width: crownWidth, height: crownHeight });
+    const logoWidth = 54, logoHeight = logo.height * logoWidth / logo.width;
+    page.drawImage(logo, { x: (W - logoWidth) / 2, y: H - 24 - logoHeight, width: logoWidth, height: logoHeight });
     const brandLines = wrap(brand, WIDTH, bold, 13);
-    brandLines.forEach((value, index) => draw(value, (W - bold.widthOfTextAtSize(value, 13)) / 2, H - 29 - crownHeight - index * 17, 13, bold));
+    brandLines.forEach((value, index) => draw(value, (W - bold.widthOfTextAtSize(value, 13)) / 2, H - 29 - logoHeight - index * 17, 13, bold));
     right("Date : " + date, R, H - 37, 9, regular, muted);
-    let top = H - 48 - crownHeight - brandLines.length * 17;
+    let top = H - 48 - logoHeight - brandLines.length * 17;
     if (market) {
       const authority = wrap(draft!.authority || "ROYAUME DU MAROC", 270, regular, 9.5);
       authority.forEach((value, index) => draw(value, L, top - index * 13.5, 9.5));
