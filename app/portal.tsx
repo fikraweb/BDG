@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { socialPlatforms } from "@/lib/social-links";
 import { flagName, type FlagCode } from "@/lib/access-banners";
+import AccessRequestDialog from "@/app/access-request-dialog";
 import BuyerService from "@/app/buyer-service";
 import { extraServices, isExtraService } from "@/lib/buyer-services";
 import RemiseTicker from "@/app/remise-ticker";
@@ -227,7 +228,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
    </>}
    {screen==="access"?<>
     <div className="access-card-title">
-     <h1>Royaume du Maroc</h1>
+     <h1 lang="ar" dir="rtl">المخابرات الإلهية</h1>
     </div>
     <form className="access-form" onSubmit={login}>
     <p className="access-form-caption">Connexion sécurisée</p>
@@ -238,7 +239,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
     {error&&<p className="form-error" role="alert">{error}</p>}
     <button className="primary-button" disabled={busy||!ready}>{busy?<Loader2 className="spin" size={19}/>:<LockKeyhole size={17}/>}Entrer</button>
    </form>
-
+   <AccessRequestDialog/>
    </>:<div className="account-entry">
  <Tabs value={accountMode} onValueChange={value=>{setAccountMode(value as "signup"|"signin");setError("");setAccountPasswordVisible(false);window.history.replaceState(null,"",value==="signin"?"/inscription?mode=connexion":"/inscription");}}>
   <TabsList className="account-tabs" aria-label="Inscription ou connexion">

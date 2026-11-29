@@ -947,3 +947,32 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
     font-size: .9rem;
   }
 }
+
+.access-request-trigger {
+  display: block;
+  min-height: 44px;
+  margin: 4px auto 0;
+  padding: 4px 8px;
+  color: #f1d79d;
+  font-size: .8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-slot="dialog-content"].access-request-dialog {
+  max-width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  background: #fff8e9;
+  color: #19392e;
+}
+.access-request-fields { display: grid; gap: 10px; min-width: 0; }
+.access-request-fields input {
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 9px;
+  border: 1px solid #aebfb1;
+  border-radius: 7px;
+  background: #fffdf7;
+}
+.access-request-fields .primary-button { margin-top: 4px; }
+.admin-access-request-answer { flex: 1 0 100%; min-width: 0; }

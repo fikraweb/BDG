@@ -1,0 +1,105 @@
+import { verifyGatePassword } from "@/lib/security";
+import { ApiError, config, db, emailField, hash, phoneField, textField } from "@/lib/server";
+
+const prefix = "access-request:";
+type Decision = "accepted" | "refused";
+type State = {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  country: string;
+  source: string;
+  createdAt: number;
+  decision?: Decision;
+  status: "pending" | "sending" | "failed" | "sent";
+};
+type Row = { id: string; value: string; revision: number; updated_at: number };
+
+export async function createAccessRequest(body: Record<string, unknown>, request: Request) {
+  const state: State = {
+    firstName: textField(body.firstName, "Le prénom", 80),
+    lastName: textField(body.lastName, "Le nom", 80),
+    phone: phoneField(body.phone),
+    email: emailField(body.email),
+    country: textField(body.country, "Le pays", 100),
+    source: await hash(request.headers.get("cf-connecting-ip") || "local"),
+    createdAt: Date.now(),
+    status: "pending",
+  };
+  // A single statement deduplicates an email within a day and caps burst submissions.
+  const inserted = await db().prepare(`INSERT INTO site_settings (id,value,revision,updated_at)
+    SELECT ?,?,1,? WHERE NOT EXISTS (
+      SELECT 1 FROM site_settings WHERE id GLOB 'access-request:*'
+      AND json_extract(value,'$.email')=? AND json_extract(value,'$.createdAt')>=?
+    ) AND (
+      SELECT COUNT(*) FROM site_settings WHERE id GLOB 'access-request:*'
+      AND json_extract(value,'$.source')=? AND json_extract(value,'$.createdAt')>=?
+    ) < 8`)
+    .bind(prefix + crypto.randomUUID(), JSON.stringify(state), state.createdAt, state.email,
+      state.createdAt - 86400000, state.source, state.createdAt - 3600000).run();
+  if (!inserted.meta.changes) {
+    const existing = await db().prepare(`SELECT 1 FROM site_settings WHERE id GLOB 'access-request:*'
+      AND json_extract(value,'$.email')=? AND json_extract(value,'$.createdAt')>=?`)
+      .bind(state.email, state.createdAt - 86400000).first();
+    if (!existing) throw new ApiError("Trop de demandes. Réessayez dans une heure.", 429);
+  }
+}
+
+export async function listAccessRequests() {
+  const rows = await db().prepare(`SELECT id,value,revision,updated_at FROM site_settings
+    WHERE id GLOB 'access-request:*' ORDER BY json_extract(value,'$.createdAt') DESC LIMIT 100`).all<Row>();
+  return rows.results.map(row => {
+    const state = JSON.parse(row.value) as State;
+    return { id: row.id, firstName: state.firstName, lastName: state.lastName, phone: state.phone,
+      email: state.email, country: state.country, createdAt: state.createdAt, decision: state.decision,
+      status: state.status === "sending" && Date.now() - row.updated_at >= 60000 ? "failed" as const : state.status };
+  });
+}
+
+export type AccessRequest = Awaited<ReturnType<typeof listAccessRequests>>[number];
+
+export async function answerAccessRequest(body: Record<string, unknown>) {
+  const { id, decision, code } = body;
+  if (typeof id !== "string" || !/^access-request:[0-9a-f-]{36}$/.test(id) ||
+      (decision !== "accepted" && decision !== "refused")) throw new ApiError("Décision invalide.");
+  const row = await db().prepare("SELECT id,value,revision,updated_at FROM site_settings WHERE id=?").bind(id).first<Row>();
+  if (!row) throw new ApiError("Demande introuvable.", 404);
+  const state = JSON.parse(row.value) as State;
+  if (state.decision && state.decision !== decision) throw new ApiError("Une autre décision a déjà été enregistrée.", 409);
+  if (state.status === "sent") return;
+  if (state.status === "sending" && Date.now() - row.updated_at < 60000) throw new ApiError("Un envoi est déjà en cours.", 409);
+  const apiKey = config("RESEND_API_KEY"), from = config("EMAIL_FROM");
+  if (!apiKey || !from) throw new ApiError("Configurez Resend et EMAIL_FROM pour envoyer la réponse.", 503);
+  const lines = [`Bonjour ${state.firstName} ${state.lastName},`, ""];
+  if (decision === "accepted") {
+    if (typeof code !== "string" || !code || code.length > 128 || !await verifyGatePassword(code)) {
+      throw new ApiError("Saisissez le code d’accès actuel du site.");
+    }
+    const site = new URL(config("SITE_ORIGIN") || "https://bdg.fikraweb00.workers.dev");
+    if (site.protocol !== "https:" || site.username || site.password) throw new ApiError("L’adresse du site est invalide.", 503);
+    lines.push("Bienvenue sur BDG ! Votre demande d’accès a été acceptée.", "",
+      `Accéder au site : ${site.origin}/`, `Votre code d’accès : ${code}`, "Merci de garder ce code confidentiel.");
+  } else {
+    lines.push("Nous sommes désolés, votre demande d’accès à BDG n’a pas été acceptée.",
+      "", "Merci de l’intérêt que vous portez à BDG.");
+  }
+  lines.push("", "L’équipe BDG");
+  const claimed = { ...state, decision, status: "sending" };
+  const updated = await db().prepare("UPDATE site_settings SET value=?, revision=revision+1, updated_at=? WHERE id=? AND revision=?")
+    .bind(JSON.stringify(claimed), Date.now(), id, row.revision).run();
+  if (!updated.meta.changes) throw new ApiError("La demande a changé. Actualisez la liste.", 409);
+  let sent = false;
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `bdg/access/${id.slice(prefix.length)}/${decision}` },
+      body: JSON.stringify({ from, to: [state.email], subject: decision === "accepted" ? "Bienvenue sur BDG · Votre accès" : "BDG · Réponse à votre demande d’accès", text: lines.join("\n") }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (response.ok) sent = !!(await response.json() as { id?: string }).id;
+  } catch { /* Resend did not confirm the send. */ }
+  await db().prepare("UPDATE site_settings SET value=?, revision=revision+1, updated_at=? WHERE id=? AND revision=?")
+    .bind(JSON.stringify({ ...claimed, status: sent ? "sent" : "failed" }), Date.now(), id, row.revision + 1).run();
+  if (!sent) throw new ApiError("L’envoi n’a pas été confirmé. Réessayez avec la même décision.", 502);
+}
