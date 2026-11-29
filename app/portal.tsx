@@ -219,10 +219,6 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="access"&&<FurniturePreview/>}
-  {screen==="access"&&promotion.enabled&&<aside className="access-promotion" aria-label="Annonce BDG">
-   <img src={promotion.image} alt=""/>
-   <p>{promotion.text}</p>
-  </aside>}
   {screen==="register"&&<RegistrationBackground paused={welcomePaused}/>}
   <section className="access-form-panel"><div className="access-card">
    {screen==="register"&&<>
@@ -279,6 +275,17 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   <button type="button" className="text-button" onClick={leaveAccess} disabled={busy}>Revenir à l’accès</button>
  </form>
 </div>}</div>{screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>Portail des acheteurs publics</span></div>}</section>
+  {screen==="access"&&promotion.enabled&&<aside className="access-promotion" data-paused={welcomePaused} aria-label="Annonce BDG">
+   <img src={promotion.image} alt=""/>
+   <p className="sr-only access-promotion-static">{promotion.text}</p>
+   <div className="access-promotion-window" aria-hidden="true">
+    <div className="access-promotion-track" style={{animationDuration:`${Math.max(25, promotion.text.length / 3)}s`}}>
+     {[0, 1].map(group=><div className="access-promotion-group" key={group}>
+      {[0, 1, 2].map(item=><span dir="auto" key={item}>{promotion.text}</span>)}
+     </div>)}
+    </div>
+   </div>
+  </aside>}
   <AccessStrip label={welcomeText} pauseLabel={screen==="register"?"la vidéo et les bandeaux":"les bandeaux"} paused={welcomePaused} onToggle={()=>setWelcomePaused(paused=>!paused)}>
    {welcomeText}
   </AccessStrip>

@@ -898,13 +898,12 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .admin-access-promotion-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .admin-access-promotion-preview img { width: min(200px, 100%); max-height: 140px; object-fit: contain; border-radius: 8px; }
 .access-promotion {
-  order: -1;
   align-self: center;
   display: flex;
   align-items: center;
   gap: clamp(10px, 2vw, 24px);
   width: min(calc(100% - 24px), 900px);
-  margin-block: 12px 2px;
+  margin-block: 4px 10px;
   padding: 8px 12px;
   border: 1px solid #dabc7980;
   border-radius: 12px;
@@ -913,15 +912,38 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 }
 .access-promotion img {
   flex: none;
-  width: clamp(72px, 22vw, 168px);
-  height: clamp(56px, 10vh, 88px);
-  object-fit: contain;
-  border-radius: 6px;
+  width: clamp(52px, 10vw, 76px);
+  height: clamp(52px, 10vw, 76px);
+  object-fit: cover;
+  border: 1px solid #dabc7980;
+  border-radius: 50%;
 }
-.access-promotion p {
-  min-width: 0;
-  font-size: clamp(.8rem, 2.9vw, 1.05rem);
+.access-promotion-window { flex: 1; min-width: 0; overflow: hidden; container-type: inline-size; }
+.access-promotion-track { display: flex; width: max-content; animation: access-strip-scroll 25s linear infinite; }
+.access-promotion[data-paused="true"] .access-promotion-track { animation-play-state: paused; }
+.access-promotion-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100cqw;
+}
+.access-promotion-group > span {
+  padding-inline: 20px;
+  font-size: clamp(.85rem, 2.9vw, 1.05rem);
   line-height: 1.4;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .access-promotion-window { display: none; }
+  .access-promotion .access-promotion-static {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: .9rem;
+  }
 }
