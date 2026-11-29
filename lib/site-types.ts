@@ -4,5 +4,9 @@ import type { Company } from "@/lib/company";
 
 export type Catalogue = "office" | "moroccan";
 export type ManagedProduct = Product & { catalogue: Catalogue; active: boolean; demonstration: boolean; position: number; revision: number };
-export type SiteSettings = { company: Company; accessBanners: AccessBanners; remiseRate: number; revision: number };
+export type CompanyContentSection = "otherServices" | "references";
+export type CompanyContentEntry = { id: string; title: string; description: string; visible: boolean };
+export type CompanyContent = Record<CompanyContentSection, CompanyContentEntry[]>;
+
+export type SiteSettings = { company: Company; content: CompanyContent; accessBanners: AccessBanners; remiseRate: number; revision: number };
 export type SiteStore = { settings: SiteSettings; products: ManagedProduct[] };

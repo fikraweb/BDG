@@ -294,7 +294,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  {isExtraService(screen)&&<main key={screen} className="page-width document-page">
   <button className="breadcrumb" onClick={()=>go("hub")}>Services<ChevronRight size={15}/><span>{extraServices[screen]}</span></button>
   <div className="section-heading"><div>{screen==="reglementation"&&<span className="eyebrow">Documentation</span>}<h1>{extraServices[screen]}</h1>{screen==="reglementation"&&<p>Consultez le document complet directement dans votre espace.</p>}</div><div className="section-icon"><ServiceIcon id={screen} size={48}/></div></div>
-  <BuyerService service={screen} company={store.settings.company} maitreOuvrage={buyer.maitreOuvrage ?? ""}/>
+  <BuyerService service={screen} company={store.settings.company} content={store.settings.content} maitreOuvrage={buyer.maitreOuvrage ?? ""}/>
  </main>}
  {screen==="requests"&&<main className="page-width document-page"><button className="breadcrumb" onClick={()=>go("hub")}>Services<ChevronRight size={15}/><span>Demandes</span></button><div className="section-heading"><div><span className="eyebrow">VOS DOCUMENTS</span><h1>{documentKind?DOCUMENT_TYPES[documentKind]:"Mes demandes"}<span>.</span></h1><p>Demandez votre facture ou votre bon de livraison et suivez sa préparation.</p></div><div className="section-icon"><ServiceIcon id={documentKind||"facture"} size={48}/></div></div><DocumentRequests buyer={buyer} initialKind={documentKind} onSessionExpired={()=>{clearPrivateSpace();router.replace("/");}}/></main>}
  {screen==="remise"&&remiseApproved&&<main className="page-width calculator-page">

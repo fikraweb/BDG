@@ -1,6 +1,6 @@
 import { BANNER_TEXT_LIMIT, DEFAULT_ACCESS_BANNERS, FLAG_CATALOG_VERSION, OIC_FLAG_CODES, isFlagCode } from "@/lib/access-banners";
 import { REMISE_RATE } from "@/lib/catalog";
-import type { SiteSettings } from "@/lib/site-types";
+import type { CompanyContentEntry, SiteSettings } from "@/lib/site-types";
 import { COMPANY, type Company } from "@/lib/company";
 import { ApiError, db, emailField, phoneField, textField } from "@/lib/server";
 type SettingsRow = { value: string; revision: number };
@@ -13,15 +13,24 @@ export async function readSettings(): Promise<SiteSettings> {
   }
   if (!row) throw new Error("Site settings unavailable");
   const stored = JSON.parse(row.value) as Omit<SiteSettings, "revision">;
+  const content = stored.content ?? { otherServices: [], references: [] };
   const accessBanners = stored.accessBanners ?? DEFAULT_ACCESS_BANNERS;
   if (accessBanners.flagCatalogVersion !== FLAG_CATALOG_VERSION) {
-    return { ...stored, revision: row.revision, accessBanners: {
+    return { ...stored, content, revision: row.revision, accessBanners: {
       ...accessBanners,
       flags: [...OIC_FLAG_CODES],
       flagCatalogVersion: FLAG_CATALOG_VERSION,
     } };
   }
-  return { ...stored, accessBanners, revision: row.revision };
+  return { ...stored, content, accessBanners, revision: row.revision };
+}
+
+export async function readPublicSettings(): Promise<SiteSettings> {
+  const settings = await readSettings();
+  return { ...settings, content: {
+    otherServices: settings.content.otherServices.filter(entry => entry.visible),
+    references: settings.content.references.filter(entry => entry.visible),
+  } };
 }
 
 function cleanText(value: unknown, label: string, max: number) {
@@ -54,6 +63,28 @@ export async function saveAccessBanners(body: Record<string, unknown>) {
   if (!Array.isArray(flags) || flags.length < 1 || flags.length > OIC_FLAG_CODES.length || !flags.every(isFlagCode) || new Set(flags).size !== flags.length) throw new ApiError("Sélectionnez au moins un drapeau, sans doublon.");
   const accessBanners = { brandText: cleanText(body.brandText, "Le texte du bandeau supérieur", BANNER_TEXT_LIMIT), welcomeText: cleanText(body.welcomeText, "Le texte du bandeau inférieur", BANNER_TEXT_LIMIT), flags, flagCatalogVersion: FLAG_CATALOG_VERSION };
   await updateSettings({ ...settings, accessBanners }, revision(body.revision));
+}
+
+export async function saveCompanyContent(body: Record<string, unknown>) {
+  const { section, id, visible } = body;
+  if ((section !== "references" && section !== "otherServices") ||
+      typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) || typeof visible !== "boolean") {
+    throw new ApiError("Contenu invalide.");
+  }
+  const entry: CompanyContentEntry = {
+    id,
+    title: cleanText(body.title, "Le titre", 120),
+    description: textField(body.description, "La description", 1500),
+    visible,
+  };
+  const settings = await readSettings();
+  const current = settings.content[section];
+  const index = current.findIndex(item => item.id === id);
+  if (index < 0 && current.length >= 100) throw new ApiError("Cette rubrique contient déjà 100 entrées.");
+  const entries = [...current];
+  if (index < 0) entries.unshift(entry);
+  else entries[index] = entry;
+  await updateSettings({ ...settings, content: { ...settings.content, [section]: entries } }, revision(body.revision));
 }
 
 async function updateSettings({ revision: storedRevision, ...settings }: SiteSettings, expectedRevision: number) {

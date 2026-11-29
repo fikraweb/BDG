@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Portal from "@/app/portal";
 import { CatalogueContent } from "@/app/furniture-preview";
 import { buyerPageId } from "@/lib/buyer-navigation";
-import { readSettings } from "@/lib/site-store";
+import { readPublicSettings } from "@/lib/site-store";
 import { furnitureCategories } from "@/lib/furniture-preview";
 
 type PageProps = { params: Promise<{ category: string }>; searchParams: Promise<{ depuis?: string | string[] }> };
@@ -26,7 +26,7 @@ export default async function FurnitureCatalogue({ params, searchParams }: PageP
   if (depuis === "services") {
     const screen = buyerPageId(`/catalogue/${category}`, new URLSearchParams({ depuis }));
     if (!screen) notFound();
-    return <Portal initialScreen={screen} initialSettings={await readSettings()}/>;
+    return <Portal initialScreen={screen} initialSettings={await readPublicSettings()}/>;
   }
   return <CatalogueContent category={current}/>;
 }

@@ -821,3 +821,32 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   .furniture-catalogue .furniture-preview-photo { border-radius: 8px; }
   .furniture-card-caption { padding: 6px 4px; font-size: clamp(.67rem, 2.5vw, .875rem); line-height: 1.3; }
 }
+
+.company-content-heading, .company-content-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+.company-content-heading { justify-content: space-between; gap: 16px; }
+.company-content-heading > .admin-panel-heading { flex: 1 1 250px; }
+.company-content-editor { margin-block: 16px; }
+.company-content-visibility { display: flex; align-items: center; gap: 8px; }
+.company-content-list { display: grid; margin-top: 16px; }
+.company-content-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 14px;
+  border-top: 1px solid var(--admin-line);
+}
+.company-content-list li > div { flex: 1 1 230px; min-width: 0; }
+.company-content-list p, .buyer-published-content p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.company-content-list small { color: var(--admin-muted); }
+.company-content-empty { display: grid; justify-items: center; gap: 12px; padding: 32px 10px; text-align: center; }
+.company-request-history { margin-top: 16px; }
+.company-request-history > summary { cursor: pointer; color: var(--bdg-gold); padding: 12px 0; }
+.buyer-published-content { display: grid; gap: 12px; margin-bottom: 18px; }
+.buyer-published-content h2 { margin-bottom: 6px; overflow-wrap: anywhere; }

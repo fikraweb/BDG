@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { type ExtraService, isServiceRequestKind } from "@/lib/buyer-services";
 import { Send } from "lucide-react";
 import ProcurementReader from "@/app/procurement-reader";
+import type { CompanyContent, CompanyContentEntry } from "@/lib/site-types";
 import type { Company } from "@/lib/company";
 
 function ServiceRequestForm({ kind, maitreOuvrage }: { kind: "caution" | "echanges" | "autres"; maitreOuvrage: string }) {
@@ -70,7 +71,20 @@ function ServiceRequestForm({ kind, maitreOuvrage }: { kind: "caution" | "echang
   </form>;
 }
 
-export default function BuyerService({ service, company, maitreOuvrage }: { service: ExtraService; company: Company; maitreOuvrage: string }) {
+function PublishedContent({ entries }: { entries: CompanyContentEntry[] }) {
+  return <div className="buyer-published-content">
+    {entries.map(entry => <article className="form-section" key={entry.id}>
+      <h2>{entry.title}</h2>
+      <p>{entry.description}</p>
+    </article>)}
+  </div>;
+}
+
+export default function BuyerService({ service, company, content, maitreOuvrage }: { service: ExtraService; company: Company; content: CompanyContent; maitreOuvrage: string }) {
+  if (service === "autres") return <>
+    {!!content.otherServices.length && <PublishedContent entries={content.otherServices}/>}
+    <ServiceRequestForm key={service} kind={service} maitreOuvrage={maitreOuvrage}/>
+  </>;
   if (isServiceRequestKind(service)) return <ServiceRequestForm key={service} kind={service} maitreOuvrage={maitreOuvrage}/>;
   if (service === "reglementation") return <>
     <ProcurementReader/>
@@ -89,9 +103,12 @@ export default function BuyerService({ service, company, maitreOuvrage }: { serv
     ["Adresse", company.address],
     ["Téléphone", company.phone],
   ].filter(([, value]) => value);
-  return <section className="form-section buyer-service-form">
+  return <>
+   {!!content.references.length && <PublishedContent entries={content.references}/>}
+   <section className="form-section buyer-service-form">
     <h2>Informations sur la société</h2>
     <dl>{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <p>Aucune référence de projet publiée pour le moment.</p>
-  </section>;
+    {!content.references.length && <p>Aucune référence de projet publiée pour le moment.</p>}
+   </section>
+  </>;
 }

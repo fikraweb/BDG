@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, BadgePercent, Save, Loader2, ShieldCheck, RefreshCw, Coins, FileStack, LayoutDashboard, MessagesSquare, LogOut, Globe2 } from "lucide-react";
+import { Building2, BadgePercent, Save, Loader2, ShieldCheck, RefreshCw, Coins, FileStack, LayoutDashboard, BriefcaseBusiness, BadgeCheck, LogOut, Globe2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import AdminOverview from "@/app/admin/overview";
 import AccessBannersPanel from "@/app/admin/access-banners-panel";
 import SecurityPanel from "@/app/admin/security-panel";
 import type {SecuritySettings} from "@/lib/security-types";
+import CompanyContentPanel from "@/app/admin/company-content-panel";
 import ServiceRequestsPanel from "@/app/admin/service-requests-panel";
 import DocumentsPanel from "@/app/admin/documents-panel";
 import PayoutPanel from "@/app/admin/payout-panel";
@@ -20,7 +21,8 @@ import type { SiteStore } from "@/lib/site-types";
 const adminSections = [
   { id: "overview", label: "Tableau de bord", icon: LayoutDashboard },
   { id: "documents", label: "Documents", icon: FileStack },
-  { id: "service-requests", label: "Demandes de services", icon: MessagesSquare },
+  { id: "service-requests", label: "Autres services", icon: BriefcaseBusiness },
+  { id: "references", label: "Références de la société", icon: BadgeCheck },
   { id: "payouts", label: "Versements", icon: Coins },
   { id: "remise", label: "Remise", icon: BadgePercent },
   { id: "company", label: "Entreprise", icon: Building2 },
@@ -99,7 +101,13 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
     <TabsContent className="admin-tab-panel" value="remise"><section className="admin-panel admin-remise-panel"><form onSubmit={e => { e.preventDefault(); void save("settings-save", { company: store.settings.company, remiseRate: sampleRate, revision: store.settings.revision }); }}><div className="admin-panel-heading"><h2>Pourcentage de remise</h2><p>Le taux s’applique aux demandes de remise.</p></div><label className="field admin-rate-field">Remise (%)<input inputMode="decimal" type="number" min={0} max={100} step="0.01" required value={rate} onChange={e => setRate(e.target.value)} disabled={isLocked}/></label><p className="admin-help">Les clients voient le taux et ne peuvent pas le modifier. Les anciennes demandes gardent leur calcul d’origine.</p><button className="primary-button" disabled={isLocked || !example}>{busy ? <Loader2 className="spin" size={18}/> : <Save size={18}/>}Enregistrer le taux</button></form><aside className="admin-rate-example"><span>REMISE D’ACHAT SUR 1 000 MAD</span><strong>{example ? money(example.discount) : "—"}</strong><dl><div><dt>Avant remise</dt><dd>{money(1000)}</dd></div><div><dt>Remise de {example?.rate ?? "—"} %</dt><dd>{example ? money(example.discount) : "—"}</dd></div></dl><small>Taux enregistré : {store.settings.remiseRate} %</small></aside></section></TabsContent>
     <TabsContent className="admin-tab-panel" value="access-banners"><AccessBannersPanel key={store.settings.revision} settings={store.settings} locked={isLocked} onSave={save}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="security">{security&&<SecurityPanel settings={security} locked={isLocked} onSave={save}/>}</TabsContent>
-    <TabsContent className="admin-tab-panel" value="service-requests"><ServiceRequestsPanel token={token}/></TabsContent>
+    <TabsContent className="admin-tab-panel" value="service-requests">
+      <CompanyContentPanel section="otherServices" entries={store.settings.content.otherServices} locked={isLocked} onRefresh={()=>void load()} onSave={entry=>save("company-content-save",{ ...entry, section:"otherServices", revision:store.settings.revision })}/>
+      <details className="company-request-history"><summary>Demandes de services reçues</summary><ServiceRequestsPanel token={token}/></details>
+    </TabsContent>
+    <TabsContent className="admin-tab-panel" value="references">
+      <CompanyContentPanel section="references" entries={store.settings.content.references} locked={isLocked} onRefresh={()=>void load()} onSave={entry=>save("company-content-save",{ ...entry, section:"references", revision:store.settings.revision })}/>
+    </TabsContent>
     <TabsContent className="admin-tab-panel" value="documents"><DocumentsPanel token={token} onSessionExpired={onSessionExpired} company={store.settings.company}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="payouts"><PayoutPanel requests={payoutRequests} locked={isLocked} onSend={values=>save("payout-send",values)} onSearch={q=>void load(q)}/></TabsContent>
     </>}

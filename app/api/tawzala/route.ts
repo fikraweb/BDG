@@ -2,7 +2,7 @@ import { ApiError, db, config, hash, equal, session, sessionCookie, textField, p
 import { calculateRemise } from "@/lib/catalog";
 import { changeAccountPassword, hasBuyerAccount, registerAccount, signInAccount } from "@/lib/accounts";
 import { createOrderPdf } from "@/lib/order-pdf";
-import { readSettings } from "@/lib/site-store";
+import { readPublicSettings } from "@/lib/site-store";
 import { verifyGatePassword } from "@/lib/security";
 import { isAdmin } from "@/lib/admin-auth";
 
@@ -23,10 +23,10 @@ export async function GET(request: Request) {
       const bytes = await createOrderPdf({ id: order.id, kind: order.kind, buyer: buyer!, details: JSON.parse(order.details), total: order.total_cents / 100, createdAt: order.created_at });
       return new Response(bytes.slice().buffer as ArrayBuffer, { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${order.id}.pdf"`, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
     }
-    const store = { settings: await readSettings(), products: [] };
+    const store = { settings: await readPublicSettings(), products: [] };
     return json({ authenticated: true, buyer, hasAccount: buyer ? await hasBuyerAccount(buyer.id) : false, store, isAdmin: await isAdmin(request) });
   } catch (error) { if (downloadId === null && error instanceof ApiError && error.status === 401) {
-    try { return json({ authenticated: false, buyer: null, cart: [], hasAccount: false, store: { settings: await readSettings(), products: [] }, isAdmin: await isAdmin(request) }); } catch (error) { return failure(error); }
+    try { return json({ authenticated: false, buyer: null, cart: [], hasAccount: false, store: { settings: await readPublicSettings(), products: [] }, isAdmin: await isAdmin(request) }); } catch (error) { return failure(error); }
   } return failure(error); }
 }
 
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     if (action === "register" || action === "account-login" || action === "account-password") {
       const result = action === "register" ? await registerAccount(body, current) : action === "account-password" ? await changeAccountPassword(request,body,current) : await signInAccount(request, body, current);
       const { token, ...reply } = result;
-      return json({ ...reply, store: { settings: await readSettings(), products: [] } }, 200, { "Set-Cookie": sessionCookie(token, request) });
+      return json({ ...reply, store: { settings: await readPublicSettings(), products: [] } }, 200, { "Set-Cookie": sessionCookie(token, request) });
     }
     if (!current.buyer) throw new ApiError("Complétez votre inscription pour continuer.", 403);
     const buyer = current.buyer;
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       const summary=JSON.parse(existing.details);
       return json({ orderId, saved: true, notification: delivery?.status, customerNotification: delivery?.customer_status, summary, total: existing.total_cents / 100, pdfUrl: pdfUrl(orderId) });
     }
-    const settings = await readSettings();
+    const settings = await readPublicSettings();
     if(body.paymentMethod!=="cashplus"&&body.paymentMethod!=="wafacash")throw new ApiError("Choisissez Cash Plus ou Wafacash pour recevoir votre remise d’achat.");
     const procurementType = procurementField(body.procurementType ?? buyer.procurementType);
     const phone = phoneField(body.phone), maitreOuvrage = textField(body.maitreOuvrage,"Le maître d’ouvrage",200);

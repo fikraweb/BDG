@@ -2,7 +2,7 @@ import { adminFailure, checkAdminOrigin, limitedBody, requireAdmin } from "@/lib
 import { readPayoutRequests, sendPayoutCode } from "@/lib/payouts";
 import { publicSecurity,saveAdminCredentials,saveGatePassword } from "@/lib/security";
 import { ApiError } from "@/lib/server";
-import { readSettings, saveSettings, saveAccessBanners } from "@/lib/site-store";
+import { readSettings, saveSettings, saveAccessBanners, saveCompanyContent } from "@/lib/site-store";
 
 export const dynamic = "force-dynamic";
 const json = (value: unknown,cookie?:string) => Response.json(value, { headers: { "Cache-Control": "no-store",...(cookie?{"Set-Cookie":cookie}:{}) } });
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
     if(body.action==="access-password-save")await saveGatePassword(body);
     else if(body.action==="admin-credentials-save")credentialChange=await saveAdminCredentials(body,request);
     else if(body.action==="payout-send")payoutDelivery=await sendPayoutCode(body);
+    else if (body.action === "company-content-save") await saveCompanyContent(body);
     else if (body.action === "settings-save") await saveSettings(body);
     else if (body.action === "access-banners-save") await saveAccessBanners(body);
     else throw new ApiError("Action inconnue.");
