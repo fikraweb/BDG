@@ -1,5 +1,5 @@
 export const serviceRequests = {
-  caution: "Demande de caution",
+  caution: "Demande de caution de bon de commande",
   echanges: "Échanges entre maîtres d’ouvrage",
   autres: "Autres services",
 } as const;

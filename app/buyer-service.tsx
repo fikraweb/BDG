@@ -2,9 +2,10 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { type ExtraService, isServiceRequestKind } from "@/lib/buyer-services";
+import { FileText, Send } from "lucide-react";
 import type { Company } from "@/lib/company";
 
-function ServiceRequestForm({ kind }: { kind: "caution" | "echanges" | "autres" }) {
+function ServiceRequestForm({ kind, maitreOuvrage }: { kind: "caution" | "echanges" | "autres"; maitreOuvrage: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [reference, setReference] = useState("");
@@ -39,21 +40,42 @@ function ServiceRequestForm({ kind }: { kind: "caution" | "echanges" | "autres" 
     }
   }
 
-  return <form className="form-section buyer-service-form" onSubmit={submit} onChange={() => { key.current = null; setReference(""); }}>
+  const caution = kind === "caution";
+  return <form className={`form-section buyer-service-form${caution ? " buyer-caution-form" : ""}`} onSubmit={submit} onChange={() => { key.current = null; setReference(""); }}>
     {kind === "echanges" && <p>Indiquez le sujet de l’échange. Votre message est transmis à l’équipe BDG, qui peut vous recontacter.</p>}
     <fieldset disabled={busy}>
-      <label className="field">{kind === "caution" ? "Référence du marché ou objet de la demande" : "Objet"}<input name="subject" required maxLength={160}/></label>
-      <label className="field">{kind === "caution" ? "Détails de la caution demandée" : "Message"}<textarea name="message" rows={5} required maxLength={3000}/></label>
-      <button className="primary-button">{busy ? "Enregistrement…" : "Envoyer la demande"}</button>
+      {caution ? <>
+        <label className="field">Maître d’ouvrage
+          <input name="maitreOuvrage" required maxLength={200} defaultValue={maitreOuvrage}/>
+        </label>
+        <label className="field">Référence du devis
+          <input name="devisReference" required maxLength={100} placeholder="Ex. : BDG 5/2026"/>
+        </label>
+        <label className="field">Objet de la prestation
+          <textarea name="objet" rows={3} required maxLength={1000} placeholder="Ex. : Fourniture et installation de mobilier de bureaux"/>
+        </label>
+        <label className="field">Montant de la caution (MAD)
+          <input name="montant" required inputMode="decimal" maxLength={32} placeholder="Ex. : 5000" aria-describedby="caution-amount-note"/>
+          <small className="field-note" id="caution-amount-note">Montant en dirhams marocains.</small>
+        </label>
+      </> : <>
+        <label className="field">Objet<input name="subject" required maxLength={160}/></label>
+        <label className="field">Message<textarea name="message" rows={5} required maxLength={3000}/></label>
+      </>}
+      <button className="primary-button" type="submit">{caution && <Send size={18} aria-hidden="true"/>}{busy ? "Enregistrement…" : caution ? "Envoyer ma demande" : "Envoyer la demande"}</button>
     </fieldset>
     {reference && <p role="status">Demande enregistrée · {reference}</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
   </form>;
 }
 
-export default function BuyerService({ service, company }: { service: ExtraService; company: Company }) {
-  if (isServiceRequestKind(service)) return <ServiceRequestForm key={service} kind={service}/>;
+export default function BuyerService({ service, company, maitreOuvrage }: { service: ExtraService; company: Company; maitreOuvrage: string }) {
+  if (isServiceRequestKind(service)) return <ServiceRequestForm key={service} kind={service} maitreOuvrage={maitreOuvrage}/>;
   if (service === "reglementation") return <section className="form-section buyer-service-form">
+    <h2>Document à consulter</h2>
+    <p><a href="/documents/marches-publics-maroc.pdf" target="_blank" rel="noopener noreferrer">
+      <FileText size={18} aria-hidden="true" className="inline-block align-text-bottom"/> Marchés publics au Maroc (PDF)
+    </a></p>
     <h2>Sources officielles</h2>
     <ul>
       <li><a href="https://www.marchespublics.gov.ma/" target="_blank" rel="noreferrer">Portail marocain des marchés publics</a></li>

@@ -1,3 +1,4 @@
+import { money } from "@/lib/catalog";
 import { adminFailure, checkAdminOrigin, limitedBody, requireAdmin } from "@/lib/admin-auth";
 import { isServiceRequestKind, type ServiceRequest } from "@/lib/buyer-services";
 import { ApiError, db, hash, session, textField } from "@/lib/server";
@@ -20,6 +21,24 @@ export async function GET(request: Request) {
   }
 }
 
+function cautionRequest(fields: Record<string, unknown>) {
+  const maitreOuvrage = textField(fields.maitreOuvrage, "Le maître d’ouvrage", 200);
+  const devisReference = textField(fields.devisReference, "La référence du devis", 100);
+  const objet = textField(fields.objet, "L’objet de la prestation", 1000);
+  const amount = textField(fields.montant, "Le montant de la caution", 32).replace(/[ \u00a0\u202f]/g, "").replace(",", ".");
+  if (!/^\d{1,11}(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || Number(amount) > 1e10) {
+    throw new ApiError("Saisissez un montant de caution positif avec deux décimales au maximum.");
+  }
+  return {
+    title: devisReference,
+    body: [
+      `Maître d’ouvrage : ${maitreOuvrage}`,
+      `Objet de la prestation : ${objet}`,
+      `Montant de la caution : ${money(Number(amount))}`,
+    ].join("\n"),
+  };
+}
+
 export async function POST(request: Request) {
   try {
     const { buyer } = await session(request, true);
@@ -33,12 +52,14 @@ export async function POST(request: Request) {
       throw new ApiError("Requête invalide.");
     }
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new ApiError("Requête invalide.");
-    const { kind, subject, message, key } = data as Record<string, unknown>;
+    const fields = data as Record<string, unknown>;
+    const { kind, subject, message, key } = fields;
     if (!isServiceRequestKind(kind) || typeof key !== "string" || !/^[0-9a-f-]{36}$/i.test(key)) {
       throw new ApiError("Requête invalide.");
     }
-    const title = textField(subject, "L’objet", 160);
-    const body = textField(message, "Le message", 3000);
+    const { title, body } = kind === "caution"
+      ? cautionRequest(fields)
+      : { title: textField(subject, "L’objet", 160), body: textField(message, "Le message", 3000) };
     const reference = "BDG-" + (await hash(buyer!.id + ":" + kind + ":" + key)).slice(0, 16).toUpperCase();
     await db().prepare(
       `INSERT INTO buyer_service_requests (id, buyer_id, kind, subject, message, created_at)

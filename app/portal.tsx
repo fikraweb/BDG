@@ -8,14 +8,14 @@ import BuyerHubInsights from "@/app/buyer-hub-insights";
 import FurniturePreview from "@/app/furniture-preview";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, Building2, UserRound, Mail, Phone, Loader2, Download, BadgePercent, Pause, Play } from "lucide-react";
+import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, Building2, UserRound, Mail, Phone, Loader2, Download, BadgePercent, Pause, Play, X } from "lucide-react";
 import { initializeClientVisit, endClientVisit, finishClientPage, isInternalVisitExit, prepareAdminVisit, forgetClientContinuation } from "@/lib/client-visit";
 import { DOCUMENT_TYPES, isDocumentKind, type DocumentKind } from "@/lib/document-types";
 import DocumentRequests from "@/app/document-requests";
 import CityField from "@/app/city-field";
 import AccountPanel from "@/app/account-panel";
 import {RadioGroup,RadioGroupItem} from "@/components/ui/radio-group";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import BuyerMenu, { ServiceIcon } from "@/app/buyer-menu";
 import { buyerDestination, navigation, paths } from "@/lib/buyer-navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -105,6 +105,8 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const [store,setStore]=useState<SiteStore>({settings:initialSettings,products:[]});
  const remiseRate=store.settings.remiseRate, brandName=BRAND_NAME;
  const router=useRouter(); const [screen,setScreen]=useState(initialScreen),[buyer,setBuyer]=useState<Buyer|null>(null),[authenticated,setAuthenticated]=useState(false),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [remiseIntroOpen,setRemiseIntroOpen]=useState(false);
+ const [remiseApproved,setRemiseApproved]=useState(false);
  const [receipt,setReceipt]=useState<{orderId:string;total?:number;discount?:number;pdfUrl?:string;customerNotification?:string}|null>(null);
  const [passwordVisible,setPasswordVisible]=useState(false);
  const [amount,setAmount]=useState("0");
@@ -112,15 +114,21 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const [paymentMethod,setPaymentMethod]=useState("");
  const authEpoch=useRef(0),submissionKey=useRef<string|null>(null);
  const calculation=useMemo(()=>{const value=Number(amount.replace(",","."));if(!amount.trim()||value===0)return {amount:0,rate:remiseRate,discount:0,net:0};try{return calculateRemise(value,remiseRate);}catch{return null;}},[amount,remiseRate]);
- function go(next:string,entry?:"signup"|"signin"){if(paths[next].startsWith("/catalogue/")){router.push(buyerDestination(next));return;}if(isDocumentKind(next))setDocumentKind(next);else if(next==="requests")setDocumentKind(null);setScreen(isDocumentKind(next)?"requests":next);setError("");if(next==="remise")submissionKey.current=null;if(entry)setAccountMode(entry);router.push(paths[next]+(next==="register"&&entry==="signin"?"?mode=connexion":""));window.scrollTo({top:0,behavior:"instant"});}
+ function go(next:string,entry?:"signup"|"signin"){
+  if(next==="remise"){setRemiseIntroOpen(true);return;}
+  setRemiseIntroOpen(false);
+  setRemiseApproved(false);
+  navigate(next,entry);
+ }
+ function navigate(next:string,entry?:"signup"|"signin"){if(paths[next].startsWith("/catalogue/")){router.push(buyerDestination(next));return;}if(isDocumentKind(next))setDocumentKind(next);else if(next==="requests")setDocumentKind(null);setScreen(isDocumentKind(next)?"requests":next);setError("");if(next==="remise")submissionKey.current=null;if(entry)setAccountMode(entry);router.push(paths[next]+(next==="register"&&entry==="signin"?"?mode=connexion":""));window.scrollTo({top:0,behavior:"instant"});}
  useEffect(()=>{setDocumentKind(initialDocumentKind);},[initialDocumentKind]);
- useEffect(()=>{setScreen(initialScreen);setError("");window.scrollTo({top:0,behavior:"instant"});},[initialScreen]);
+ useEffect(()=>{setScreen(initialScreen);if(initialScreen!=="remise"){setRemiseApproved(false);setRemiseIntroOpen(false);}setError("");window.scrollTo({top:0,behavior:"instant"});},[initialScreen]);
  useEffect(()=>{if(initialScreen==="register"){setAccountMode(initialAccountMode);setAccountPasswordVisible(false);}},[initialScreen,initialAccountMode]);
  useEffect(()=>{let active=true;const epoch=authEpoch.current;initializeClientVisit().then(()=>fetch("/api/tawzala",{cache:"no-store"})).then(async r=>{const d=await r.json() as ApiReply;if(!r.ok)throw new Error(d.error);if(active&&epoch===authEpoch.current){if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);setAuthenticated(d.authenticated);setReady(true);}}).catch(e=>{if(active&&epoch===authEpoch.current){setReady(true);setError(e.message||"Impossible de charger votre espace.");}});return()=>{active=false;}},[initialScreen]);
  useEffect(()=>{if(!ready||screen==="access")return;if(!authenticated){router.replace("/");setScreen("access");}else if(!buyer&&screen!=="register"){setAccountMode("signin");router.replace("/inscription?mode=connexion");setScreen("register");}else if(buyer&&!hasAccount&&screen!=="register"){router.replace("/inscription");setScreen("register");}else if(buyer&&hasAccount&&screen==="register"){router.replace("/marches-publics");setScreen("hub");}},[ready,authenticated,buyer,hasAccount,screen,router]);
  useEffect(()=>{document.title=brandName+" | Acheteur public";},[brandName]);
  useEffect(()=>{const c=(document as unknown as {modelContext?:{registerTool:(tool:unknown,options:{signal:AbortSignal})=>Promise<void>|void}}).modelContext;if(!c?.registerTool||screen!=="remise")return;const life=new AbortController();Promise.resolve(c.registerTool({name:"calculate_bdg_remise",title:"Calculer une remise",description:"Calcule une remise et met à jour le calcul affiché. N’envoie aucune demande.",inputSchema:{type:"object",properties:{amount:{type:"number",exclusiveMinimum:0,maximum:1e10}},required:["amount"],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:async(input:unknown)=>{const d=input as {amount:number};if(typeof d.amount!=="number")throw new Error("Montant numérique obligatoire.");const result=calculateRemise(d.amount,remiseRate);setAmount(String(d.amount));submissionKey.current=null;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return result;}},{signal:life.signal})).catch(()=>{});return()=>life.abort();},[screen,remiseRate]);
- function clearPrivateSpace(){authEpoch.current++;setReady(true);setBusy(false);setBuyer(null);setAuthenticated(false);setHasAccount(false);setAccountOpen(false);setReceipt(null);setAmount("0");setPaymentMethod("");setPasswordVisible(false);setAccountPasswordVisible(false);submissionKey.current=null;setStore(value=>({...value,products:[]}));setScreen("access");setError("");}
+ function clearPrivateSpace(){authEpoch.current++;setRemiseIntroOpen(false);setRemiseApproved(false);setReady(true);setBusy(false);setBuyer(null);setAuthenticated(false);setHasAccount(false);setAccountOpen(false);setReceipt(null);setAmount("0");setPaymentMethod("");setPasswordVisible(false);setAccountPasswordVisible(false);submissionKey.current=null;setStore(value=>({...value,products:[]}));setScreen("access");setError("");}
  useEffect(()=>{
   function leave(){if(isInternalVisitExit())return;flushSync(clearPrivateSpace);finishClientPage();}
   function restore(event:PageTransitionEvent){if(event.persisted){flushSync(()=>{clearPrivateSpace();setReady(false);});router.replace("/");void endClientVisit().then(()=>initializeClientVisit()).then(()=>setReady(true)).catch(error=>{setReady(true);setError((error as Error).message);});}}
@@ -161,6 +169,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const [welcomePaused,setWelcomePaused]=useState(false);
  const { brandText, welcomeText, flags } = store.settings.accessBanners;
  const access=screen==="access"||screen==="register";
+ const directRemiseIntro=screen==="remise"&&!remiseApproved;
 
  return <><Toaster position="top-center" theme="light"/>
  {access&&<header className="site-header access-header access-header-emblem">
@@ -245,10 +254,10 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  {isExtraService(screen)&&<main key={screen} className="page-width document-page">
   <button className="breadcrumb" onClick={()=>go("hub")}>Services<ChevronRight size={15}/><span>{extraServices[screen]}</span></button>
   <div className="section-heading"><h1>{extraServices[screen]}</h1><div className="section-icon"><ServiceIcon id={screen} size={48}/></div></div>
-  <BuyerService service={screen} company={store.settings.company}/>
+  <BuyerService service={screen} company={store.settings.company} maitreOuvrage={buyer.maitreOuvrage ?? ""}/>
  </main>}
  {screen==="requests"&&<main className="page-width document-page"><button className="breadcrumb" onClick={()=>go("hub")}>Services<ChevronRight size={15}/><span>Demandes</span></button><div className="section-heading"><div><span className="eyebrow">VOS DOCUMENTS</span><h1>{documentKind?DOCUMENT_TYPES[documentKind]:"Mes demandes"}<span>.</span></h1><p>Demandez votre facture ou votre bon de livraison et suivez sa préparation.</p></div><div className="section-icon"><ServiceIcon id={documentKind||"facture"} size={48}/></div></div><DocumentRequests buyer={buyer} initialKind={documentKind} onSessionExpired={()=>{clearPrivateSpace();router.replace("/");}}/></main>}
- {screen==="remise"&&<main className="page-width calculator-page">
+ {screen==="remise"&&remiseApproved&&<main className="page-width calculator-page">
   <button className="breadcrumb" onClick={()=>go("hub")}>Services<ChevronRight size={15}/><span>Remise d’achat</span></button>
   <div className="section-heading"><div><span className="eyebrow">VOTRE REMISE D’ACHAT</span><h1>Remise d’achat<span>.</span></h1><p>Une remise de {remiseRate} % appliquée à votre montant.</p></div><div className="section-icon"><Calculator size={28}/></div></div>
   <form className="calculator-layout" onChange={()=>{submissionKey.current=null;}} onSubmit={submit}>
@@ -270,6 +279,27 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  </main>}
  <footer className="site-footer page-width"><Brand name={brandName}/><div className="footer-copyright"><span>© {new Date().getFullYear()} {brandName}</span>{screen==="hub"&&<a className="hub-admin-access" href="/admin" onClick={prepareAdminVisit} aria-label="Espace admin" title="Espace admin"><ShieldCheck size={12}/></a>}</div><button className="text-button" onClick={logout} disabled={busy}><LogOut size={15}/>Se déconnecter</button></footer></div></div>}</div>}
  {buyer&&hasAccount&&<AccountPanel open={accountOpen} onOpenChange={setAccountOpen} buyer={buyer} onChangePassword={async values=>{const epoch=authEpoch.current;const d=await api("account-password",values);if(epoch!==authEpoch.current)return;if(d.buyer)setBuyer(d.buyer);setHasAccount(!!d.hasAccount);}}/>}
+ {ready&&buyer&&!access&&<Dialog open={remiseIntroOpen||directRemiseIntro} onOpenChange={open=>{
+  if(open)return;
+  setRemiseIntroOpen(false);
+  if(directRemiseIntro)go("hub");
+ }}>
+  <DialogContent className="remise-intro-dialog" showCloseButton={false}>
+   <DialogClose className="remise-intro-close" aria-label="Fermer"><X size={18} aria-hidden="true"/></DialogClose>
+   <div className="remise-intro-icon"><ServiceIcon id="remise" size={66}/></div>
+   <DialogTitle>Qu’est-ce qu’une remise d’achat ?</DialogTitle>
+   <DialogDescription asChild><div className="remise-intro-copy">
+    <p>La remise d’achat est une réduction commerciale négociée entre le maître d’ouvrage et notre société. Elle réduit le prix des fournitures ou prestations concernées.</p>
+    <p>Pour transmettre votre demande, précisez la référence du devis, le maître d’ouvrage et l’objet de la prestation.</p>
+   </div></DialogDescription>
+   <button className="primary-button" type="button" onClick={()=>{
+    setRemiseIntroOpen(false);
+    setRemiseApproved(true);
+    if(screen!=="remise")navigate("remise");
+   }}>Demander une remise d’achat</button>
+   <DialogClose className="remise-intro-dismiss">Fermer</DialogClose>
+  </DialogContent>
+ </Dialog>}
  <Dialog open={!!receipt} onOpenChange={o=>!o&&setReceipt(null)}><DialogContent className="receipt-dialog"><div className="receipt-icon"><CheckCircle2 size={33}/></div><DialogTitle>Votre demande est enregistrée.</DialogTitle><DialogDescription>{receipt?.customerNotification==="sent"?"Un email de confirmation avec les informations de votre demande et le PDF a été envoyé à votre email de contact.":"Votre demande est enregistrée. L’envoi de votre confirmation par email n’a pas encore été confirmé. Vous pouvez télécharger votre PDF ici."}</DialogDescription><div className="receipt-reference"><span>Référence de votre demande</span><strong>{receipt?.orderId}</strong></div>{receipt?.total!==undefined&&<div className="receipt-total"><span>Remise d’achat enregistrée</span><strong>{money(receipt.discount||0)}</strong><small>Prix après remise : {money(receipt.total)}</small></div>}{receipt&&<p className="receipt-deadline">Le versement de votre remise d’achat est prévu sous 24 heures via le service choisi.</p>}{receipt?.pdfUrl&&<a className="primary-button pdf-download" href={receipt.pdfUrl} download><Download size={18}/>Télécharger le PDF</a>}<button className="secondary-button" onClick={()=>setReceipt(null)}>Continuer</button></DialogContent></Dialog>
  </>;
 }
