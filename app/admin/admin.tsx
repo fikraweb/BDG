@@ -16,6 +16,7 @@ import DocumentsPanel from "@/app/admin/documents-panel";
 import PayoutPanel from "@/app/admin/payout-panel";
 import type {PayoutRequest} from "@/lib/payout-types";
 import { money, calculateRemise } from "@/lib/catalog";
+import { prepareBuyerReturn } from "@/lib/client-visit";
 import { BRAND_NAME, COMPANY, type Company } from "@/lib/company";
 import type { SiteStore } from "@/lib/site-types";
 
@@ -78,7 +79,9 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
     <header className="admin-header">
       <a className="admin-brand" href="/"><img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/><span>{BRAND_NAME}<small>Administration</small></span></a>
       <div className="admin-header-actions">
-        <a className="admin-site-link" href="/"><Globe2 size={19} aria-hidden="true"/>Voir le site</a>
+        <a className="admin-site-link" href="/marches-publics" onClick={event => {
+          if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) prepareBuyerReturn();
+        }}><Globe2 size={19} aria-hidden="true"/>Voir le site</a>
         <button type="button" className="admin-header-signout" aria-label="Déconnexion admin" onClick={onSignOut}><LogOut size={18}/></button>
       </div>
     </header>
