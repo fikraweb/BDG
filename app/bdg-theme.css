@@ -586,9 +586,33 @@ body:has(.admin-dashboard) .document-editor-dialog .document-form-grid :is(input
   :is(.buyer-mobile-drawer-close, .buyer-mobile-menu-trigger):focus-visible { outline: 2px solid #f1d294; outline-offset: 2px; }
   .buyer-page-content > .page-width { width: calc(100% - 24px); }
   .buyer-page-content .section-heading { flex-wrap: wrap; }
+  .buyer-workspace .compact-hub .service-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 2vw, 12px);
+  }
+  .buyer-workspace .compact-hub .service-tile {
+    min-width: 0;
+    min-height: 112px;
+    padding: 9px 4px;
+    gap: 7px;
+    font-size: clamp(.7rem, 2.7vw, .875rem);
+    line-height: 1.3;
+    border-radius: 12px;
+  }
+  .buyer-workspace .compact-hub .service-tile .tile-icon {
+    --mobile-tile-icon-size: clamp(42px, 13vw, 62px);
+    width: var(--mobile-tile-icon-size);
+    height: var(--mobile-tile-icon-size);
+    flex-basis: var(--mobile-tile-icon-size);
+    border-radius: 10px;
+  }
+  .buyer-workspace .compact-hub .service-tile .service-asset-icon {
+    width: calc(var(--mobile-tile-icon-size) - 4px) !important;
+    height: calc(var(--mobile-tile-icon-size) - 4px) !important;
+  }
+  .buyer-workspace .compact-hub .tile-arrow { display: none; }
 }
 @media (max-width: 480px) {
-  .buyer-workspace .service-tiles { grid-template-columns: minmax(0, 1fr); }
   .buyer-page-content .procurement-reader-toolbar form { gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
