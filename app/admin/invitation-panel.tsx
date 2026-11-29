@@ -1,0 +1,78 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { Plus, Send } from "lucide-react";
+import { money } from "@/lib/catalog";
+import { invitationCatalogue } from "@/lib/invitation-catalogue";
+
+export default function InvitationPanel({ token, onSessionExpired }: { token: string; onSessionExpired: () => void }) {
+  const [showCatalogue, setShowCatalogue] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ error: boolean; message: string } | null>(null);
+  const key = useRef<string | null>(null);
+  const sending = useRef(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending.current) return;
+    const form = event.currentTarget;
+    sending.current = true;
+    setBusy(true);
+    setFeedback(null);
+    key.current ??= crypto.randomUUID();
+    try {
+      const response = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), action: "invitation-send", products: selected, key: key.current }),
+      });
+      const data = await response.json() as { sent?: boolean; error?: string };
+      if (response.status === 403) onSessionExpired();
+      if (!response.ok || !data.sent) throw new Error(data.error || "L’envoi n’a pas été confirmé.");
+      form.reset();
+      setSelected([]);
+      setShowCatalogue(false);
+      key.current = null;
+      setFeedback({ error: false, message: "Invitation acceptée par le service d’envoi." });
+    } catch (error) {
+      setFeedback({ error: true, message: error instanceof Error ? error.message : "L’envoi n’a pas été confirmé." });
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  }
+
+  return <section className="admin-panel">
+    <div className="admin-panel-heading">
+      <h2>Invitez un destinataire</h2>
+      <p>Envoyez le lien du site, son code d’accès et un rappel de confidentialité. Vous pouvez joindre un PDF des produits sélectionnés.</p>
+    </div>
+    <form onSubmit={submit} onChange={() => { key.current = null; setFeedback(null); }}>
+      <fieldset className="admin-fields" disabled={busy}>
+        <label className="field admin-full">Email du destinataire<input name="email" type="email" required maxLength={254} placeholder="destinataire@exemple.ma"/></label>
+        <label className="field">N° / référence du devis<input name="reference" required maxLength={100} placeholder="Ex. : BDG 5/2026"/></label>
+        <label className="field">Maître d’ouvrage<input name="maitreOuvrage" required maxLength={200} placeholder="Organisme ou administration"/></label>
+        <label className="field admin-full">Objet de la prestation<textarea name="objet" rows={4} required maxLength={1000} placeholder="Ex. : Fourniture de mobilier de bureaux"/></label>
+        <label className="field admin-full">Code d’accès au site<input name="accessCode" type="password" required maxLength={128} autoComplete="off"/><small>Saisissez le code à communiquer au destinataire.</small></label>
+        <div className="admin-full invitation-catalogue">
+          <button type="button" className="secondary-button" aria-expanded={showCatalogue} aria-controls="invitation-products" onClick={() => setShowCatalogue(value => !value)}>
+            <Plus size={16} aria-hidden="true"/>Choisir les produits du catalogue
+          </button>
+          <div id="invitation-products" className="invitation-products" hidden={!showCatalogue}>
+            {invitationCatalogue.map(category => <fieldset key={category.label}>
+              <legend>{category.label}</legend>
+              {category.products.map(product => <label key={product.id}>
+                <input type="checkbox" checked={selected.includes(product.id)} onChange={event => setSelected(current => event.target.checked ? [...current, product.id] : current.filter(id => id !== product.id))}/>
+                <span>{product.title} · {money(product.price)}</span>
+              </label>)}
+            </fieldset>)}
+          </div>
+          <p role="status">{selected.length ? `${selected.length} produit(s) dans le PDF joint.` : "Aucun produit sélectionné. L’invitation sera envoyée sans PDF."}</p>
+        </div>
+        <div className="admin-full"><button type="submit" className="primary-button"><Send size={16} aria-hidden="true"/>{busy ? "Envoi…" : "Envoyer l’invitation"}</button></div>
+      </fieldset>
+    </form>
+    {feedback && <p className={feedback.error ? "form-error" : "admin-help"} role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
+  </section>;
+}

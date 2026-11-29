@@ -850,3 +850,10 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .company-request-history > summary { cursor: pointer; color: var(--bdg-gold); padding: 12px 0; }
 .buyer-published-content { display: grid; gap: 12px; margin-bottom: 18px; }
 .buyer-published-content h2 { margin-bottom: 6px; overflow-wrap: anywhere; }
+
+.invitation-catalogue { display: grid; justify-items: start; gap: 10px; }
+.invitation-catalogue p { font-size: .875rem; color: var(--admin-muted); }
+.invitation-products:not([hidden]) { display: grid; width: 100%; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.invitation-products fieldset { display: grid; gap: 7px; min-width: 0; padding: 10px; border: 1px solid var(--admin-line); border-radius: 8px; }
+.invitation-products legend { padding-inline: 4px; font-size: .875rem; font-weight: 650; }
+.invitation-products label { display: flex; align-items: baseline; gap: 6px; font-size: .85rem; }

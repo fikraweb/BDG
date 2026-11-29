@@ -1,3 +1,4 @@
+import { sendInvitation } from "@/lib/invitations";
 import { adminFailure, checkAdminOrigin, limitedBody, requireAdmin } from "@/lib/admin-auth";
 import { readPayoutRequests, sendPayoutCode } from "@/lib/payouts";
 import { publicSecurity,saveAdminCredentials,saveGatePassword } from "@/lib/security";
@@ -16,6 +17,10 @@ export async function POST(request: Request) {
     let body: Record<string, unknown>;
     try { body = JSON.parse(new TextDecoder().decode(await limitedBody(request, 20000))); } catch (error) { if (error instanceof ApiError) throw error; throw new ApiError("Requête invalide."); }
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new ApiError("Requête invalide.");
+    if (body.action === "invitation-send") {
+      await sendInvitation(body);
+      return json({ sent: true });
+    }
     let payoutDelivery,credentialChange;
     if(body.action==="access-password-save")await saveGatePassword(body);
     else if(body.action==="admin-credentials-save")credentialChange=await saveAdminCredentials(body,request);
