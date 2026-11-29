@@ -496,21 +496,27 @@ body:has(.admin-dashboard) .document-editor-dialog .document-form-grid :is(input
     filter: drop-shadow(1px 4px 0 #4b2c12) drop-shadow(2px 8px 7px #000a);
   }
 }
-.buyer-sidebar-nav { display: grid; align-content: start; gap: 4px; min-height: 0; overflow: auto; padding: 8px; }
+.buyer-sidebar-nav { display: grid; grid-auto-rows: max-content; align-content: start; gap: 4px; min-height: 0; overflow: auto; padding: 8px; }
 .buyer-sidebar-row {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
   min-height: 44px;
+  height: auto;
   width: 100%;
-  padding: 4px 6px;
+  padding: 6px;
   text-align: left;
   font-size: .81rem;
   line-height: 1.3;
   border: 1px solid transparent;
   border-radius: 10px;
   transition: background-color 180ms ease, border-color 180ms ease;
+}
+.buyer-sidebar-row > span:not(.buyer-sidebar-icon) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .buyer-sidebar-row:focus-visible { outline: 2px solid #f1d294; outline-offset: -2px; }
 .buyer-sidebar-icon { display: grid; place-items: center; }
