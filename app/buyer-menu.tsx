@@ -7,6 +7,12 @@ import { prepareCatalogueReturn } from "@/lib/client-visit";
 import { BRAND_NAME } from "@/lib/company";
 
 const menuEntries = [["hub", "Accueil des services"], ...navigation, ["requests", "Mes demandes"]];
+const compactLabels: Record<string, string> = {
+  hub: "Accueil", remise: "Remise", imported: "Importation", moroccan: "Maroc",
+  china: "Chine", facture: "Facture", livraison: "Livraison", echantillons: "Échantillons",
+  caution: "Caution", references: "Références", reglementation: "Règlement",
+  echanges: "Échanges", autres: "Autres", requests: "Demandes",
+};
 const serviceIcons: Record<string, string> = {
  remise: "remise-mark",
  imported: "imported",
@@ -76,8 +82,8 @@ export default function BuyerMenu({ current, onNavigate, onAccount, onLogout, bu
       <img className="brand-logo" src="/images/bdg-logo.webp" width={88} height={88} alt=""/>
     </a>
     <nav ref={navigationRef} className="buyer-sidebar-nav" aria-label="Services BDG">
-      {onAccount && <button type="button" className="buyer-sidebar-row" onClick={onAccount}>
-        <span className="buyer-sidebar-icon"><UserRound size={18} aria-hidden="true"/></span><span>Mon compte</span>
+      {onAccount && <button type="button" className="buyer-sidebar-row" aria-label="Mon compte" onClick={onAccount}>
+        <span className="buyer-sidebar-icon"><UserRound size={18} aria-hidden="true"/></span><span className="buyer-sidebar-label">Mon compte</span><span className="buyer-sidebar-compact-label" aria-hidden="true">Compte</span>
       </button>}
       {menuEntries.map(([id, label]) => {
         const href = buyerDestination(id);
@@ -85,18 +91,18 @@ export default function BuyerMenu({ current, onNavigate, onAccount, onLogout, bu
           <span className="buyer-sidebar-icon" aria-hidden="true">
             {id === "hub" ? <House size={20}/> : id === "requests" ? <FileText size={20}/> : <ServiceIcon id={id} size={32}/>}
           </span>
-          <span>{label}</span><ChevronRight size={16} aria-hidden="true"/>
+          <span className="buyer-sidebar-label">{label}</span><span className="buyer-sidebar-compact-label" aria-hidden="true">{compactLabels[id] ?? label}</span><ChevronRight size={16} aria-hidden="true"/>
         </>;
         const currentPage = current === id ? "page" : undefined;
         return onNavigate
-            ? <button key={id} type="button" className="buyer-sidebar-row" aria-current={currentPage} onClick={() => onNavigate(id)}>{row}</button>
-            : <a key={id} href={href} className="buyer-sidebar-row" aria-current={currentPage} onClick={event => {
+            ? <button key={id} type="button" className="buyer-sidebar-row" aria-label={label} aria-current={currentPage} onClick={() => onNavigate(id)}>{row}</button>
+            : <a key={id} href={href} className="buyer-sidebar-row" aria-label={label} aria-current={currentPage} onClick={event => {
               if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) prepareCatalogueReturn(href);
             }}>{row}</a>;
       })}
     </nav>
     {onLogout && <div className="buyer-sidebar-footer">
-      <button type="button" className="buyer-sidebar-row" onClick={() => void onLogout()} disabled={busy}><LogOut size={18} aria-hidden="true"/><span>Se déconnecter</span></button>
+      <button type="button" className="buyer-sidebar-row" aria-label="Se déconnecter" onClick={() => void onLogout()} disabled={busy}><span className="buyer-sidebar-icon"><LogOut size={18} aria-hidden="true"/></span><span className="buyer-sidebar-label">Se déconnecter</span><span className="buyer-sidebar-compact-label" aria-hidden="true">Quitter</span></button>
     </div>}
   </aside>;
 }

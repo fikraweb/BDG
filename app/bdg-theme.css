@@ -513,11 +513,12 @@ body:has(.admin-dashboard) .document-editor-dialog .document-form-grid :is(input
   border-radius: 10px;
   transition: background-color 180ms ease, border-color 180ms ease;
 }
-.buyer-sidebar-row > span:not(.buyer-sidebar-icon) {
+.buyer-sidebar-row :is(.buyer-sidebar-label, .buyer-sidebar-compact-label) {
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.buyer-sidebar-compact-label { display: none; }
 .buyer-sidebar-row:focus-visible { outline: 2px solid #f1d294; outline-offset: -2px; }
 .buyer-sidebar-icon { display: grid; place-items: center; }
 .buyer-sidebar-row > svg { justify-self: center; color: #f1d294; }
@@ -540,14 +541,30 @@ body:has(.admin-dashboard) .document-editor-dialog .document-form-grid :is(input
   .buyer-workspace .service-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .buyer-page-layout { grid-template-columns: minmax(0, 1fr); }
-  .buyer-sidebar { flex-direction: row; align-items: center; border-inline-end: 0; }
-  .buyer-sidebar-brand { flex: none; align-self: center; margin: 4px 0 4px 8px; }
+  .buyer-page-layout { grid-template-columns: clamp(78px, 16vw, 104px) minmax(0, 1fr); }
+  .buyer-sidebar { height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+  .buyer-sidebar-brand { flex: none; align-self: center; margin: 4px 0; }
   .buyer-sidebar-brand .brand-logo { width: 52px; height: 52px; }
-  .buyer-sidebar-footer { display: none; }
-  .buyer-sidebar-nav { display: flex; overflow-x: auto; scrollbar-width: thin; }
-  .buyer-sidebar-row { flex: none; grid-template-columns: 30px minmax(0, 1fr); width: max-content; max-width: 176px; }
-  .buyer-sidebar-row > svg:last-child { display: none; }
+  .buyer-sidebar-nav { flex: 1; padding: 4px; overflow-x: hidden; overscroll-behavior-y: contain; }
+  .buyer-sidebar-footer { flex: none; padding: 4px; }
+  .buyer-sidebar-row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 3px;
+    padding: 5px 2px;
+    min-height: 50px;
+    text-align: center;
+    font-size: .6875rem;
+  }
+  .buyer-sidebar-row > .buyer-sidebar-compact-label { display: block; }
+  .buyer-sidebar-row > .buyer-sidebar-label, .buyer-sidebar-row > svg { display: none; }
+  .buyer-sidebar-icon .service-asset-icon { max-width: 26px; max-height: 26px; }
+  .buyer-page-content > .page-width { width: calc(100% - 24px); }
+  .buyer-page-content .section-heading { flex-wrap: wrap; }
+}
+@media (max-width: 480px) {
+  .buyer-workspace .service-tiles { grid-template-columns: minmax(0, 1fr); }
+  .buyer-page-content .procurement-reader-toolbar form { gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .buyer-sidebar-row { transition: none; }
