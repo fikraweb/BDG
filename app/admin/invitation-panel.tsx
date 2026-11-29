@@ -1,9 +1,18 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { Plus, Send } from "lucide-react";
+import { ImageOff, Plus, Send } from "lucide-react";
 import { money } from "@/lib/catalog";
 import { invitationCatalogue } from "@/lib/invitation-catalogue";
+
+function ProductThumbnail({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  return <span className="invitation-product-thumbnail">
+    {failed
+      ? <ImageOff size={22} aria-label="Photo indisponible"/>
+      : <img src={src} alt="" width={70} height={56} loading="lazy" onError={() => setFailed(true)}/>}
+  </span>;
+}
 
 export default function InvitationPanel({ token, onSessionExpired }: { token: string; onSessionExpired: () => void }) {
   const [showCatalogue, setShowCatalogue] = useState(false);
@@ -46,7 +55,7 @@ export default function InvitationPanel({ token, onSessionExpired }: { token: st
   return <section className="admin-panel">
     <div className="admin-panel-heading">
       <h2>Invitez un destinataire</h2>
-      <p>Envoyez le lien du site, son code d’accès et un rappel de confidentialité. Vous pouvez joindre un PDF des produits sélectionnés.</p>
+      <p>Envoyez le lien du site et un rappel de confidentialité. Vous pouvez joindre un PDF des produits sélectionnés.</p>
     </div>
     <form onSubmit={submit} onChange={() => { key.current = null; setFeedback(null); }}>
       <fieldset className="admin-fields" disabled={busy}>
@@ -54,7 +63,6 @@ export default function InvitationPanel({ token, onSessionExpired }: { token: st
         <label className="field">N° / référence du devis<input name="reference" required maxLength={100} placeholder="Ex. : BDG 5/2026"/></label>
         <label className="field">Maître d’ouvrage<input name="maitreOuvrage" required maxLength={200} placeholder="Organisme ou administration"/></label>
         <label className="field admin-full">Objet de la prestation<textarea name="objet" rows={4} required maxLength={1000} placeholder="Ex. : Fourniture de mobilier de bureaux"/></label>
-        <label className="field admin-full">Code d’accès au site<input name="accessCode" type="password" required maxLength={128} autoComplete="off"/><small>Saisissez le code à communiquer au destinataire.</small></label>
         <div className="admin-full invitation-catalogue">
           <button type="button" className="secondary-button" aria-expanded={showCatalogue} aria-controls="invitation-products" onClick={() => setShowCatalogue(value => !value)}>
             <Plus size={16} aria-hidden="true"/>Choisir les produits du catalogue
@@ -64,7 +72,8 @@ export default function InvitationPanel({ token, onSessionExpired }: { token: st
               <legend>{category.label}</legend>
               {category.products.map(product => <label key={product.id}>
                 <input type="checkbox" checked={selected.includes(product.id)} onChange={event => setSelected(current => event.target.checked ? [...current, product.id] : current.filter(id => id !== product.id))}/>
-                <span>{product.title} · {money(product.price)}</span>
+                <ProductThumbnail src={product.image}/>
+                <span>{product.title}<strong>{money(product.price)}</strong></span>
               </label>)}
             </fieldset>)}
           </div>

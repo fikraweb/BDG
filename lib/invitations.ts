@@ -2,7 +2,6 @@ import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { money } from "@/lib/catalog";
 import { invitationCatalogue } from "@/lib/invitation-catalogue";
 import { bytesToBase64 } from "@/lib/order-pdf";
-import { verifyGatePassword } from "@/lib/security";
 import { ApiError, config, emailField, textField } from "@/lib/server";
 
 async function catalogueAttachment(selected: string[]) {
@@ -37,15 +36,11 @@ export async function sendInvitation(body: Record<string, unknown>) {
   const reference = textField(body.reference, "La référence du devis", 100);
   const maitreOuvrage = textField(body.maitreOuvrage, "Le maître d’ouvrage", 200);
   const objet = textField(body.objet, "L’objet de la prestation", 1000);
-  const { accessCode, products, key } = body;
+  const { products, key } = body;
   const available = invitationCatalogue.flatMap(category => category.products.map(product => product.id));
   if (!Array.isArray(products) || products.length > available.length ||
       !products.every(id => typeof id === "string" && available.includes(id)) ||
       typeof key !== "string" || !/^[a-f0-9-]{36}$/i.test(key)) throw new ApiError("Invitation invalide.");
-  if (typeof accessCode !== "string" || !accessCode || accessCode.length > 128 || !await verifyGatePassword(accessCode)) {
-    throw new ApiError("Le code d’accès au site est incorrect.");
-  }
-
   const apiKey = config("RESEND_API_KEY"), from = config("EMAIL_FROM");
   if (!apiKey || !from) throw new ApiError("L’envoi des invitations nécessite la configuration de Resend et de l’expéditeur.", 503);
   const url = new URL(config("SITE_ORIGIN") || "https://bdg.fikraweb00.workers.dev");
@@ -54,11 +49,11 @@ export async function sendInvitation(body: Record<string, unknown>) {
     "Bonjour,", "",
     "Nous vous invitons à accéder à l’espace BDG.",
     `Lien : ${url.origin}/`,
-    `Code d’accès : ${accessCode}`, "",
+    "",
     `Référence du devis : ${reference}`,
     `Maître d’ouvrage : ${maitreOuvrage}`,
     `Objet de la prestation : ${objet}`, "",
-    "Cette invitation et son code sont confidentiels. Veuillez ne pas les transférer ni les partager.", "",
+    "Cette invitation est confidentielle. Veuillez ne pas les transférer ni les partager.", "",
     "L’équipe BDG",
   ].join("\n");
   const attachments = products.length ? [await catalogueAttachment(products)] : undefined;

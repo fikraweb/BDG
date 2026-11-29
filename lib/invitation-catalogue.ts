@@ -5,6 +5,7 @@ export const invitationCatalogue = furnitureCategories.map(category => ({
   products: category.photos.map((photo, index) => ({
     id: `${category.id}-${index + 1}`,
     title: photo.label,
+    image: photo.image,
     price: photo.price,
   })),
 }));
