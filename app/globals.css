@@ -823,5 +823,10 @@
     background: url("/images/access-cover-mobile.webp") center / contain no-repeat;
     opacity: .8;
   }
+  .access-emblem.access-minimal .access-form-panel {
+    flex: 1 0 auto;
+    justify-content: flex-end;
+    padding-bottom: 12px;
+  }
   .access-minimal .access-emblem-footer a { display: none; }
 }
