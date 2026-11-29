@@ -983,6 +983,7 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   color: #fff4dd;
 }
 .access-request-dialog [data-slot="dialog-description"] { color: #e5dec9; }
+.access-request-fields > .field { color: #fff4dd; }
 .access-request-fields :is(input, select),
 .access-registration .field > :is(select, input[type="file"]) {
   width: 100%;
