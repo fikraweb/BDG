@@ -2,7 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { type ExtraService, isServiceRequestKind } from "@/lib/buyer-services";
-import { FileText, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import ProcurementReader from "@/app/procurement-reader";
 import type { Company } from "@/lib/company";
 
 function ServiceRequestForm({ kind, maitreOuvrage }: { kind: "caution" | "echanges" | "autres"; maitreOuvrage: string }) {
@@ -71,17 +72,16 @@ function ServiceRequestForm({ kind, maitreOuvrage }: { kind: "caution" | "echang
 
 export default function BuyerService({ service, company, maitreOuvrage }: { service: ExtraService; company: Company; maitreOuvrage: string }) {
   if (isServiceRequestKind(service)) return <ServiceRequestForm key={service} kind={service} maitreOuvrage={maitreOuvrage}/>;
-  if (service === "reglementation") return <section className="form-section buyer-service-form">
-    <h2>Document à consulter</h2>
-    <p><a href="/documents/marches-publics-maroc.pdf" target="_blank" rel="noopener noreferrer">
-      <FileText size={18} aria-hidden="true" className="inline-block align-text-bottom"/> Marchés publics au Maroc (PDF)
-    </a></p>
-    <h2>Sources officielles</h2>
-    <ul>
-      <li><a href="https://www.marchespublics.gov.ma/" target="_blank" rel="noreferrer">Portail marocain des marchés publics</a></li>
-      <li><a href="https://www.sgg.gov.ma/BulletinOfficiel.aspx" target="_blank" rel="noreferrer">Bulletin officiel · Secrétariat général du gouvernement</a></li>
-    </ul>
-  </section>;
+  if (service === "reglementation") return <>
+    <ProcurementReader/>
+    <section className="form-section buyer-service-form procurement-sources">
+      <h2>Sources officielles</h2>
+      <ul>
+        <li><a href="https://www.marchespublics.gov.ma/" target="_blank" rel="noreferrer">Portail marocain des marchés publics</a></li>
+        <li><a href="https://www.sgg.gov.ma/BulletinOfficiel.aspx" target="_blank" rel="noreferrer">Bulletin officiel · Secrétariat général du gouvernement</a></li>
+      </ul>
+    </section>
+  </>;
 
   const fields = [
     ["Société", company.name],
