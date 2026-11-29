@@ -16,6 +16,7 @@ import DocumentsPanel from "@/app/admin/documents-panel";
 import PayoutPanel from "@/app/admin/payout-panel";
 import type {PayoutRequest} from "@/lib/payout-types";
 import { money, calculateRemise } from "@/lib/catalog";
+import { socialPlatforms } from "@/lib/social-links";
 import { prepareBuyerReturn } from "@/lib/client-visit";
 import { BRAND_NAME, COMPANY, type Company } from "@/lib/company";
 import type { SiteStore } from "@/lib/site-types";
@@ -102,7 +103,21 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
     <TabsContent className="admin-tab-panel" value="overview"><AdminOverview requests={recentPayouts} rate={store.settings.remiseRate}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="company"><section className="admin-panel"><div className="admin-panel-heading"><h2>Informations de l’entreprise</h2><p>Ces coordonnées apparaissent sur les nouvelles demandes et leurs PDF.</p></div><form onSubmit={e => { e.preventDefault(); void save("settings-save", { company, remiseRate: store.settings.remiseRate, revision: store.settings.revision }); }}>
       <fieldset disabled={isLocked} className="admin-fields"><label className="field admin-full">Adresse<textarea required maxLength={400} rows={2} value={company.address} onChange={e => setCompany({ ...company, address: e.target.value })}/></label>{companyFields.map(field => <label className={`field${field.key === "name" ? " admin-full" : ""}`} key={field.key}>{field.label}<input type={field.type || "text"} maxLength={field.max} required value={company[field.key]} onChange={e => setCompany({ ...company, [field.key]: e.target.value })}/></label>)}</fieldset>
-      <div className="admin-save"><button className="primary-button" disabled={isLocked}>{busy ? <Loader2 className="spin" size={18}/> : <Save size={18}/>}Enregistrer les coordonnées</button></div></form></section></TabsContent>
+      <div className="admin-save"><button className="primary-button" disabled={isLocked}>{busy ? <Loader2 className="spin" size={18}/> : <Save size={18}/>}Enregistrer les coordonnées</button></div></form></section>
+    <section className="admin-panel bdg-social-settings">
+      <div className="admin-panel-heading"><h2>Réseaux sociaux</h2><p>Ajoutez les liens officiels de BDG. Seuls les liens renseignés apparaissent à l’accueil des services.</p></div>
+      <form key={store.settings.revision} onSubmit={event => {
+        event.preventDefault();
+        void save("social-links-save", { ...Object.fromEntries(new FormData(event.currentTarget)), revision: store.settings.revision });
+      }}>
+        <fieldset className="admin-fields" disabled={isLocked}>
+          {socialPlatforms.map(({ id, label, domain }) => <label className="field admin-full" key={id}>
+            {label}<input name={id} type="url" maxLength={400} defaultValue={store.settings.socialLinks[id] ?? ""} placeholder={`https://www.${domain}/…`}/>
+          </label>)}
+        </fieldset>
+        <button type="submit" className="primary-button" disabled={isLocked}><Save size={17} aria-hidden="true"/>Enregistrer les liens</button>
+      </form>
+    </section></TabsContent>
     <TabsContent className="admin-tab-panel" value="remise"><section className="admin-panel admin-remise-panel"><form onSubmit={e => { e.preventDefault(); void save("settings-save", { company: store.settings.company, remiseRate: sampleRate, revision: store.settings.revision }); }}><div className="admin-panel-heading"><h2>Pourcentage de remise</h2><p>Le taux s’applique aux demandes de remise.</p></div><label className="field admin-rate-field">Remise (%)<input inputMode="decimal" type="number" min={0} max={100} step="0.01" required value={rate} onChange={e => setRate(e.target.value)} disabled={isLocked}/></label><p className="admin-help">Les clients voient le taux et ne peuvent pas le modifier. Les anciennes demandes gardent leur calcul d’origine.</p><button className="primary-button" disabled={isLocked || !example}>{busy ? <Loader2 className="spin" size={18}/> : <Save size={18}/>}Enregistrer le taux</button></form><aside className="admin-rate-example"><span>REMISE D’ACHAT SUR 1 000 MAD</span><strong>{example ? money(example.discount) : "—"}</strong><dl><div><dt>Avant remise</dt><dd>{money(1000)}</dd></div><div><dt>Remise de {example?.rate ?? "—"} %</dt><dd>{example ? money(example.discount) : "—"}</dd></div></dl><small>Taux enregistré : {store.settings.remiseRate} %</small></aside></section></TabsContent>
     <TabsContent className="admin-tab-panel" value="access-banners"><AccessBannersPanel key={store.settings.revision} settings={store.settings} locked={isLocked} onSave={save}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="invitation"><InvitationPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>

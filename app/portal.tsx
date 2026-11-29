@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { socialPlatforms } from "@/lib/social-links";
 import { flagName, type FlagCode } from "@/lib/access-banners";
 import BuyerService from "@/app/buyer-service";
 import { extraServices, isExtraService } from "@/lib/buyer-services";
@@ -288,6 +289,12 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   <RemiseTicker rate={remiseRate}/>
   <div className="service-tiles">{navigation.map(([id,label])=><button className={`service-tile service-tile-${id}`} key={id} onClick={()=>go(id)}><span className="tile-icon"><ServiceIcon id={id} size={100}/></span><span>{label}</span><ChevronRight size={16} className="tile-arrow"/></button>)}</div>
   <BuyerHubInsights key={buyer.id} rate={remiseRate} onOpenRemise={()=>go("remise")} onOpenRequests={()=>go("requests")}/>
+  {Object.keys(store.settings.socialLinks).length>0&&<nav className="hub-social-links" aria-label="Réseaux sociaux BDG">
+   {socialPlatforms.map(({id,label})=>{
+    const href=store.settings.socialLinks[id];
+    return href&&<a key={id} href={href} target="_blank" rel="noopener noreferrer">{label}<ChevronRight size={16} aria-hidden="true"/></a>;
+   })}
+  </nav>}
   <button type="button" className="hub-contact" onClick={()=>go("autres")} aria-label="Contacter BDG"><Mail size={21}/></button>
  </main>}
  {catalogue&&<CatalogueContent key={catalogue.id} category={catalogue} onReturn={()=>go("hub")}/>}

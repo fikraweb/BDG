@@ -1,3 +1,4 @@
+import { socialPlatforms, type SocialLinks } from "@/lib/social-links";
 import { BANNER_TEXT_LIMIT, DEFAULT_ACCESS_BANNERS, FLAG_CATALOG_VERSION, OIC_FLAG_CODES, isFlagCode } from "@/lib/access-banners";
 import { REMISE_RATE } from "@/lib/catalog";
 import type { CompanyContentEntry, SiteSettings } from "@/lib/site-types";
@@ -13,16 +14,17 @@ export async function readSettings(): Promise<SiteSettings> {
   }
   if (!row) throw new Error("Site settings unavailable");
   const stored = JSON.parse(row.value) as Omit<SiteSettings, "revision">;
+  const socialLinks = stored.socialLinks ?? {};
   const content = stored.content ?? { otherServices: [], references: [] };
   const accessBanners = stored.accessBanners ?? DEFAULT_ACCESS_BANNERS;
   if (accessBanners.flagCatalogVersion !== FLAG_CATALOG_VERSION) {
-    return { ...stored, content, revision: row.revision, accessBanners: {
+    return { ...stored, content, socialLinks, revision: row.revision, accessBanners: {
       ...accessBanners,
       flags: [...OIC_FLAG_CODES],
       flagCatalogVersion: FLAG_CATALOG_VERSION,
     } };
   }
-  return { ...stored, content, accessBanners, revision: row.revision };
+  return { ...stored, content, socialLinks, accessBanners, revision: row.revision };
 }
 
 export async function readPublicSettings(): Promise<SiteSettings> {
@@ -85,6 +87,23 @@ export async function saveCompanyContent(body: Record<string, unknown>) {
   if (index < 0) entries.unshift(entry);
   else entries[index] = entry;
   await updateSettings({ ...settings, content: { ...settings.content, [section]: entries } }, revision(body.revision));
+}
+
+export async function saveSocialLinks(body: Record<string, unknown>) {
+  const socialLinks: SocialLinks = {};
+  for (const { id, label, domain } of socialPlatforms) {
+    const value = body[id];
+    if (value === "") continue;
+    const text = typeof value === "string" ? value.trim() : "";
+    const url = text.length <= 400 ? URL.parse(text) : null;
+    if (!url || url.protocol !== "https:" || url.username || url.password || url.port ||
+        (url.hostname !== domain && url.hostname !== "www." + domain) || url.pathname === "/") {
+      throw new ApiError(`Saisissez un lien HTTPS valide vers votre profil ${label}.`);
+    }
+    socialLinks[id] = url.href;
+  }
+  const settings = await readSettings();
+  await updateSettings({ ...settings, socialLinks }, revision(body.revision));
 }
 
 async function updateSettings({ revision: storedRevision, ...settings }: SiteSettings, expectedRevision: number) {

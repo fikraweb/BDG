@@ -876,3 +876,20 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   background: #e8eee3;
 }
 .invitation-product-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+
+.bdg-social-settings { margin-top: 16px; }
+.hub-social-links { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px 20px; }
+.hub-social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--bdg-panel-edge);
+  border-radius: 8px;
+  color: var(--bdg-cream);
+  background: #0b2a20;
+  font-size: .875rem;
+}
+.hub-social-links a:hover { background: #193d2c; }
+.hub-social-links a:focus-visible { outline: 2px solid var(--bdg-gold); outline-offset: 2px; }
