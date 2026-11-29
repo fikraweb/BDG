@@ -59,7 +59,7 @@ async function api(action:string,data:Record<string,unknown>={}) {await initiali
 function Brand({name=BRAND_NAME}:{name?:string}) {
  return <span className="brand"><img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/><span className="brand-word">{name}</span></span>;
 }
-function AccessStrip({label, paused, children, onToggle}:{label:string;paused:boolean;children?:React.ReactNode;onToggle?:()=>void}) {
+function AccessStrip({label, paused, children, onToggle, pauseLabel="les bandeaux"}:{label:string;paused:boolean;children?:React.ReactNode;onToggle?:()=>void;pauseLabel?:string}) {
  return <div className="access-strip" data-paused={paused}>
   <span className="sr-only">{label}</span>
   <div className="access-strip-track" aria-hidden="true">
@@ -67,7 +67,7 @@ function AccessStrip({label, paused, children, onToggle}:{label:string;paused:bo
     {[0, 1, 2].map(item=><span className="access-strip-item" key={item}>{children}</span>)}
    </div>)}
   </div>
-  {onToggle&&<button type="button" className="access-strip-pause" onClick={onToggle} aria-label={paused?"Reprendre le défilement des bandeaux":"Mettre les bandeaux en pause"}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>}
+  {onToggle&&<button type="button" className="access-strip-pause" onClick={onToggle} aria-label={paused?`Reprendre ${pauseLabel}`:`Mettre ${pauseLabel} en pause`}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>}
  </div>;
 }
 function FlagStrip({ flags, paused }: { flags: FlagCode[]; paused: boolean }) {
@@ -82,6 +82,25 @@ function FlagStrip({ flags, paused }: { flags: FlagCode[]; paused: boolean }) {
    </div>)}
   </div>
  </div>;
+}
+function RegistrationBackground({ paused }: { paused: boolean }) {
+ const video = useRef<HTMLVideoElement>(null);
+
+ useEffect(() => {
+  const player = video.current;
+  if (!player) return;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function syncPlayback() {
+   if (paused || reducedMotion.matches) player?.pause();
+   else void player?.play().catch(() => {});
+  }
+  syncPlayback();
+  reducedMotion.addEventListener("change", syncPlayback);
+  return () => reducedMotion.removeEventListener("change", syncPlayback);
+ }, [paused]);
+
+ return <video ref={video} className="registration-background" aria-hidden="true" muted playsInline loop preload="none"
+  poster="/images/registration-background.webp" src="/videos/registration-background.mp4"/>;
 }
 function Field({label,icon,children}:{label:string;icon?:React.ReactNode;children:React.ReactNode}) {return <label className="field"><span>{label}</span><span className="input-wrap">{icon&&<span className="input-icon">{icon}</span>}{children}</span></label>;}
 function ProcurementField({buyer}:{buyer:Buyer|null}) {
@@ -183,6 +202,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   }}><ServiceIcon id={id}/></button></TooltipTrigger><TooltipContent side="bottom" sideOffset={10}>{label}</TooltipContent></Tooltip>)}</nav><div className="header-actions"><button className="user-name account-trigger" onClick={()=>setAccountOpen(true)} disabled={!buyer||!hasAccount} aria-label="Ouvrir mon compte"><UserRound size={16}/><span>{buyer?.name.split(" ")[0]}</span></button><button className="icon-button logout-desktop" aria-label="Se déconnecter" onClick={logout} disabled={busy}><LogOut size={19}/></button><button className="icon-button mobile-toggle" aria-label="Ouvrir le menu" onClick={()=>setMenuOpen(true)}><Menu size={23}/></button></div></>}</header>
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="access"&&<FurniturePreview/>}
+  {screen==="register"&&<RegistrationBackground paused={welcomePaused}/>}
   <section className="access-form-panel"><div className="access-card">
    {screen==="register"&&<>
     <h1>{accountMode==="signin"?"Connexion":buyer?"Activer mon compte":"Inscription"}</h1>
@@ -238,7 +258,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   <button type="button" className="text-button" onClick={leaveAccess} disabled={busy}>Revenir à l’accès</button>
  </form>
 </div>}</div>{screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>Portail des acheteurs publics</span></div>}</section>
-  <AccessStrip label={welcomeText} paused={welcomePaused} onToggle={()=>setWelcomePaused(paused=>!paused)}>
+  <AccessStrip label={welcomeText} pauseLabel={screen==="register"?"la vidéo et les bandeaux":"les bandeaux"} paused={welcomePaused} onToggle={()=>setWelcomePaused(paused=>!paused)}>
    {welcomeText}
   </AccessStrip>
   {screen==="access"&&<footer className="access-emblem-footer">
