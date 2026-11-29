@@ -1,4 +1,4 @@
-import { notifyRegistration } from "@/lib/registration-email";
+import { identityDocument, registrationCountry } from "@/lib/registration-review";
 import { ApiError, config, db, emailField, equal, hash, normalizedCart, phoneField, procurementField, session, textField, cityField } from "@/lib/server";
 import { type Buyer } from "@/lib/catalog";
 
@@ -64,47 +64,69 @@ async function rotateSession(current: CurrentSession, buyerId: string, newToken:
   ];
 }
 
-export async function registerAccount(body: Record<string, unknown>, current: CurrentSession) {
+export async function registerAccount(request: Request, body: Record<string, unknown>) {
   const password = registrationPassword(body);
   const email = emailField(body.email);
-  const maitreOuvrage = textField(body.maitreOuvrage, "Le maître d’ouvrage", 200);
+  const country = registrationCountry(body.country);
+  const proof = identityDocument(body.identityDocument);
   const city = cityField(body.city);
   const procurementType = procurementField(body.procurementType);
-  if (current.buyer && email !== current.buyer.email.toLowerCase()) throw new ApiError("Utilisez l’email de votre inscription actuelle.");
-  const existing = await db().prepare("SELECT buyer_id FROM buyer_credentials WHERE email=?").bind(email).first();
-  if (existing || (current.buyer && await hasBuyerAccount(current.buyer.id))) {
-    throw new ApiError("Ce compte existe déjà. Utilisez « Se connecter ».", 409);
+  const name = textField(body.name, "Le nom", 100);
+  const phone = phoneField(body.phone);
+  const keys = await rateKeys(request, email, "registration-review");
+  await enforceRateLimit(keys);
+  await recordFailure(keys);
+  const existing = await db().prepare(`SELECT c.buyer_id, c.password_hash,
+    json_extract(s.value,'$.status') AS status FROM buyer_credentials c
+    LEFT JOIN site_settings s ON s.id='registration-review:' || c.buyer_id WHERE c.email=?`)
+    .bind(email).first<{ buyer_id: string; password_hash: string; status: string | null }>();
+  if (existing) {
+    if (!await verifyPassword(password, existing.password_hash)) throw new ApiError("Utilisez le mot de passe actuel de ce compte.", 401);
+    if (existing.status === "pending") return { submitted: true };
+    if (existing.status === "accepted") throw new ApiError("Ce compte est déjà validé. Utilisez « Se connecter ».", 409);
   }
-  const buyer: Buyer = current.buyer ? { ...current.buyer, maitreOuvrage, city, procurementType } : { id: crypto.randomUUID(), name: textField(body.name, "Le nom", 100), phone: phoneField(body.phone), email, maitreOuvrage, city, procurementType };
-  const encoded = await encodePassword(password);
-  const newToken = token();
-  const statements = [
-    current.buyer
-      ? db().prepare("UPDATE buyers SET maitre_ouvrage=?,city=?,procurement_type=? WHERE id=?").bind(maitreOuvrage, city, procurementType, buyer.id)
-      : db().prepare("INSERT INTO buyers (id,name,phone,email,maitre_ouvrage,city,procurement_type,created_at) VALUES (?,?,?,?,?,?,?,?)").bind(buyer.id, buyer.name, buyer.phone, email, maitreOuvrage, city, procurementType, Date.now()),
-    db().prepare("INSERT INTO buyer_credentials (buyer_id,email,password_hash,created_at) VALUES (?,?,?,?)").bind(buyer.id, email, encoded, Date.now()),
-    ...await rotateSession(current, buyer.id, newToken),
+
+  const id = existing?.buyer_id ?? crypto.randomUUID();
+  const now = Date.now();
+  const reviewId = "registration-review:" + id;
+  const documentId = "identity-document:" + id;
+  const review = JSON.stringify({ country, status: "pending", createdAt: now, submission: crypto.randomUUID() });
+  const statements = existing ? [
+    db().prepare(`INSERT INTO site_settings(id,value,revision,updated_at) VALUES (?,?,1,?)
+      ON CONFLICT(id) DO UPDATE SET value=excluded.value,revision=site_settings.revision+1,updated_at=excluded.updated_at
+      WHERE json_extract(site_settings.value,'$.status')='refused'`).bind(reviewId, review, now),
+    db().prepare(`INSERT INTO site_settings(id,value,revision,updated_at) SELECT ?,?,1,?
+      WHERE EXISTS(SELECT 1 FROM site_settings WHERE id=? AND value=?) ON CONFLICT(id) DO UPDATE SET value=excluded.value,revision=site_settings.revision+1,updated_at=excluded.updated_at`)
+      .bind(documentId, JSON.stringify(proof), now, reviewId, review),
+  ] : [
+    db().prepare("INSERT INTO buyers (id,name,phone,email,city,procurement_type,created_at) VALUES (?,?,?,?,?,?,?)").bind(id, name, phone, email, city, procurementType, now),
+    db().prepare("INSERT INTO buyer_credentials (buyer_id,email,password_hash,created_at) VALUES (?,?,?,?)").bind(id, email, await encodePassword(password), now),
+    db().prepare("INSERT INTO site_settings(id,value,revision,updated_at) VALUES (?,?,1,?),(?,?,1,?)")
+      .bind(reviewId, review, now, documentId, JSON.stringify(proof), now),
   ];
-  try { await db().batch(statements); } catch (error) {
-    if (error instanceof Error && /UNIQUE constraint failed: buyer_credentials\.(email|buyer_id)/.test(error.message)) {
-      throw new ApiError("Ce compte existe déjà. Utilisez « Se connecter ».", 409);
-    }
+  try { await db().batch(statements); }
+  catch (error) {
+    if (error instanceof Error && /UNIQUE constraint failed: buyer_credentials\./.test(error.message)) throw new ApiError("Ce compte existe déjà. Réessayez avec votre mot de passe.", 409);
     throw error;
   }
-  const registrationNotification = await notifyRegistration(buyer);
-  return { buyer, hasAccount: true, registrationNotification, next: "/marches-publics", token: newToken };
+  return { submitted: true };
 }
 
 export async function signInAccount(request: Request, body: Record<string, unknown>, current: CurrentSession) {
   const email = emailField(body.email);
   const keys = await rateKeys(request, email);
   await enforceRateLimit(keys);
-  const row = await db().prepare("SELECT c.password_hash,b.id,b.name,b.phone,b.email,b.maitre_ouvrage,b.city,b.procurement_type FROM buyer_credentials c JOIN buyers b ON b.id=c.buyer_id WHERE c.email=?").bind(email).first<{ password_hash: string; id: string; name: string; phone: string; email: string; maitre_ouvrage: string | null; city: string | null; procurement_type: Buyer["procurementType"] }>();
+  const row = await db().prepare("SELECT c.password_hash,b.id,b.name,b.phone,b.email,b.maitre_ouvrage,b.city,b.procurement_type, (SELECT json_extract(value,'$.status') FROM site_settings WHERE id='registration-review:' || b.id) AS review_status FROM buyer_credentials c JOIN buyers b ON b.id=c.buyer_id WHERE c.email=?").bind(email).first<{ password_hash: string; id: string; name: string; phone: string; email: string; maitre_ouvrage: string | null; city: string | null; procurement_type: Buyer["procurementType"]; review_status: string | null }>();
   const password = typeof body.password === "string" && body.password.length <= 128 ? body.password : "";
   const valid = await verifyPassword(password, row?.password_hash || null);
   if (!valid || !row) {
     await recordFailure(keys);
     throw new ApiError("Email ou mot de passe incorrect.", 401);
+  }
+  if (row.review_status !== "accepted") {
+    throw new ApiError(row.review_status === "pending" ? "Votre inscription est en attente de validation." :
+      row.review_status === "refused" ? "Votre inscription a été refusée. Vous pouvez déposer une nouvelle demande." :
+      "Déposez votre justificatif dans « Créer un compte » avec le même email et mot de passe.", 403);
   }
   const buyer: Buyer = { id: row.id, name: row.name, phone: row.phone, email: row.email, maitreOuvrage: row.maitre_ouvrage, city: row.city, procurementType: row.procurement_type };
   const newToken = token();

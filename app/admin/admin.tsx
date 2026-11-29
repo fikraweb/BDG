@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import AdminOverview from "@/app/admin/overview";
 import AccessPromotionPanel from "@/app/admin/access-promotion-panel";
+import RegistrationReviewPanel from "@/app/admin/registration-review-panel";
 import AccessRequestsPanel from "@/app/admin/access-requests-panel";
 import AccessBannersPanel from "@/app/admin/access-banners-panel";
 import SecurityPanel from "@/app/admin/security-panel";
@@ -33,6 +34,7 @@ const adminSections = [
   { id: "company", label: "Entreprise", icon: Building2 },
   { id: "access-banners", label: "Bandeaux", icon: Globe2 },
   { id: "invitation", label: "Inviter", icon: Send },
+  { id: "registrations", label: "Inscriptions", icon: BadgeCheck },
   { id: "access-requests", label: "Demandes d’accès", icon: ShieldCheck },
   { id: "security", label: "Accès", icon: ShieldCheck },
 ] as const;
@@ -126,6 +128,7 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
       <AccessPromotionPanel key={`promo-${store.settings.revision}`} promotion={store.settings.accessPromotion} revision={store.settings.revision} locked={isLocked} onSave={save}/>
     </TabsContent>
     <TabsContent className="admin-tab-panel" value="invitation"><InvitationPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
+    <TabsContent className="admin-tab-panel" value="registrations"><RegistrationReviewPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="access-requests"><AccessRequestsPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="security">{security&&<SecurityPanel settings={security} locked={isLocked} onSave={save}/>}</TabsContent>
     <TabsContent className="admin-tab-panel" value="service-requests">

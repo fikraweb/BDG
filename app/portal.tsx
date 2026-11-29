@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { socialPlatforms } from "@/lib/social-links";
 import { flagName, type FlagCode } from "@/lib/access-banners";
+import CountrySelect from "@/app/country-select";
 import AccessRequestDialog from "@/app/access-request-dialog";
 import BuyerService from "@/app/buyer-service";
 import { extraServices, isExtraService } from "@/lib/buyer-services";
@@ -121,6 +122,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const [remiseApproved,setRemiseApproved]=useState(false);
  const [receipt,setReceipt]=useState<{orderId:string;total?:number;discount?:number;pdfUrl?:string;customerNotification?:string}|null>(null);
  const [passwordVisible,setPasswordVisible]=useState(false);
+ const [registrationNotice,setRegistrationNotice]=useState("");
  const [amount,setAmount]=useState("0");
  const [hasAccount,setHasAccount]=useState(false),[accountMode,setAccountMode]=useState<"signup"|"signin">(initialAccountMode),[accountPasswordVisible,setAccountPasswordVisible]=useState(false);
  const [paymentMethod,setPaymentMethod]=useState("");
@@ -176,7 +178,32 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   return()=>{window.removeEventListener("pagehide",leave);window.removeEventListener("pageshow",restore);};
  },[]);
  async function login(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!ready||busy)return;const epoch=++authEpoch.current;setBusy(true);setError("");try{const d=await api("login",{password:new FormData(e.currentTarget).get("password")});if(epoch!==authEpoch.current)return;setAuthenticated(true);if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);go("register","signin");}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
- async function register(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!ready||busy)return;const epoch=++authEpoch.current;setBusy(true);setError("");try{const d=await api("register",Object.fromEntries(new FormData(e.currentTarget)));if(epoch!==authEpoch.current)return;if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);go("hub");}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ async function register(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();
+  if(!ready||busy)return;
+  const form=new FormData(e.currentTarget);
+  const proof=form.get("identityDocument");
+  if(!(proof instanceof File)||!proof.size||proof.size>1_048_576){setError("Ajoutez un justificatif d’identité de 1 Mo maximum.");return;}
+  const epoch=++authEpoch.current;
+  setBusy(true);setError("");setRegistrationNotice("");
+  try{
+   const identityDocument=await new Promise<string>((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>typeof reader.result==="string"?resolve(reader.result):reject(new Error("Le justificatif est illisible."));
+    reader.onerror=()=>reject(new Error("Le justificatif est illisible."));
+    reader.readAsDataURL(proof);
+   });
+   form.delete("identityDocument");
+   const response=await fetch("/api/registrations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...Object.fromEntries(form),identityDocument})});
+   const result=await response.json() as {submitted?:boolean;error?:string};
+   if(epoch!==authEpoch.current)return;
+   if(!response.ok||!result.submitted)throw new Error(result.error||"L’inscription n’a pas pu être enregistrée.");
+   setAccountMode("signin");
+   window.history.replaceState(null,"","/inscription?mode=connexion");
+   setRegistrationNotice("Inscription reçue. Vous pourrez vous connecter après validation par BDG.");
+  }catch(reason){if(epoch===authEpoch.current)setError((reason as Error).message);}
+  finally{if(epoch===authEpoch.current)setBusy(false);}
+ }
  async function signIn(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!ready||busy)return;const epoch=++authEpoch.current;setBusy(true);setError("");try{const d=await api("account-login",Object.fromEntries(new FormData(e.currentTarget)));if(epoch!==authEpoch.current)return;if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);go("hub");}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function logout(){authEpoch.current++;setBusy(true);try{await api("logout");forgetClientContinuation();setStore(value=>({...value,products:[]}));setBuyer(null);setHasAccount(false);setAccountOpen(false);setAuthenticated(false);setAmount("0");setReceipt(null);setAccountPasswordVisible(false);submissionKey.current=null;go("access");}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
  async function leaveAccess(){authEpoch.current++;setBusy(true);try{await api("logout");forgetClientContinuation();setStore(value=>({...value,products:[]}));setBuyer(null);setHasAccount(false);setAccountOpen(false);setAccountMode("signup");setAuthenticated(false);setAmount("0");setReceipt(null);go("access");}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
@@ -241,7 +268,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
    </form>
    <AccessRequestDialog/>
    </>:<div className="account-entry">
- <Tabs value={accountMode} onValueChange={value=>{setAccountMode(value as "signup"|"signin");setError("");setAccountPasswordVisible(false);window.history.replaceState(null,"",value==="signin"?"/inscription?mode=connexion":"/inscription");}}>
+ <Tabs value={accountMode} onValueChange={value=>{setAccountMode(value as "signup"|"signin");setError("");setRegistrationNotice("");setAccountPasswordVisible(false);window.history.replaceState(null,"",value==="signin"?"/inscription?mode=connexion":"/inscription");}}>
   <TabsList className="account-tabs" aria-label="Inscription ou connexion">
    <TabsTrigger value="signup" disabled={busy}>{buyer?"Activer mon compte":"Créer un compte"}</TabsTrigger>
    <TabsTrigger value="signin" disabled={busy}>Se connecter</TabsTrigger>
@@ -255,10 +282,14 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   {accountMode==="signup"&&buyer&&<div className="account-profile"><UserRound size={18}/><span><strong>{buyer.name}</strong><small>{buyer.phone}</small></span></div>}
   <div className={accountMode==="signup"?"account-field-row":undefined}>
   <Field label="Adresse email" icon={<Mail size={18}/>}><input name="email" type="email" required maxLength={254} autoComplete={accountMode==="signin"?"username":"email"} placeholder="vous@organisme.ma" defaultValue={buyer?.email||""} readOnly={accountMode==="signup"&&!!buyer}/></Field>
-  {accountMode==="signup"&&<Field label="Maître d’ouvrage" icon={<Building2 size={18}/>}><input name="maitreOuvrage" required maxLength={200} defaultValue={buyer?.maitreOuvrage||""} placeholder="Votre organisme ou administration"/></Field>}
+  {accountMode==="signup"&&<label className="field">Pays<CountrySelect/></label>}
   </div>
   {accountMode==="signup"&&<ProcurementField buyer={buyer}/>}
   {accountMode==="signup"&&<CityField defaultValue={buyer?.city||""}/>}
+  {accountMode==="signup"&&<label className="field registration-identity">Justificatif d’identité
+    <input name="identityDocument" type="file" accept="application/pdf,image/jpeg,image/png" required aria-describedby="registration-identity-note"/>
+    <small id="registration-identity-note">Carte nationale ou autre justificatif. PDF, JPG ou PNG, 1 Mo maximum. Seule l’administration BDG peut consulter le document.</small>
+  </label>}
   <div className={accountMode==="signup"?"account-field-row":undefined}>
   <Field label={accountMode==="signin"?"Mot de passe du compte":"Choisir un mot de passe"} icon={<LockKeyhole size={18}/>}>
    <input name="password" type={accountPasswordVisible?"text":"password"} required minLength={accountMode==="signup"?8:undefined} maxLength={128} autoComplete={accountMode==="signup"?"new-password":"current-password"} placeholder={accountMode==="signup"?"Au moins 8 caractères":"Votre mot de passe personnel"} aria-describedby={accountMode==="signup"?"account-password-help":undefined}/>
@@ -270,9 +301,9 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
    <p id="account-password-help" className="field-note">Au moins 8 caractères. Vous utiliserez ce mot de passe pour vous reconnecter.</p>
    <p className="data-note">Ces coordonnées permettent à BDG de traiter vos demandes et de vous recontacter.</p>
   </>}
-  {accountMode==="signin"&&<p className="data-note">Inscrit auparavant sans mot de passe ? Activez votre compte depuis votre session existante, ou créez un compte avec un mot de passe.</p>}
+  {registrationNotice&&<p className="registration-review-notice" role="status">{registrationNotice}</p>}
   {error&&<p className="form-error" role="alert">{error}</p>}
-  <button className="primary-button" disabled={busy||!ready}>{busy?<Loader2 size={18} className="spin"/>:<LockKeyhole size={17}/>} {accountMode==="signin"?"Se connecter":buyer?"Enregistrer mon mot de passe":"S’inscrire et continuer"}</button>
+  <button className="primary-button" disabled={busy||!ready}>{busy?<Loader2 size={18} className="spin"/>:<LockKeyhole size={17}/>} {accountMode==="signin"?"Se connecter":"Soumettre mon inscription"}</button>
   <button type="button" className="text-button" onClick={leaveAccess} disabled={busy}>Revenir à l’accès</button>
  </form>
 </div>}</div>{screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>Portail des acheteurs publics</span></div>}</section>

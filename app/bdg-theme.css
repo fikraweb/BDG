@@ -976,3 +976,27 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 }
 .access-request-fields .primary-button { margin-top: 4px; }
 .admin-access-request-answer { flex: 1 0 100%; min-width: 0; }
+
+[data-slot="dialog-content"].access-request-dialog {
+  border-color: #dabc7975;
+  background: #102d24;
+  color: #fff4dd;
+}
+.access-request-dialog [data-slot="dialog-description"] { color: #e5dec9; }
+.access-request-fields :is(input, select),
+.access-registration .field > :is(select, input[type="file"]) {
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 9px;
+  border: 1px solid #b6a576;
+  border-radius: 7px;
+  background: #fff8e9;
+  color: #19392e;
+}
+.access-request-dialog .primary-button,
+.access-registration .registration-identity input::file-selector-button {
+  background: #e6c788;
+  color: #19392e;
+}
+.registration-identity input::file-selector-button { padding: 5px 8px; margin-inline-end: 6px; border-radius: 5px; }
+.registration-review-notice { color: #fff4dd; font-size: .9rem; }

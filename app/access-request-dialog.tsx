@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import CountrySelect from "@/app/country-select";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const fields = [
@@ -8,7 +9,6 @@ const fields = [
   { name: "lastName", label: "Nom", type: "text", max: 80, autoComplete: "family-name" },
   { name: "phone", label: "Téléphone", type: "tel", max: 30, autoComplete: "tel" },
   { name: "email", label: "Email", type: "email", max: 254, autoComplete: "email" },
-  { name: "country", label: "Pays", type: "text", max: 100, autoComplete: "country-name" },
 ] as const;
 
 export default function AccessRequestDialog() {
@@ -46,6 +46,7 @@ export default function AccessRequestDialog() {
           {fields.map(field => <label className="field" key={field.name}>{field.label}
             <input name={field.name} type={field.type} autoComplete={field.autoComplete} required maxLength={field.max}/>
           </label>)}
+          <label className="field">Pays<CountrySelect/></label>
           <button type="submit" className="primary-button">{busy ? "Envoi…" : "Envoyer ma demande"}</button>
         </fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}

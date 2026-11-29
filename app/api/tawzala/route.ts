@@ -1,6 +1,6 @@
 import { ApiError, db, config, hash, equal, session, sessionCookie, textField, phoneField, cityField, emailField, procurementField, notify } from "@/lib/server";
 import { calculateRemise } from "@/lib/catalog";
-import { changeAccountPassword, hasBuyerAccount, registerAccount, signInAccount } from "@/lib/accounts";
+import { changeAccountPassword, hasBuyerAccount, signInAccount } from "@/lib/accounts";
 import { createOrderPdf } from "@/lib/order-pdf";
 import { readPublicSettings } from "@/lib/site-store";
 import { verifyGatePassword } from "@/lib/security";
@@ -61,8 +61,8 @@ export async function POST(request: Request) {
       return json({ buyer: null, hasAccount: false, cart: [], next: "/inscription?mode=connexion" }, 200, { "Set-Cookie": sessionCookie(token, request) });
     }
     const current = await session(request);
-    if (action === "register" || action === "account-login" || action === "account-password") {
-      const result = action === "register" ? await registerAccount(body, current) : action === "account-password" ? await changeAccountPassword(request,body,current) : await signInAccount(request, body, current);
+    if (action === "account-login" || action === "account-password") {
+      const result = action === "account-password" ? await changeAccountPassword(request,body,current) : await signInAccount(request, body, current);
       const { token, ...reply } = result;
       return json({ ...reply, store: { settings: await readPublicSettings(), products: [] } }, 200, { "Set-Cookie": sessionCookie(token, request) });
     }
