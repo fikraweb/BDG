@@ -357,7 +357,7 @@
 }
 
 :root {
-  --access-strip-height: clamp(36px, 4.6svh, 42px);
+  --access-strip-height: clamp(52px, 7.5svh, 68px);
   --bdg-flag-height: clamp(30px, 4.6svh, 42px);
 }
 
@@ -372,7 +372,7 @@
   background: #08291feb;
   border-block: 1px solid #d4b07953;
   color: #f2d4a8;
-  font: 700 clamp(1rem, 2vw, 1.45rem)/1.2 Georgia, serif;
+  font: 700 clamp(1.25rem, 3vw, 1.9rem)/1.2 Georgia, serif;
 }
 
 .access-strip-track { display: flex; width: max-content; animation: access-strip-scroll 25s linear infinite; }
@@ -589,7 +589,12 @@
 
 .brand-logo { display: block; flex-shrink: 0; width: 32px; height: 32px; max-width: 32px; max-height: 32px; object-fit: contain; }
 .access-strip .brand { display: inline-flex; gap: 8px; align-items: center; vertical-align: middle; color: inherit; }
-.access-strip .brand-logo { width: 29px; height: 29px; }
+.access-strip .brand-logo {
+  width: clamp(36px, 5.5svh, 48px);
+  height: clamp(36px, 5.5svh, 48px);
+  max-width: none;
+  max-height: none;
+}
 .access-strip .brand-word { font: inherit; }
 .admin-login-card > .brand-logo { margin-inline: auto; }
 
