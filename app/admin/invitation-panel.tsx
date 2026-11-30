@@ -64,6 +64,7 @@ export default function InvitationPanel({ token, onSessionExpired }: { token: st
         <label className="field">N° / référence du devis<input name="reference" required maxLength={100} placeholder="Ex. : BDG 5/2026"/></label>
         <label className="field">Pays<CountrySelect name="maitreOuvrage"/></label>
         <label className="field admin-full">Objet de la prestation<textarea name="objet" rows={4} required maxLength={1000} placeholder="Ex. : Fourniture de mobilier de bureaux"/></label>
+        <label className="field admin-full">Nom du signataire du PDF<input name="signer" maxLength={100}/></label>
         <div className="admin-full invitation-catalogue">
           <button type="button" className="secondary-button" aria-expanded={showCatalogue} aria-controls="invitation-products" onClick={() => setShowCatalogue(value => !value)}>
             <Plus size={16} aria-hidden="true"/>Choisir les produits du catalogue

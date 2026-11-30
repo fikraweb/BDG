@@ -41,31 +41,41 @@ export function drawPdfDecoration(page: PDFPage) {
   }
 }
 
-function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage | undefined, font: PDFFont, x: number, y: number, width: number) {
+export function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage | undefined, font: PDFFont, x: number, y: number, width: number) {
   const value = countryName(country) || "Non renseigné";
   const flagWidth = flag ? 29 : 0;
   if (flag) page.drawImage(flag, { x, y: y - 3, ...flag.scaleToFit(22, 15) });
   const text = "Pays : " + value;
-  const size = Math.min(11, (width - flagWidth) / font.widthOfTextAtSize(text, 1));
+  const size = Math.min(9.5, (width - flagWidth) / font.widthOfTextAtSize(text, 1));
   page.drawText(text, { x: x + flagWidth, y, size, font, color: green });
 }
 
 export const pdfSignatureHeight = 95;
 
-export function drawPdfSignature(page: PDFPage, top: number, left: number, right: number, details: { country: unknown; flag?: PDFImage; signer?: string; date: string }, regular: PDFFont, bold: PDFFont) {
-  const { country, flag, signer, date } = details;
+export function drawPdfSignature(page: PDFPage, top: number, right: number, details: { signer?: string; date: string }, regular: PDFFont, bold: PDFFont) {
+  const { signer, date } = details;
   const width = 218;
   const center = right - width / 2;
   const x = right - width;
-  drawPdfCountry(page, country, flag, bold, left, top - 12, x - left - 16);
   const text = "Signature :" + (signer ? " " + signer : "");
-  const size = Math.min(11, width / bold.widthOfTextAtSize(text, 1));
+  const size = Math.min(9.5, width / bold.widthOfTextAtSize(text, 1));
   page.drawText(text, { x, y: top - 12, size, font: bold, color: green });
 
-  const stampY = top - 49;
-  page.drawEllipse({ x: center, y: stampY, xScale: 49, yScale: 21, borderWidth: 1.4, borderColor: green });
-  page.drawEllipse({ x: center, y: stampY, xScale: 45, yScale: 17, borderWidth: .65, borderColor: green });
-  page.drawText("BDG", { x: center - bold.widthOfTextAtSize("BDG", 15) / 2, y: stampY - 5, size: 15, font: bold, color: green });
+  const stampY = top - 50;
+  const stampInk = rgb(.12, .32, .30);
+  for (const [xScale, yScale, borderWidth] of [[59, 24, 1.4], [56, 21, .45], [52, 18, .35]]) {
+    page.drawEllipse({ x: center, y: stampY, xScale, yScale, borderWidth, borderColor: stampInk, borderOpacity: .8 });
+  }
+  for (const [label, size, offset, font] of [
+    ["SERVICE ADMINISTRATIF", 5.8, 10, bold],
+    ["B D G", 14, -5, bold],
+    ["CACHET DE L’ENTREPRISE", 5.2, -14, regular],
+  ] as const) {
+    page.drawText(label, { x: center - font.widthOfTextAtSize(label, size) / 2, y: stampY + offset, size, font, color: stampInk, opacity: .85 });
+  }
+  for (const side of [-1, 1]) {
+    page.drawSvgPath("M 0 -4 L 1 -1 L 4 -1 L 1.6 1 L 2.5 4 L 0 2 L -2.5 4 L -1.6 1 L -4 -1 L -1 -1 Z", { x: center + side * 42, y: stampY, color: stampInk, opacity: .78 });
+  }
   const dateText = "Date : " + date;
   page.drawText(dateText, { x: center - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 87, size: 9, font: regular, color: green });
 }
