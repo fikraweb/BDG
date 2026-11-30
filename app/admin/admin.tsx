@@ -1,5 +1,6 @@
 "use client";
 
+import type { PdfCompany } from "@/lib/pdf-company";
 import { useEffect, useState } from "react";
 import { Building2, BadgePercent, Save, Loader2, ShieldCheck, RefreshCw, Coins, FileStack, LayoutDashboard, BriefcaseBusiness, BadgeCheck, Send, LogOut, Globe2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,7 +22,7 @@ import type {PayoutRequest} from "@/lib/payout-types";
 import { money, calculateRemise } from "@/lib/catalog";
 import { socialPlatforms } from "@/lib/social-links";
 import { prepareBuyerReturn } from "@/lib/client-visit";
-import { BRAND_NAME, COMPANY, type Company } from "@/lib/company";
+import { BRAND_NAME, COMPANY } from "@/lib/company";
 import type { SiteStore } from "@/lib/site-types";
 
 const adminSections = [
@@ -39,13 +40,14 @@ const adminSections = [
   { id: "security", label: "Accès", icon: ShieldCheck },
 ] as const;
 
-const companyFields: { key: keyof Company; label: string; max: number; type?: string }[] = [
+const companyFields: { key: keyof PdfCompany; label: string; max: number; type?: string; optional?: boolean }[] = [
+  { key: "pdfSigner", label: "Nom du signataire des PDF", max: 100, optional: true },
   { key: "name", label: "Nom de l’entreprise", max: 100 }, { key: "phone", label: "Téléphone", max: 30, type: "tel" },
   { key: "email", label: "Email de l’entreprise", max: 254, type: "email" }, { key: "rib", label: "RIB", max: 60 },
   { key: "taxeProfessionnelle", label: "N° TP · Taxe professionnelle", max: 40 }, { key: "cnss", label: "N° CNSS", max: 40 }, { key: "ice", label: "ICE", max: 40 },
 ];
 export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut }: { token:string;onSessionChange:(value:{email:string;token:string})=>void;onSessionExpired:()=>void;onSignOut:()=>void }) {
-  const [store, setStore] = useState<SiteStore|null>(null), [company, setCompany] = useState<Company>({ ...COMPANY }), [rate, setRate] = useState("5");
+  const [store, setStore] = useState<SiteStore|null>(null), [company, setCompany] = useState<PdfCompany>({ ...COMPANY }), [rate, setRate] = useState("5");
   const [tab, setTab] = useState<string>("overview");
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [security,setSecurity]=useState<SecuritySettings|null>(null);
@@ -107,7 +109,7 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
     {loading && !store ? <div className="admin-loading"><Loader2 className="spin"/>Chargement des paramètres…</div> : !store ? <button className="primary-button" onClick={()=>void load()}>Réessayer</button> : <>
     <TabsContent className="admin-tab-panel" value="overview"><AdminOverview requests={recentPayouts} rate={store.settings.remiseRate}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="company"><section className="admin-panel"><div className="admin-panel-heading"><h2>Informations de l’entreprise</h2><p>Ces coordonnées apparaissent sur les nouvelles demandes et leurs PDF.</p></div><form onSubmit={e => { e.preventDefault(); void save("settings-save", { company, remiseRate: store.settings.remiseRate, revision: store.settings.revision }); }}>
-      <fieldset disabled={isLocked} className="admin-fields"><label className="field admin-full">Adresse<textarea required maxLength={400} rows={2} value={company.address} onChange={e => setCompany({ ...company, address: e.target.value })}/></label>{companyFields.map(field => <label className={`field${field.key === "name" ? " admin-full" : ""}`} key={field.key}>{field.label}<input type={field.type || "text"} maxLength={field.max} required value={company[field.key]} onChange={e => setCompany({ ...company, [field.key]: e.target.value })}/></label>)}</fieldset>
+      <fieldset disabled={isLocked} className="admin-fields"><label className="field admin-full">Adresse<textarea required maxLength={400} rows={2} value={company.address} onChange={e => setCompany({ ...company, address: e.target.value })}/></label>{companyFields.map(field => <label className={`field${field.key === "name" ? " admin-full" : ""}`} key={field.key}>{field.label}<input type={field.type || "text"} maxLength={field.max} required={!field.optional} value={company[field.key] ?? ""} onChange={e => setCompany({ ...company, [field.key]: e.target.value })}/></label>)}</fieldset>
       <div className="admin-save"><button className="primary-button" disabled={isLocked}>{busy ? <Loader2 className="spin" size={18}/> : <Save size={18}/>}Enregistrer les coordonnées</button></div></form></section>
     <section className="admin-panel bdg-social-settings">
       <div className="admin-panel-heading"><h2>Réseaux sociaux</h2><p>Ajoutez les liens officiels de BDG. Seuls les liens renseignés apparaissent à l’accueil des services.</p></div>

@@ -1,11 +1,10 @@
+import type { PdfCompany } from "@/lib/pdf-company";
 import { BRAND_NAME } from "@/lib/company";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
-import { drawPdfDecoration, embedCountryFlag } from "@/lib/pdf-decoration";
-import { countryName } from "@/lib/countries";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { embedBdgLogo } from "@/lib/company-mark";
-import type { Company } from "@/lib/company";
 import { money } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
 import { isStatementDocument, documentLabel, documentTotals, amountInWords, type DocumentRequest, type IssuedDocument } from "@/lib/document-types";
@@ -14,7 +13,7 @@ import { documentFooterLayout, drawDocumentFooters } from "@/lib/document-footer
 const bytes = (value: string) => Uint8Array.from(atob(value), c => c.charCodeAt(0));
 const W = 595.28, H = 841.89, L = 36, R = W - 36, WIDTH = R - L;
 const navy = rgb(.07, .22, .17), accent = rgb(.14, .42, .47), muted = rgb(.35, .43, .49), line = rgb(.79, .84, .88), pale = rgb(.94, .97, .94), white = rgb(1, 1, 1);
-export async function createBusinessPdf(request: DocumentRequest, company: Company, issued?: IssuedDocument) {
+export async function createBusinessPdf(request: DocumentRequest, company: PdfCompany, issued?: IssuedDocument) {
   const pdf = await PDFDocument.create(); pdf.registerFontkit(fontkit);
   // Full fonts keep independent Worker requests safe; disabling ligatures also
   // keeps document references and legal details searchable in the PDF text.
@@ -54,15 +53,16 @@ export async function createBusinessPdf(request: DocumentRequest, company: Compa
   }
   function newPage() {
     page = pdf.addPage([W, H]);
-    drawPdfDecoration(page, flag);
+    drawPdfDecoration(page);
     const logoWidth = 54, logoHeight = logo.height * logoWidth / logo.width;
     page.drawImage(logo, { x: (W - logoWidth) / 2, y: H - 24 - logoHeight, width: logoWidth, height: logoHeight });
     const brandLines = wrap(brand, WIDTH, bold, 13);
     brandLines.forEach((value, index) => draw(value, (W - bold.widthOfTextAtSize(value, 13)) / 2, H - 29 - logoHeight - index * 17, 13, bold));
-    right("Date : " + date, R, H - 37, 9, regular, muted);
     let top = H - 48 - logoHeight - brandLines.length * 17;
     if (market) {
-      const authority = wrap([countryName(contact.maitreOuvrage).toLocaleUpperCase("fr"), draft!.authority].filter(Boolean).join("\n"), 270, regular, 9.5);
+      drawPdfCountry(page, contact.maitreOuvrage, flag, bold, L, top - 10, WIDTH);
+      top -= 24;
+      const authority = wrap(draft!.authority || "", 270, regular, 9.5);
       authority.forEach((value, index) => draw(value, L, top - index * 13.5, 9.5));
       right("APPEL D’OFFRES N° " + (draft!.tenderReference || ""), R, top - 25, 9.5, bold);
       right("MARCHÉ N° " + (draft!.marketReference || ""), R, top - 44, 9.5, bold);
@@ -95,8 +95,8 @@ export async function createBusinessPdf(request: DocumentRequest, company: Compa
   function section(text: string) { ensure(52); draw(text.toUpperCase(), L, y, 9, bold, accent); y -= 22; }
   newPage();
   if (!market) {
-  section("Pays");
-  paragraph(countryName(contact.maitreOuvrage), 13, bold);
+  drawPdfCountry(page, contact.maitreOuvrage, flag, bold, L, y - 11, WIDTH);
+  y -= 26;
   if (!issued) {
   const emailLines = wrap("Email : " + contact.email, WIDTH - 176, regular, 9.5), phoneLines = wrap("Téléphone : " + contact.phone, 158, regular, 9.5);
   const contactHeight = Math.max(emailLines.length, phoneLines.length) * 13.3 + 7;
@@ -170,8 +170,8 @@ export async function createBusinessPdf(request: DocumentRequest, company: Compa
 
     }
   }
-  ensure(80); y -= 4;
-  draw("Cachet et signature", R - 195, y, 10, bold); y -= 70;
+  ensure(pdfSignatureHeight + 8);
+  drawPdfSignature(page, bottom + pdfSignatureHeight, R, company.pdfSigner, date, regular, bold);
   drawDocumentFooters(pdf, regular);
   return pdf.save();
 }

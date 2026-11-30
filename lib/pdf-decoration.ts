@@ -1,5 +1,5 @@
-import { degrees, rgb, type PDFDocument, type PDFPage } from "pdf-lib";
-import { countryCode } from "@/lib/countries";
+import { rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { countryCode, countryName } from "@/lib/countries";
 import { pdfFlags } from "@/lib/pdf-flags";
 
 const gold = rgb(.76, .55, .16);
@@ -11,14 +11,21 @@ export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
   return code ? pdf.embedPng(pdfFlags[code]) : undefined;
 }
 
-export function drawPdfDecoration(page: PDFPage, flag?: Awaited<ReturnType<typeof embedCountryFlag>>) {
+export function drawPdfDecoration(page: PDFPage) {
   const { width, height } = page.getSize();
-  for (const [inset, color] of [[12, green], [16, gold]] as const) {
-    page.drawRectangle({ x: inset, y: inset, width: width - 2 * inset, height: height - 2 * inset, borderWidth: .7, borderColor: color });
+  for (const [inset, color, thickness] of [[9, green, 1.8], [14, gold, 1], [27, gold, .55]] as const) {
+    page.drawRectangle({ x: inset, y: inset, width: width - 2 * inset, height: height - 2 * inset, borderWidth: thickness, borderColor: color });
   }
-  for (const x of [23, width - 23]) {
-    for (let y = 31; y <= height - 30; y += 17) {
-      page.drawRectangle({ x, y: y - 3.5, width: 5, height: 5, rotate: degrees(45), borderWidth: .5, borderColor: gold });
+  for (const x of [20.5, width - 20.5]) {
+    for (let y = 29; y < height - 27; y += 22) {
+      page.drawSvgPath("M 0 -8 Q 2 -3 5 0 Q 2 3 0 8 Q -2 3 -5 0 Q -2 -3 0 -8 Z", { x, y, borderWidth: .7, borderColor: gold });
+      page.drawCircle({ x, y, size: 1.2, color: green });
+    }
+  }
+  for (const x of [21, width - 21]) {
+    for (const y of [21, height - 21]) {
+      page.drawCircle({ x, y, size: 6, color: green, borderWidth: .8, borderColor: gold });
+      page.drawCircle({ x, y, size: 2.4, color: gold });
     }
   }
 
@@ -32,5 +39,31 @@ export function drawPdfDecoration(page: PDFPage, flag?: Awaited<ReturnType<typeo
   for (const dx of [22, 29, 37, 44]) {
     page.drawSvgPath("M 0 0 L 1 2 L 3 2 L 1.5 3.5 L 2 5.5 L 0 4.5 L -2 5.5 L -1.5 3.5 L -3 2 L -1 2 Z", { x: x + dx, y: y + 20, color: green });
   }
-  if (flag) page.drawImage(flag, { x, y: y - 29, ...flag.scaleToFit(30, 22) });
+}
+
+export function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage | undefined, font: PDFFont, x: number, y: number, width: number) {
+  const value = countryName(country) || "Non renseigné";
+  const flagWidth = flag ? 29 : 0;
+  if (flag) page.drawImage(flag, { x, y: y - 3, ...flag.scaleToFit(22, 15) });
+  const text = "Pays : " + value;
+  const size = Math.min(11, (width - flagWidth) / font.widthOfTextAtSize(text, 1));
+  page.drawText(text, { x: x + flagWidth, y, size, font, color: green });
+}
+
+export const pdfSignatureHeight = 95;
+
+export function drawPdfSignature(page: PDFPage, top: number, right: number, signer: string | undefined, date: string, regular: PDFFont, bold: PDFFont) {
+  const width = 218;
+  const center = right - width / 2;
+  const x = right - width;
+  const text = "Signature :" + (signer ? " " + signer : "");
+  const size = Math.min(11, width / bold.widthOfTextAtSize(text, 1));
+  page.drawText(text, { x, y: top - 12, size, font: bold, color: green });
+
+  const stampY = top - 49;
+  page.drawEllipse({ x: center, y: stampY, xScale: 49, yScale: 21, borderWidth: 1.4, borderColor: green });
+  page.drawEllipse({ x: center, y: stampY, xScale: 45, yScale: 17, borderWidth: .65, borderColor: green });
+  page.drawText("BDG", { x: center - bold.widthOfTextAtSize("BDG", 15) / 2, y: stampY - 5, size: 15, font: bold, color: green });
+  const dateText = "Date : " + date;
+  page.drawText(dateText, { x: center - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 87, size: 9, font: regular, color: green });
 }

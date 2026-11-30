@@ -2,7 +2,10 @@ import { rgb, type PDFDocument, type PDFFont } from "pdf-lib";
 
 // Company details supplied by TAWZALA for every outgoing document page.
 export const DOCUMENT_FOOTER_LINES = [
-  "BDG",
+  "Société TAWZALA sarl, société à responsabilité limitée AU",
+  "sise à 5, Rue Ennoussour, RDC CASA · RC N°654701 · CNSS N°5839809",
+  "ICE N°003641867000043 · Identification fiscale N°66164019",
+  "TEL 0607551545 · WEB www.tawzala.gov.ma · EMAIL ste.tawzala.sarl@gmail.com",
 ];
 
 export function documentFooterLayout(font: PDFFont, pageWidth: number) {
@@ -28,6 +31,6 @@ export function drawDocumentFooters(pdf: PDFDocument, font: PDFFont) {
     page.drawLine({ start: { x: 36, y: layout.top + 12 }, end: { x: width - 36, y: layout.top + 12 }, thickness: .65, color: rule });
     layout.lines.forEach((text, line) => page.drawText(text, { x: (width - font.widthOfTextAtSize(text, layout.size)) / 2, y: layout.top - line * layout.leading - layout.size, font, size: layout.size, color: muted }));
     const number = "Page " + (index + 1) + " / " + pages.length;
-    page.drawText(number, { x: width - 36 - font.widthOfTextAtSize(number, 7), y: 17, font, size: 7, color: muted });
+    page.drawText(number, { x: width - 36 - font.widthOfTextAtSize(number, 7), y: 31, font, size: 7, color: muted });
   }
 }

@@ -1,11 +1,11 @@
+import type { PdfCompany } from "@/lib/pdf-company";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { BRAND_NAME, COMPANY, type Company } from "@/lib/company";
+import { BRAND_NAME, COMPANY } from "@/lib/company";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { money, type Buyer } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
-import { drawPdfDecoration, embedCountryFlag } from "@/lib/pdf-decoration";
-import { countryName } from "@/lib/countries";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { payoutName, type PayoutMethod } from "@/lib/payout-types";
 import { createRemisePage } from "@/lib/remise-pdf";
@@ -33,7 +33,7 @@ export function bytesToBase64(bytes: Uint8Array) {
 const fontBytes = (data: string) => Uint8Array.from(atob(data), c => c.charCodeAt(0));
 
 export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
-  const supplier = (order.details.company || COMPANY) as Company;
+  const supplier = (order.details.company || COMPANY) as PdfCompany;
   const payout = order.kind === "remise" ? order.details.payout as { orderId: string; provider: PayoutMethod; providerName: string; code: string; amount: number } | undefined : undefined;
   const title = payout ? "AVIS DE VERSEMENT" : order.kind === "remise" ? "DEMANDE DE REMISE D’ACHAT" : "DEMANDE DE COMMANDE";
   const pdf = await PDFDocument.create();
@@ -86,7 +86,7 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   const brandLines = wrap(BRAND_NAME, RIGHT - LEFT - 40, bold, 16);
   function newPage() {
     page = pdf.addPage([W, H]);
-    drawPdfDecoration(page, flag);
+    drawPdfDecoration(page);
     const logoWidth = 64, logoHeight = logo.height * logoWidth / logo.width;
     page.drawImage(logo, { x: (W - logoWidth) / 2, y: H - 25 - logoHeight, width: logoWidth, height: logoHeight });
     const brandTop = H - 43 - logoHeight;
@@ -95,7 +95,6 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
     centered(title, titleTop, 14, bold);
     const referenceTop = titleTop - 27;
     draw("Référence : " + order.id, LEFT, referenceTop, 9, regular, muted);
-    rightText("Émis le " + date, RIGHT, referenceTop, 9, regular, muted);
     const divider = referenceTop - 22;
     page.drawLine({ start: { x: LEFT, y: divider }, end: { x: RIGHT, y: divider }, thickness: .8, color: line });
     y = divider - 17;
@@ -205,21 +204,23 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   }
   const clientFields: { text: string; size: number; font: PDFFont }[] = [
     { text: "Nom et prénom : " + order.buyer.name, size: 10, font: bold },
-    { text: "Pays : " + (countryName(country) || "Non renseigné"), size: 9.5, font: regular },
     { text: "Téléphone : " + string(order.details.phone, order.buyer.phone), size: 9.5, font: regular },
     { text: "Email : " + string(order.details.email, order.buyer.email), size: 9.5, font: regular },
     { text: "Ville : " + string(order.details.clientCity, order.buyer.city || "Non renseignée"), size: 9.5, font: regular },
   ];
-  const signatureHeight = 78;
-  const clientHeight = 37 + clientFields.reduce((height, field) => height + wrap(field.text, RIGHT - LEFT, field.font, field.size).length * field.size * 1.4 + 4, 0);
+  const signatureHeight = pdfSignatureHeight;
+  const clientHeight = 62 + clientFields.reduce((height, field) => height + wrap(field.text, RIGHT - LEFT, field.font, field.size).length * field.size * 1.4 + 4, 0);
   const clientBlockHeight = clientHeight + signatureHeight + 20;
   const contentTop = H - 145 - brandLines.length * 21;
   if (clientBlockHeight <= contentTop - bottom) ensure(clientBlockHeight);
   section("Informations du client");
+  ensure(25);
+  drawPdfCountry(page, country, flag, bold, LEFT, y - 11, RIGHT - LEFT);
+  y -= 25;
   clientFields.forEach(field => paragraph(field.text, field.size, field.font));
   {
-    ensure(signatureHeight + 20); y -= 8;
-    draw("Cachet et signature", RIGHT - 195, y, 10, bold); y -= signatureHeight;
+    ensure(signatureHeight + 8);
+    drawPdfSignature(page, bottom + signatureHeight, RIGHT, supplier.pdfSigner, date, regular, bold);
   }
   drawDocumentFooters(pdf, regular);
   return pdf.save();

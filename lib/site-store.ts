@@ -1,9 +1,10 @@
+import type { PdfCompany } from "@/lib/pdf-company";
 import { emptyAccessPromotion, promotionImageLimit, promotionTextLimit } from "@/lib/access-promotion";
 import { socialPlatforms, type SocialLinks } from "@/lib/social-links";
 import { BANNER_TEXT_LIMIT, DEFAULT_ACCESS_BANNERS, FLAG_CATALOG_VERSION, OIC_FLAG_CODES, isFlagCode } from "@/lib/access-banners";
 import { REMISE_RATE } from "@/lib/catalog";
 import type { CompanyContentEntry, SiteSettings } from "@/lib/site-types";
-import { COMPANY, type Company } from "@/lib/company";
+import { COMPANY } from "@/lib/company";
 import { ApiError, db, emailField, phoneField, textField } from "@/lib/server";
 type SettingsRow = { value: string; revision: number };
 export async function readSettings(): Promise<SiteSettings> {
@@ -34,7 +35,8 @@ export async function readPublicSettings(): Promise<SiteSettings> {
   const accessPromotion = settings.accessPromotion.enabled
     ? { ...settings.accessPromotion, image: `/api/access-promotion?v=${settings.revision}` }
     : emptyAccessPromotion;
-  return { ...settings, accessPromotion, content: {
+  const { pdfSigner: _pdfSigner, ...company } = settings.company;
+  return { ...settings, company, accessPromotion, content: {
     otherServices: settings.content.otherServices.filter(entry => entry.visible),
     references: settings.content.references.filter(entry => entry.visible),
   } };
@@ -53,11 +55,12 @@ export async function saveSettings(body: Record<string, unknown>) {
   const settings = await readSettings();
   if (!body.company || typeof body.company !== "object" || Array.isArray(body.company)) throw new ApiError("Informations de société invalides.");
   const input = body.company as Record<string, unknown>;
-  const company: Company = {
+  const company: PdfCompany = {
     name: cleanText(input.name, "Le nom de l’entreprise", 100), address: textField(input.address, "L’adresse", 400),
     phone: phoneField(input.phone), email: emailField(input.email),
     rib: cleanText(input.rib, "Le RIB", 60), taxeProfessionnelle: cleanText(input.taxeProfessionnelle, "Le N° TP", 40),
     cnss: cleanText(input.cnss, "Le N° CNSS", 40), ice: cleanText(input.ice, "L’ICE", 40),
+    pdfSigner: input.pdfSigner === undefined ? settings.company.pdfSigner : input.pdfSigner === "" ? "" : cleanText(input.pdfSigner, "Le nom du signataire", 100),
   };
   const rate = body.remiseRate;
   if (typeof rate !== "number" || !Number.isFinite(rate) || rate < 0 || rate > 100 || Math.abs(rate * 100 - Math.round(rate * 100)) > 1e-8) throw new ApiError("La remise doit être comprise entre 0 et 100 %, avec deux décimales au maximum.");

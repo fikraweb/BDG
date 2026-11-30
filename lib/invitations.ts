@@ -1,6 +1,9 @@
 import { countryCode, countryName } from "@/lib/countries";
-import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
-import { drawPdfDecoration, embedCountryFlag } from "@/lib/pdf-decoration";
+import { PDFDocument, rgb } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
+import { regularFont, boldFont } from "@/lib/pdf-fonts";
+import { readSettings } from "@/lib/site-store";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag } from "@/lib/pdf-decoration";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { money } from "@/lib/catalog";
 import { invitationCatalogue } from "@/lib/invitation-catalogue";
@@ -9,10 +12,11 @@ import { ApiError, config, emailField, textField } from "@/lib/server";
 
 async function catalogueAttachment(selected: string[], country: string) {
   const pdf = await PDFDocument.create({ updateMetadata: false });
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  pdf.registerFontkit(fontkit);
+  const font = await pdf.embedFont(Uint8Array.from(atob(regularFont), c => c.charCodeAt(0)));
+  const bold = await pdf.embedFont(Uint8Array.from(atob(boldFont), c => c.charCodeAt(0)));
   const page = pdf.addPage([595, 842]);
-  drawPdfDecoration(page, await embedCountryFlag(pdf, country));
+  drawPdfDecoration(page);
   const ink = rgb(.09, .24, .18);
   const draw = (text: string, y: number, size: number, strong = false) =>
     page.drawText(text, { x: 42, y, size, font: strong ? bold : font, color: ink });
@@ -22,7 +26,7 @@ async function catalogueAttachment(selected: string[], country: string) {
   page.drawImage(logo, { x: 553 - mark.width, y: 805 - mark.height, ...mark });
   draw("BDG | Sélection de mobilier", 738, 24, true);
   draw("Prix indicatifs en dirhams marocains", 711, 11);
-  draw("Pays : " + countryName(country), 688, 11);
+  drawPdfCountry(page, country, await embedCountryFlag(pdf, country), bold, 42, 688, 511);
   let y = 652;
   for (const category of invitationCatalogue) {
     const products = category.products.filter(product => selected.includes(product.id));
@@ -36,6 +40,9 @@ async function catalogueAttachment(selected: string[], country: string) {
     }
     y -= 18;
   }
+  const { company } = await readSettings();
+  const date = new Intl.DateTimeFormat("fr-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format();
+  drawPdfSignature(page, 132, 553, company.pdfSigner, date, font, bold);
   return { filename: "BDG-selection-mobilier.pdf", content: bytesToBase64(await pdf.save()) };
 }
 

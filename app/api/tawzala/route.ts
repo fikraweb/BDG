@@ -3,7 +3,7 @@ import { ApiError, db, config, hash, equal, session, sessionCookie, textField, p
 import { calculateRemise } from "@/lib/catalog";
 import { changeAccountPassword, hasBuyerAccount, signInAccount } from "@/lib/accounts";
 import { createOrderPdf } from "@/lib/order-pdf";
-import { readPublicSettings } from "@/lib/site-store";
+import { readPublicSettings, readSettings } from "@/lib/site-store";
 import { verifyGatePassword } from "@/lib/security";
 import { isAdmin } from "@/lib/admin-auth";
 
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       const summary=JSON.parse(existing.details);
       return json({ orderId, saved: true, notification: delivery?.status, customerNotification: delivery?.customer_status, summary, total: existing.total_cents / 100, pdfUrl: pdfUrl(orderId) });
     }
-    const settings = await readPublicSettings();
+    const settings = await readSettings();
     if(body.paymentMethod!=="cashplus"&&body.paymentMethod!=="wafacash")throw new ApiError("Choisissez Cash Plus ou Wafacash pour recevoir votre remise d’achat.");
     const procurementType = procurementField(body.procurementType ?? buyer.procurementType);
     const phone = phoneField(body.phone), maitreOuvrage = countryCode(body.maitreOuvrage);
