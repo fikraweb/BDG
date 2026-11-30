@@ -3,7 +3,7 @@ import { BRAND_NAME } from "@/lib/company";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, pdfSignatureHeight } from "@/lib/pdf-decoration";
+import { drawPdfDecoration, drawPdfSignature, embedCountryFlag, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { money } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
@@ -60,8 +60,6 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
     brandLines.forEach((value, index) => draw(value, (W - bold.widthOfTextAtSize(value, 13)) / 2, H - 29 - logoHeight - index * 17, 13, bold));
     let top = H - 48 - logoHeight - brandLines.length * 17;
     if (market) {
-      drawPdfCountry(page, contact.maitreOuvrage, flag, bold, L, top - 10, WIDTH);
-      top -= 24;
       const authority = wrap(draft!.authority || "", 270, regular, 9.5);
       authority.forEach((value, index) => draw(value, L, top - index * 13.5, 9.5));
       right("APPEL D’OFFRES N° " + (draft!.tenderReference || ""), R, top - 25, 9.5, bold);
@@ -95,8 +93,6 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
   function section(text: string) { ensure(52); draw(text.toUpperCase(), L, y, 9, bold, accent); y -= 22; }
   newPage();
   if (!market) {
-  drawPdfCountry(page, contact.maitreOuvrage, flag, bold, L, y - 11, WIDTH);
-  y -= 26;
   if (!issued) {
   const emailLines = wrap("Email : " + contact.email, WIDTH - 176, regular, 9.5), phoneLines = wrap("Téléphone : " + contact.phone, 158, regular, 9.5);
   const contactHeight = Math.max(emailLines.length, phoneLines.length) * 13.3 + 7;
@@ -171,7 +167,7 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
     }
   }
   ensure(pdfSignatureHeight + 8);
-  drawPdfSignature(page, bottom + pdfSignatureHeight, R, company.pdfSigner, date, regular, bold);
+  drawPdfSignature(page, bottom + pdfSignatureHeight, L, R, { country: contact.maitreOuvrage, flag, signer: draft?.signer ?? company.pdfSigner, date }, regular, bold);
   drawDocumentFooters(pdf, regular);
   return pdf.save();
 }

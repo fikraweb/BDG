@@ -41,7 +41,7 @@ export function drawPdfDecoration(page: PDFPage) {
   }
 }
 
-export function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage | undefined, font: PDFFont, x: number, y: number, width: number) {
+function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage | undefined, font: PDFFont, x: number, y: number, width: number) {
   const value = countryName(country) || "Non renseigné";
   const flagWidth = flag ? 29 : 0;
   if (flag) page.drawImage(flag, { x, y: y - 3, ...flag.scaleToFit(22, 15) });
@@ -52,10 +52,12 @@ export function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage |
 
 export const pdfSignatureHeight = 95;
 
-export function drawPdfSignature(page: PDFPage, top: number, right: number, signer: string | undefined, date: string, regular: PDFFont, bold: PDFFont) {
+export function drawPdfSignature(page: PDFPage, top: number, left: number, right: number, details: { country: unknown; flag?: PDFImage; signer?: string; date: string }, regular: PDFFont, bold: PDFFont) {
+  const { country, flag, signer, date } = details;
   const width = 218;
   const center = right - width / 2;
   const x = right - width;
+  drawPdfCountry(page, country, flag, bold, left, top - 12, x - left - 16);
   const text = "Signature :" + (signer ? " " + signer : "");
   const size = Math.min(11, width / bold.widthOfTextAtSize(text, 1));
   page.drawText(text, { x, y: top - 12, size, font: bold, color: green });

@@ -1,6 +1,6 @@
 import type { PdfCompany } from "@/lib/pdf-company";
 import { BRAND_NAME } from "@/lib/company";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, pdfSignatureHeight } from "@/lib/pdf-decoration";
+import { drawPdfDecoration, drawPdfSignature, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { rgb, type PDFDocument, type PDFFont, type PDFImage } from "pdf-lib";
 import type { SavedOrder } from "@/lib/order-pdf";
 import { documentFooterLayout, drawDocumentFooters } from "@/lib/document-footer";
@@ -42,7 +42,7 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   const provider = order.details.paymentMethod === "cashplus" || order.details.paymentMethod === "wafacash" ? payoutName(order.details.paymentMethod) : clean(order.details.paymentMethod);
   const payment = "Versement : " + provider + " - prévu sous 24 heures. Code de transfert envoyé par email.";
   const bottom = documentFooterLayout(regular, W).bottom;
-  const signatureHeight = pdfSignatureHeight + 25;
+  const signatureHeight = pdfSignatureHeight;
   function measure(size: number) {
     const compact = size <= 8.5, gap = compact ? 2 : 5, leading = size * (compact ? 1.18 : 1.35), heading = compact ? 21 : 27;
     const brandSize = compact ? 12 : 15, names = wrap(brand,bold,brandSize), logoWidth = compact ? 46 : 56, logoHeight = logo.height * logoWidth / logo.width;
@@ -91,9 +91,7 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   function paragraph(text:string){for(const line of wrap(text,regular,layout.size)){draw(line,L,y);y-=layout.leading;}y-=layout.gap;}
   section("Informations sur la demande");requestFields.forEach(paragraph);paragraph(payment);
   y-=layout.gap;section("Informations du client");
-  drawPdfCountry(page, order.details.maitreOuvrage || order.buyer.maitreOuvrage, flag, bold, L, y - 11, width);
-  y -= 25;
   clientFields.forEach(paragraph);
-  drawPdfSignature(page, bottom + pdfSignatureHeight, R, company.pdfSigner, date, regular, bold);
+  drawPdfSignature(page, bottom + pdfSignatureHeight, L, R, { country: order.details.maitreOuvrage || order.buyer.maitreOuvrage, flag, signer: company.pdfSigner, date }, regular, bold);
   drawDocumentFooters(pdf,regular);
 }

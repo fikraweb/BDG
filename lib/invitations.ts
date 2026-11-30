@@ -3,7 +3,7 @@ import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { readSettings } from "@/lib/site-store";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag } from "@/lib/pdf-decoration";
+import { drawPdfDecoration, drawPdfSignature, embedCountryFlag } from "@/lib/pdf-decoration";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { money } from "@/lib/catalog";
 import { invitationCatalogue } from "@/lib/invitation-catalogue";
@@ -26,7 +26,6 @@ async function catalogueAttachment(selected: string[], country: string) {
   page.drawImage(logo, { x: 553 - mark.width, y: 805 - mark.height, ...mark });
   draw("BDG | Sélection de mobilier", 738, 24, true);
   draw("Prix indicatifs en dirhams marocains", 711, 11);
-  drawPdfCountry(page, country, await embedCountryFlag(pdf, country), bold, 42, 688, 511);
   let y = 652;
   for (const category of invitationCatalogue) {
     const products = category.products.filter(product => selected.includes(product.id));
@@ -42,7 +41,7 @@ async function catalogueAttachment(selected: string[], country: string) {
   }
   const { company } = await readSettings();
   const date = new Intl.DateTimeFormat("fr-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format();
-  drawPdfSignature(page, 132, 553, company.pdfSigner, date, font, bold);
+  drawPdfSignature(page, 132, 42, 553, { country, flag: await embedCountryFlag(pdf, country), signer: company.pdfSigner, date }, font, bold);
   return { filename: "BDG-selection-mobilier.pdf", content: bytesToBase64(await pdf.save()) };
 }
 

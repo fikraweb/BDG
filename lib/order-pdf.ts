@@ -5,7 +5,7 @@ import { BRAND_NAME, COMPANY } from "@/lib/company";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { money, type Buyer } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, pdfSignatureHeight } from "@/lib/pdf-decoration";
+import { drawPdfDecoration, drawPdfSignature, embedCountryFlag, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { payoutName, type PayoutMethod } from "@/lib/payout-types";
 import { createRemisePage } from "@/lib/remise-pdf";
@@ -209,18 +209,15 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
     { text: "Ville : " + string(order.details.clientCity, order.buyer.city || "Non renseignée"), size: 9.5, font: regular },
   ];
   const signatureHeight = pdfSignatureHeight;
-  const clientHeight = 62 + clientFields.reduce((height, field) => height + wrap(field.text, RIGHT - LEFT, field.font, field.size).length * field.size * 1.4 + 4, 0);
+  const clientHeight = 37 + clientFields.reduce((height, field) => height + wrap(field.text, RIGHT - LEFT, field.font, field.size).length * field.size * 1.4 + 4, 0);
   const clientBlockHeight = clientHeight + signatureHeight + 20;
   const contentTop = H - 145 - brandLines.length * 21;
   if (clientBlockHeight <= contentTop - bottom) ensure(clientBlockHeight);
   section("Informations du client");
-  ensure(25);
-  drawPdfCountry(page, country, flag, bold, LEFT, y - 11, RIGHT - LEFT);
-  y -= 25;
   clientFields.forEach(field => paragraph(field.text, field.size, field.font));
   {
     ensure(signatureHeight + 8);
-    drawPdfSignature(page, bottom + signatureHeight, RIGHT, supplier.pdfSigner, date, regular, bold);
+    drawPdfSignature(page, bottom + signatureHeight, LEFT, RIGHT, { country, flag, signer: supplier.pdfSigner, date }, regular, bold);
   }
   drawDocumentFooters(pdf, regular);
   return pdf.save();
