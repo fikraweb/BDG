@@ -1,4 +1,5 @@
 "use client";
+import CountrySelect from "@/app/country-select";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Send, Loader2, Download, RefreshCw, CheckCircle2, X } from "lucide-react";
 import CityField from "@/app/city-field";
@@ -27,7 +28,7 @@ export default function DocumentRequests({ buyer, onSessionExpired, initialKind 
       <fieldset className="document-form-grid" disabled={busy}>
         <label className="field">Nom et prénom<input name="name" required maxLength={160} autoComplete="name" defaultValue={buyer.name}/></label>
         <label className="field">Cadre d’achat<select className="procurement-select" name="procurementType" required defaultValue={buyer.procurementType || ""}><option disabled value="">Choisissez votre cadre d’achat</option>{Object.entries(PROCUREMENT_OPTIONS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-        <label className="field document-span-all">Maître d’ouvrage<input name="maitreOuvrage" required maxLength={200} defaultValue={buyer.maitreOuvrage || ""}/></label>
+        <label className="field document-span-all">Pays<CountrySelect name="maitreOuvrage" defaultValue={buyer.maitreOuvrage || ""}/></label>
         <label className="field">Référence du bon de commande / marché<input name="reference" required maxLength={100} placeholder="Ex. : 54/DAS/2026"/></label>
         <label className="field">Référence du devis / de la commande (facultatif)<input name="devisReference" maxLength={100}/></label>
         <label className="field document-span-all">Objet de la prestation<textarea name="objet" required maxLength={1000} rows={3} placeholder="Ex. : Fourniture et installation de mobilier de bureaux"/></label>

@@ -1,9 +1,11 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { COMPANY, type Company } from "@/lib/company";
+import { BRAND_NAME, COMPANY, type Company } from "@/lib/company";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { money, type Buyer } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
+import { drawPdfDecoration, embedCountryFlag } from "@/lib/pdf-decoration";
+import { countryName } from "@/lib/countries";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { payoutName, type PayoutMethod } from "@/lib/payout-types";
 import { createRemisePage } from "@/lib/remise-pdf";
@@ -20,7 +22,7 @@ export type SavedOrder = {
 type Photo = { data: string; type: string };
 type PdfItem = { photoKey?: string; photo?: Photo; dimensions?: { label: string }; name: string; description?: string; specifications?: string[]; quantity: number; price: number };
 const W = 595.28, H = 841.89, LEFT = 36, RIGHT = W - 36, BOTTOM = 82;
-const navy = rgb(.07, .17, .29), muted = rgb(.35, .40, .46), line = rgb(.80, .84, .88), pale = rgb(.95, .97, .98), white = rgb(1, 1, 1);
+const navy = rgb(.07, .22, .17), muted = rgb(.35, .40, .46), line = rgb(.80, .84, .88), pale = rgb(.95, .97, .98), white = rgb(1, 1, 1);
 const formatMoney = (n: number) => money(n).replace(/[\u00a0\u202f]/g, " ");
 const string = (value: unknown, fallback = "Non renseigné") => typeof value === "string" && value.trim() ? value.trim() : fallback;
 export function bytesToBase64(bytes: Uint8Array) {
@@ -32,7 +34,6 @@ const fontBytes = (data: string) => Uint8Array.from(atob(data), c => c.charCodeA
 
 export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   const supplier = (order.details.company || COMPANY) as Company;
-  const companyName = supplier.name.replaceAll("🕸", " ").replace(/\s+/g, " ");
   const payout = order.kind === "remise" ? order.details.payout as { orderId: string; provider: PayoutMethod; providerName: string; code: string; amount: number } | undefined : undefined;
   const title = payout ? "AVIS DE VERSEMENT" : order.kind === "remise" ? "DEMANDE DE REMISE D’ACHAT" : "DEMANDE DE COMMANDE";
   const pdf = await PDFDocument.create();
@@ -45,12 +46,14 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   const regular = await pdf.embedFont(fontBytes(regularFont), { subset: false, features });
   const bold = await pdf.embedFont(fontBytes(boldFont), { subset: false, features });
   const logo = await embedBdgLogo(pdf);
+  const country = order.details.maitreOuvrage || order.buyer.maitreOuvrage;
+  const flag = await embedCountryFlag(pdf, country);
   pdf.setTitle(title + " " + order.id);
   pdf.setAuthor(supplier.name);
   pdf.setSubject(string(order.details.objet, "Demande BDG"));
   pdf.setCreationDate(new Date(order.createdAt));
   pdf.setModificationDate(new Date(order.createdAt));
-  if (order.kind === "remise" && !payout) { createRemisePage(pdf, order, supplier, regular, bold, logo); return pdf.save(); }
+  if (order.kind === "remise" && !payout) { createRemisePage(pdf, order, supplier, regular, bold, logo, flag); return pdf.save(); }
   const date = new Intl.DateTimeFormat("fr-MA", { timeZone: "Africa/Casablanca", dateStyle: "short" }).format(order.createdAt);
   let page!: PDFPage, y = 0;
   function draw(text: string, x: number, top: number, size = 10, font = regular, color = navy) {
@@ -80,9 +83,10 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
     return lines;
   }
   const bottom = Math.max(BOTTOM, documentFooterLayout(regular, W).bottom);
-  const brandLines = wrap(companyName, RIGHT - LEFT - 40, bold, 16);
+  const brandLines = wrap(BRAND_NAME, RIGHT - LEFT - 40, bold, 16);
   function newPage() {
     page = pdf.addPage([W, H]);
+    drawPdfDecoration(page, flag);
     const logoWidth = 64, logoHeight = logo.height * logoWidth / logo.width;
     page.drawImage(logo, { x: (W - logoWidth) / 2, y: H - 25 - logoHeight, width: logoWidth, height: logoHeight });
     const brandTop = H - 43 - logoHeight;
@@ -201,7 +205,7 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   }
   const clientFields: { text: string; size: number; font: PDFFont }[] = [
     { text: "Nom et prénom : " + order.buyer.name, size: 10, font: bold },
-    { text: "Maître d’ouvrage : " + string(order.details.maitreOuvrage, order.buyer.maitreOuvrage || "Non renseigné"), size: 9.5, font: regular },
+    { text: "Pays : " + (countryName(country) || "Non renseigné"), size: 9.5, font: regular },
     { text: "Téléphone : " + string(order.details.phone, order.buyer.phone), size: 9.5, font: regular },
     { text: "Email : " + string(order.details.email, order.buyer.email), size: 9.5, font: regular },
     { text: "Ville : " + string(order.details.clientCity, order.buyer.city || "Non renseignée"), size: 9.5, font: regular },

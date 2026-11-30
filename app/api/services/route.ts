@@ -1,3 +1,4 @@
+import { countryCode, countryName } from "@/lib/countries";
 import { money } from "@/lib/catalog";
 import { adminFailure, checkAdminOrigin, limitedBody, requireAdmin } from "@/lib/admin-auth";
 import { isServiceRequestKind, type ServiceRequest } from "@/lib/buyer-services";
@@ -22,7 +23,8 @@ export async function GET(request: Request) {
 }
 
 function cautionRequest(fields: Record<string, unknown>) {
-  const maitreOuvrage = textField(fields.maitreOuvrage, "Le maître d’ouvrage", 200);
+  const maitreOuvrage = countryCode(fields.maitreOuvrage);
+  if (!maitreOuvrage) throw new ApiError("Choisissez un pays proposé dans la liste.");
   const devisReference = textField(fields.devisReference, "La référence du devis", 100);
   const objet = textField(fields.objet, "L’objet de la prestation", 1000);
   const amount = textField(fields.montant, "Le montant de la caution", 32).replace(/[ \u00a0\u202f]/g, "").replace(",", ".");
@@ -32,7 +34,7 @@ function cautionRequest(fields: Record<string, unknown>) {
   return {
     title: devisReference,
     body: [
-      `Maître d’ouvrage : ${maitreOuvrage}`,
+      `Pays : ${countryName(maitreOuvrage)}`,
       `Objet de la prestation : ${objet}`,
       `Montant de la caution : ${money(Number(amount))}`,
     ].join("\n"),

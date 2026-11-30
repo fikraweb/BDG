@@ -1,3 +1,4 @@
+import { countryName } from "@/lib/countries";
 import { config, hash } from "@/lib/server";
 import { procurementLabel } from "@/lib/procurement";
 import type { Buyer } from "@/lib/catalog";
@@ -7,7 +8,7 @@ import type { Buyer } from "@/lib/catalog";
 export async function notifyRegistration(buyer: Buyer) {
   const id = "TZ-I-" + (await hash("registration:" + buyer.id)).slice(0,12).toUpperCase();
   const to = config("NOTIFICATION_EMAIL_REMISE"), url = config("GMAIL_RELAY_URL"), secret = config("GMAIL_RELAY_SECRET");
-  const body = ["Une nouvelle inscription a été enregistrée sur le site BDG.", "", "Nom et prénom : " + buyer.name, "Maître d’ouvrage : " + (buyer.maitreOuvrage || ""), "Téléphone : " + buyer.phone, "Email : " + buyer.email, "Ville : " + (buyer.city || ""), "Cadre d’achat : " + procurementLabel(buyer.procurementType), "", "Service administratif · Société TAWZALA SARL"].join("\n");
+  const body = ["Une nouvelle inscription a été enregistrée sur le site BDG.", "", "Nom et prénom : " + buyer.name, "Pays : " + countryName(buyer.maitreOuvrage), "Téléphone : " + buyer.phone, "Email : " + buyer.email, "Ville : " + (buyer.city || ""), "Cadre d’achat : " + procurementLabel(buyer.procurementType), "", "Service administratif · Société TAWZALA SARL"].join("\n");
   try {
     if (!to) throw new Error("not_configured");
     if (url) {

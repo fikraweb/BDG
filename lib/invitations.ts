@@ -1,15 +1,18 @@
+import { countryCode, countryName } from "@/lib/countries";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { drawPdfDecoration, embedCountryFlag } from "@/lib/pdf-decoration";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { money } from "@/lib/catalog";
 import { invitationCatalogue } from "@/lib/invitation-catalogue";
 import { bytesToBase64 } from "@/lib/order-pdf";
 import { ApiError, config, emailField, textField } from "@/lib/server";
 
-async function catalogueAttachment(selected: string[]) {
+async function catalogueAttachment(selected: string[], country: string) {
   const pdf = await PDFDocument.create({ updateMetadata: false });
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const page = pdf.addPage([595, 842]);
+  drawPdfDecoration(page, await embedCountryFlag(pdf, country));
   const ink = rgb(.09, .24, .18);
   const draw = (text: string, y: number, size: number, strong = false) =>
     page.drawText(text, { x: 42, y, size, font: strong ? bold : font, color: ink });
@@ -17,9 +20,10 @@ async function catalogueAttachment(selected: string[]) {
   const logo = await embedBdgLogo(pdf);
   const mark = logo.scaleToFit(58, 58);
   page.drawImage(logo, { x: 553 - mark.width, y: 805 - mark.height, ...mark });
-  draw("BDG | Sélection de mobilier", 786, 24, true);
-  draw("Prix indicatifs en dirhams marocains", 756, 11);
-  let y = 707;
+  draw("BDG | Sélection de mobilier", 738, 24, true);
+  draw("Prix indicatifs en dirhams marocains", 711, 11);
+  draw("Pays : " + countryName(country), 688, 11);
+  let y = 652;
   for (const category of invitationCatalogue) {
     const products = category.products.filter(product => selected.includes(product.id));
     if (!products.length) continue;
@@ -38,7 +42,8 @@ async function catalogueAttachment(selected: string[]) {
 export async function sendInvitation(body: Record<string, unknown>) {
   const email = emailField(body.email);
   const reference = textField(body.reference, "La référence du devis", 100);
-  const maitreOuvrage = textField(body.maitreOuvrage, "Le maître d’ouvrage", 200);
+  const maitreOuvrage = countryCode(body.maitreOuvrage);
+  if (!maitreOuvrage) throw new ApiError("Choisissez un pays proposé dans la liste.");
   const objet = textField(body.objet, "L’objet de la prestation", 1000);
   const { products, key } = body;
   const available = invitationCatalogue.flatMap(category => category.products.map(product => product.id));
@@ -55,12 +60,12 @@ export async function sendInvitation(body: Record<string, unknown>) {
     `Lien : ${url.origin}/`,
     "",
     `Référence du devis : ${reference}`,
-    `Maître d’ouvrage : ${maitreOuvrage}`,
+    `Pays : ${countryName(maitreOuvrage)}`,
     `Objet de la prestation : ${objet}`, "",
     "Cette invitation est confidentielle. Veuillez ne pas les transférer ni les partager.", "",
     "L’équipe BDG",
   ].join("\n");
-  const attachments = products.length ? [await catalogueAttachment(products)] : undefined;
+  const attachments = products.length ? [await catalogueAttachment(products, maitreOuvrage)] : undefined;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `bdg/invitation/${key}` },

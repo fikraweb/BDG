@@ -1,3 +1,4 @@
+import { countryCode } from "@/lib/countries";
 import { ApiError, db, config, hash, equal, session, sessionCookie, textField, phoneField, cityField, emailField, procurementField, notify } from "@/lib/server";
 import { calculateRemise } from "@/lib/catalog";
 import { changeAccountPassword, hasBuyerAccount, signInAccount } from "@/lib/accounts";
@@ -80,7 +81,8 @@ export async function POST(request: Request) {
     const settings = await readPublicSettings();
     if(body.paymentMethod!=="cashplus"&&body.paymentMethod!=="wafacash")throw new ApiError("Choisissez Cash Plus ou Wafacash pour recevoir votre remise d’achat.");
     const procurementType = procurementField(body.procurementType ?? buyer.procurementType);
-    const phone = phoneField(body.phone), maitreOuvrage = textField(body.maitreOuvrage,"Le maître d’ouvrage",200);
+    const phone = phoneField(body.phone), maitreOuvrage = countryCode(body.maitreOuvrage);
+  if (!maitreOuvrage) throw new ApiError("Choisissez un pays proposé dans la liste.");
     const devisReference = textField(body.devisReference,"Le numéro / la référence du devis",100);
     const objet = textField(body.objet,"L’objet de la prestation",1000);
     const email = emailField(body.email);

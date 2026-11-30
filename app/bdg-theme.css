@@ -1001,3 +1001,13 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 }
 .registration-identity input::file-selector-button { padding: 5px 8px; margin-inline-end: 6px; border-radius: 5px; }
 .registration-review-notice { color: #fff4dd; font-size: .9rem; }
+
+.field > select[autocomplete="country"] {
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 9px;
+  border: 1px solid #b6a576;
+  border-radius: 7px;
+  background: #fff8e9;
+  color: #19392e;
+}

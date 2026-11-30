@@ -1,5 +1,6 @@
 "use client";
 
+import CountrySelect from "@/app/country-select";
 import { useRef, useState, type FormEvent } from "react";
 import { ImageOff, Plus, Send } from "lucide-react";
 import { money } from "@/lib/catalog";
@@ -61,7 +62,7 @@ export default function InvitationPanel({ token, onSessionExpired }: { token: st
       <fieldset className="admin-fields" disabled={busy}>
         <label className="field admin-full">Email du destinataire<input name="email" type="email" required maxLength={254} placeholder="destinataire@exemple.ma"/></label>
         <label className="field">N° / référence du devis<input name="reference" required maxLength={100} placeholder="Ex. : BDG 5/2026"/></label>
-        <label className="field">Maître d’ouvrage<input name="maitreOuvrage" required maxLength={200} placeholder="Organisme ou administration"/></label>
+        <label className="field">Pays<CountrySelect name="maitreOuvrage"/></label>
         <label className="field admin-full">Objet de la prestation<textarea name="objet" rows={4} required maxLength={1000} placeholder="Ex. : Fourniture de mobilier de bureaux"/></label>
         <div className="admin-full invitation-catalogue">
           <button type="button" className="secondary-button" aria-expanded={showCatalogue} aria-controls="invitation-products" onClick={() => setShowCatalogue(value => !value)}>

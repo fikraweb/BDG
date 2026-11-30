@@ -11,7 +11,7 @@ import BuyerHubInsights from "@/app/buyer-hub-insights";
 import FurniturePreview, { CatalogueContent } from "@/app/furniture-preview";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, Building2, UserRound, Mail, Phone, Loader2, Download, BadgePercent, Pause, Play, X } from "lucide-react";
+import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, UserRound, Mail, Phone, Loader2, Download, BadgePercent, Pause, Play, X } from "lucide-react";
 import { initializeClientVisit, endClientVisit, finishClientPage, isInternalVisitExit, prepareAdminVisit, forgetClientContinuation } from "@/lib/client-visit";
 import { DOCUMENT_TYPES, isDocumentKind, type DocumentKind } from "@/lib/document-types";
 import DocumentRequests from "@/app/document-requests";
@@ -94,7 +94,7 @@ function ProcurementField({buyer}:{buyer:Buyer|null}) {
 }
 function RequestFields({buyer,compact=false,delivery=false,onCityChange}:{buyer:Buyer|null;compact?:boolean;delivery?:boolean;onCityChange?:()=>void}) {
  return <div className={`request-fields${compact?" request-fields-compact":""}`}><ProcurementField buyer={buyer}/>
-  <Field label="Maître d’ouvrage" icon={<Building2 size={18}/>}><input name="maitreOuvrage" required maxLength={200} defaultValue={buyer?.maitreOuvrage||""} placeholder="Votre organisme ou administration"/></Field>
+  <label className="field">Pays<CountrySelect name="maitreOuvrage" defaultValue={buyer?.maitreOuvrage||""}/></label>
   <Field label="N° / référence du devis"><input name="devisReference" required maxLength={100} placeholder="Ex. : 5/2026"/></Field>
   <label className="field request-object">Objet de la prestation<textarea name="objet" required rows={3} maxLength={1000} placeholder="Ex. : Achat ou fourniture de mobilier de bureaux"/></label>
   <div className="request-contact-row">
@@ -379,8 +379,8 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
    <div className="remise-intro-icon"><ServiceIcon id="remise" size={66}/></div>
    <DialogTitle>Qu’est-ce qu’une remise d’achat ?</DialogTitle>
    <DialogDescription asChild><div className="remise-intro-copy">
-    <p>La remise d’achat est une réduction commerciale négociée entre le maître d’ouvrage et notre société. Elle réduit le prix des fournitures ou prestations concernées.</p>
-    <p>Pour transmettre votre demande, précisez la référence du devis, le maître d’ouvrage et l’objet de la prestation.</p>
+    <p>La remise d’achat est une réduction commerciale négociée entre le client et notre société. Elle réduit le prix des fournitures ou prestations concernées.</p>
+    <p>Pour transmettre votre demande, précisez la référence du devis, le pays et l’objet de la prestation.</p>
    </div></DialogDescription>
    <button className="primary-button" type="button" onClick={()=>{
     setRemiseIntroOpen(false);

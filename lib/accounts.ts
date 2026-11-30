@@ -116,7 +116,7 @@ export async function signInAccount(request: Request, body: Record<string, unkno
   const email = emailField(body.email);
   const keys = await rateKeys(request, email);
   await enforceRateLimit(keys);
-  const row = await db().prepare("SELECT c.password_hash,b.id,b.name,b.phone,b.email,b.maitre_ouvrage,b.city,b.procurement_type, (SELECT json_extract(value,'$.status') FROM site_settings WHERE id='registration-review:' || b.id) AS review_status FROM buyer_credentials c JOIN buyers b ON b.id=c.buyer_id WHERE c.email=?").bind(email).first<{ password_hash: string; id: string; name: string; phone: string; email: string; maitre_ouvrage: string | null; city: string | null; procurement_type: Buyer["procurementType"]; review_status: string | null }>();
+  const row = await db().prepare("SELECT c.password_hash,b.id,b.name,b.phone,b.email,COALESCE((SELECT json_extract(value,'$.country') FROM site_settings WHERE id='registration-review:' || b.id), b.maitre_ouvrage) AS maitre_ouvrage,b.city,b.procurement_type, (SELECT json_extract(value,'$.status') FROM site_settings WHERE id='registration-review:' || b.id) AS review_status FROM buyer_credentials c JOIN buyers b ON b.id=c.buyer_id WHERE c.email=?").bind(email).first<{ password_hash: string; id: string; name: string; phone: string; email: string; maitre_ouvrage: string | null; city: string | null; procurement_type: Buyer["procurementType"]; review_status: string | null }>();
   const password = typeof body.password === "string" && body.password.length <= 128 ? body.password : "";
   const valid = await verifyPassword(password, row?.password_hash || null);
   if (!valid || !row) {

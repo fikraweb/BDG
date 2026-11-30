@@ -1,3 +1,4 @@
+import { countryName } from "@/lib/countries";
 import { procurementLabel } from "@/lib/procurement";
 import { COMPANY, type Company } from "@/lib/company";
 import { money, type Buyer } from "@/lib/catalog";
@@ -16,7 +17,7 @@ export function orderEmails(orderId: string, buyer: Buyer, kind: "remise" | "fur
     "Objet de la prestation : " + String(details.objet || ""),
     "", "Coordonnées du client",
     "Nom et prénom : " + buyer.name,
-    "Maître d’ouvrage : " + String(details.maitreOuvrage || buyer.maitreOuvrage || ""),
+    "Pays : " + countryName(details.maitreOuvrage || buyer.maitreOuvrage),
     "Téléphone : " + String(details.phone || buyer.phone),
     "Email : " + contactEmail,
     "Ville : " + String(details.clientCity || buyer.city || "Non renseignée"),

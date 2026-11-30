@@ -1,3 +1,6 @@
+import { BRAND_NAME } from "@/lib/company";
+import { drawPdfDecoration } from "@/lib/pdf-decoration";
+import { countryName } from "@/lib/countries";
 import { rgb, type PDFDocument, type PDFFont, type PDFImage } from "pdf-lib";
 import type { SavedOrder } from "@/lib/order-pdf";
 import type { Company } from "@/lib/company";
@@ -9,12 +12,12 @@ import { payoutName } from "@/lib/payout-types";
 // Measure the complete request before drawing. Remise requests never contain
 // a product table. A4 is used normally; unusually dense, maximum-length fields
 // use one A3 sheet to preserve every word at a readable size.
-export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: Company, regular: PDFFont, bold: PDFFont, logo: PDFImage, largeSheet = false): void {
+export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: Company, regular: PDFFont, bold: PDFFont, logo: PDFImage, flag?: PDFImage, largeSheet = false): void {
   const W = largeSheet ? 841.89 : 595.28, H = largeSheet ? 1190.55 : 841.89, L = 36, R = W - L, width = R - L;
-  const navy = rgb(.07,.17,.29), muted = rgb(.35,.40,.46), pale = rgb(.95,.97,.98), rule = rgb(.80,.84,.88), white = rgb(1,1,1);
+  const navy = rgb(.07,.22,.17), muted = rgb(.35,.40,.46), pale = rgb(.94,.97,.94), rule = rgb(.80,.84,.88), white = rgb(1,1,1);
   const clean = (value: unknown, fallback = "Non renseigné") => typeof value === "string" && value.trim() ? value.replace(/\s+/g, " ").trim() : fallback;
   const format = (value: number) => money(value).replace(/[\u00a0\u202f]/g," ");
-  const brand = clean(company.name.replaceAll("🕸", " "));
+  const brand = BRAND_NAME;
   const amount = Number(order.details.amount ?? order.total), discount = Number(order.details.discount ?? 0), rate = Number(order.details.rate ?? 0), net = Number(order.details.net ?? order.total);
   const date = new Intl.DateTimeFormat("fr-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format(order.createdAt);
   function wrap(text: string, font: PDFFont, size: number, available = width) {
@@ -33,7 +36,7 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: C
   ];
   const clientFields = [
     "Nom et prénom : " + clean(order.buyer.name),
-    "Maître d’ouvrage : " + clean(order.details.maitreOuvrage, order.buyer.maitreOuvrage || "Non renseigné"),
+    "Pays : " + clean(countryName(order.details.maitreOuvrage || order.buyer.maitreOuvrage)),
     "Téléphone : " + clean(order.details.phone, order.buyer.phone),
     "Email : " + clean(order.details.email, order.buyer.email),
     "Ville : " + clean(order.details.clientCity, order.buyer.city || "Non renseignée"),
@@ -62,10 +65,11 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: C
     layout.height = layout.hero + layout.summary + layout.heading * 2 + paragraphs.reduce((sum,text)=>sum+wrap(text,regular,layout.size).length*layout.leading+layout.gap,0) + layout.gap*4 + signatureHeight + 20;
   }
   if (layout.top - layout.height < bottom) {
-    if (!largeSheet) return createRemisePage(pdf,order,company,regular,bold,logo,true);
+    if (!largeSheet) return createRemisePage(pdf,order,company,regular,bold,logo,flag,true);
     throw new Error("Remise PDF content exceeds one page");
   }
   const page = pdf.addPage([W,H]);
+  drawPdfDecoration(page, flag);
   function draw(text: string, x: number, top: number, size = layout.size, font = regular, color = navy) { page.drawText(text,{x,y:top-size,size,font,color}); }
   function center(text: string, top: number, size: number, font = regular, color = navy) { draw(text,(W-font.widthOfTextAtSize(text,size))/2,top,size,font,color); }
   page.drawImage(logo,{x:(W-layout.logoWidth)/2,y:H-20-layout.logoHeight,width:layout.logoWidth,height:layout.logoHeight});

@@ -1,5 +1,6 @@
 "use client";
 
+import CountrySelect from "@/app/country-select";
 import { useRef, useState, type FormEvent } from "react";
 import { type ExtraService, isServiceRequestKind } from "@/lib/buyer-services";
 import { Send } from "lucide-react";
@@ -47,8 +48,8 @@ function ServiceRequestForm({ kind, maitreOuvrage }: { kind: "caution" | "echang
     {kind === "echanges" && <p>Indiquez le sujet de l’échange. Votre message est transmis à l’équipe BDG, qui peut vous recontacter.</p>}
     <fieldset disabled={busy}>
       {caution ? <>
-        <label className="field">Maître d’ouvrage
-          <input name="maitreOuvrage" required maxLength={200} defaultValue={maitreOuvrage}/>
+        <label className="field">Pays
+          <CountrySelect name="maitreOuvrage" defaultValue={maitreOuvrage}/>
         </label>
         <label className="field">Référence du devis
           <input name="devisReference" required maxLength={100} placeholder="Ex. : BDG 5/2026"/>

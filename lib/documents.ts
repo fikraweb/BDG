@@ -1,3 +1,4 @@
+import { countryCode, countryName } from "@/lib/countries";
 import { ApiError, db, textField, cityField, emailField, phoneField, procurementField, hash, notify } from "@/lib/server";
 import { readSettings } from "@/lib/site-store";
 import { createBusinessPdf } from "@/lib/document-pdf";
@@ -25,9 +26,10 @@ export async function findDocumentRequest(id: unknown, buyerId?: string) {
   const row = await db().prepare("SELECT * FROM document_requests WHERE id=?" + (buyerId ? " AND buyer_id=?" : "")).bind(...(buyerId ? [requestId(id), buyerId] : [requestId(id)])).first<Row>();
   if (!row) throw new ApiError("Demande introuvable.", 404); return row;
 }
-function contactFields(input: Record<string, unknown>, buyer?: Buyer, administrative = false): DocumentContact {
-  const maitreOuvrage = textField(input.maitreOuvrage ?? buyer?.maitreOuvrage, "Le maître d’ouvrage", 200);
-  return { name: administrative ? maitreOuvrage : textField(input.name ?? buyer?.name, "Le nom du client", 160), maitreOuvrage, reference: administrative && !input.reference ? "" : textField(input.reference, "La référence du bon de commande / marché", 100), devisReference: input.devisReference ? textField(input.devisReference, "La référence du devis", 100) : "", objet: textField(input.objet, "L’objet de la prestation", 1000), phone: administrative ? "" : phoneField(input.phone ?? buyer?.phone), email: emailField(input.email ?? buyer?.email), city: administrative ? "" : cityField(input.city ?? buyer?.city), procurementType: procurementField(input.procurementType ?? buyer?.procurementType), note: "" };
+function contactFields(input: Record<string, unknown>, buyer?: Buyer, administrative = false, existingCountry?: string): DocumentContact {
+  const maitreOuvrage = countryCode(input.maitreOuvrage ?? buyer?.maitreOuvrage) ?? (administrative && input.maitreOuvrage === existingCountry && typeof existingCountry === "string" ? existingCountry : undefined);
+  if (!maitreOuvrage) throw new ApiError("Choisissez un pays proposé dans la liste.");
+  return { name: administrative ? countryName(maitreOuvrage) : textField(input.name ?? buyer?.name, "Le nom du client", 160), maitreOuvrage, reference: administrative && !input.reference ? "" : textField(input.reference, "La référence du bon de commande / marché", 100), devisReference: input.devisReference ? textField(input.devisReference, "La référence du devis", 100) : "", objet: textField(input.objet, "L’objet de la prestation", 1000), phone: administrative ? "" : phoneField(input.phone ?? buyer?.phone), email: emailField(input.email ?? buyer?.email), city: administrative ? "" : cityField(input.city ?? buyer?.city), procurementType: procurementField(input.procurementType ?? buyer?.procurementType), note: "" };
 }
 export async function listDocumentRequests(buyerId?: string, query = "", origin?: "customer" | "admin") {
   const values: string[] = [], where: string[] = [];
@@ -93,7 +95,7 @@ export function validateDocumentDraft(input: unknown, contact: DocumentContact, 
     if (typeof item.unitPrice !== "number" || !Number.isFinite(item.unitPrice) || item.unitPrice < 0 || item.unitPrice > 1e8 || Math.abs(item.unitPrice * 100 - Math.round(item.unitPrice * 100)) > 1e-5) throw new ApiError("Prix unitaire invalide en dirhams marocains (MAD).");
     return { designation: textField(item.designation, "La désignation de l’article", 4000), unit: textField(item.unit, "L’unité", 10), quantity: item.quantity, unitPrice: item.unitPrice };
   });
-  const edited = data.contact && typeof data.contact === "object" ? contactFields(data.contact as Record<string, unknown>, undefined, true) : { ...contact, name: contact.maitreOuvrage, city: "", note: "" };
+  const edited = data.contact && typeof data.contact === "object" ? contactFields(data.contact as Record<string, unknown>, undefined, true, contact.maitreOuvrage) : { ...contact, name: contact.maitreOuvrage, city: "", note: "" };
   if (lockRecipient && edited.email !== contact.email) throw new ApiError("Le document doit être envoyé à l’email enregistré dans la demande.");
   const result = { number, date: data.date, place: "", bank: data.bank ? textField(data.bank, "La banque", 200) : "", rib: data.rib ? textField(data.rib, "Le RIB", 60) : "", taxRate: data.taxRate, items, contact: edited, note: "", ...(statementDocument ? { statement } : {}), authority: data.authority ? textField(data.authority, "L’administration", 1000) : "", tenderReference: data.tenderReference ? textField(data.tenderReference, "L’appel d’offres", 100) : "", marketReference: data.marketReference ? textField(data.marketReference, "Le marché", 100) : "" };
   if (!statementDocument && edited.procurementType === "marches" && (!result.authority || !result.tenderReference || !result.marketReference)) throw new ApiError("Renseignez l’administration, l’appel d’offres et le marché.");
