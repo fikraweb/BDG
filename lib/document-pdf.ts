@@ -2,7 +2,7 @@ import type { PdfCompany } from "@/lib/pdf-company";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, embedPdfMarks, pdfSignatureHeight } from "@/lib/pdf-decoration";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, drawPdfPanel, drawPdfTitle, pdfGold, pdfGreen, embedCountryFlag, embedPdfMarks, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { money } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
 import { isStatementDocument, documentLabel, documentTotals, amountInWords, type DocumentRequest, type IssuedDocument } from "@/lib/document-types";
@@ -57,10 +57,10 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
       contentTop = y;
       return;
     }
-    let top = H - 118;
-    const titleSize = market ? 14 : 17;
+    let top = H - 125;
+    const titleSize = market ? 15 : 22;
     const titles = wrap(title, WIDTH, bold, titleSize);
-    titles.forEach((value, index) => draw(value, (W - bold.widthOfTextAtSize(value, titleSize)) / 2, top - index * (titleSize + 5), titleSize, bold));
+    drawPdfTitle(page, titles, top, titleSize, bold);
     top -= titles.length * (titleSize + 5) + 14;
     if (market) {
       const authority = wrap(draft!.authority || "", 270, regular, 9.5);
@@ -77,8 +77,9 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
       top -= bankLines.length * 13 + 14;
     }
     if (!market) {
-      page.drawRectangle({ x: L, y: top - 30, width: WIDTH, height: 30, color: pale });
-      draw(issued ? (request.kind === "facture" ? "REF FACTURE N°" : "RÉFÉRENCE DU DOCUMENT") : "RÉFÉRENCE DE LA DEMANDE", L + 10, top - 9, 8, bold, muted);
+      drawPdfPanel(page, L, top - 30, WIDTH, 30);
+      page.drawSvgPath("M 0 0 H 153 L 143 24 H 0 Z", { x: L + 3, y: top - 3, color: pdfGreen });
+      draw(issued ? (request.kind === "facture" ? "REF FACTURE N°" : "RÉFÉRENCE DU DOCUMENT") : "RÉFÉRENCE DE LA DEMANDE", L + 10, top - 9, 8, bold, white);
       right(reference, R - 10, top - 6, 13, bold, accent);
       top -= 30;
     }
@@ -110,8 +111,11 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
   const objectHeight = 35 + objectLines.length * 14;
   if (objectHeight < contentTop - bottom) ensure(objectHeight + 15);
   if (objectHeight < contentTop - bottom) {
-    page.drawRectangle({ x: L, y: y - objectHeight, width: WIDTH, height: objectHeight, color: pale });
-    draw("OBJET DE LA PRESTATION", L + 11, y - 9, 8, bold, muted);
+    drawPdfPanel(page, L, y - objectHeight, WIDTH, objectHeight);
+    const heading = "OBJET DE LA PRESTATION";
+    const panelCenter = (L + R) / 2;
+    page.drawSvgPath("M 0 9 L 6 0 H 154 L 160 9 L 154 18 H 6 Z", { x: panelCenter - 80, y: y + 4, color: pdfGreen, borderColor: pdfGold, borderWidth: .8 });
+    draw(heading, panelCenter - bold.widthOfTextAtSize(heading, 8) / 2, y - 1, 8, bold, white);
     objectLines.forEach((text, index) => draw(text, L + 11, y - 25 - index * 14, 10)); y -= objectHeight + 20;
   } else { section("Objet de la prestation"); paragraph(contact.objet); }
   }
@@ -127,7 +131,7 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
     const invoice = request.kind === "facture", xs = invoice ? [L, L + 28, L + 273, L + 317, L + 355, L + 439, R] : [L, L + 32, L + 369, L + 435, R];
     const labels = invoice ? ["N°", "Désignation des prestations", "Unité", "Qté", "PU HT\n(MAD)", "Total HT\n(MAD)"] : ["N°", "Désignation des prestations", "Unité", "Quantité"];
     function header() {
-      ensure(36); page.drawRectangle({ x: L, y: y - 34, width: WIDTH, height: 34, color: navy });
+      ensure(36); page.drawRectangle({ x: L, y: y - 34, width: WIDTH, height: 34, color: pdfGreen, borderColor: pdfGold, borderWidth: 1 });
       labels.forEach((label, index) => label.split("\n").forEach((text, row) => draw(text, xs[index] + 6, y - (label.includes("\n") ? 5 : 11) - row * 11, 8, bold, white))); y -= 34;
     }
     function number(value: string, column: number, top: number, font = regular) {
@@ -161,7 +165,7 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
       const totals = documentTotals(draft!); ensure(140);
       for (const [label, amount] of [["Total HT", totals.subtotal], ["TVA " + draft!.taxRate + " %", totals.tax], ["Total TTC", totals.total]] as const) {
         const final = label === "Total TTC";
-        page.drawRectangle({ x: L + 267, y: y - 30, width: WIDTH - 267, height: 30, color: final ? navy : pale });
+        page.drawRectangle({ x: L + 267, y: y - 30, width: WIDTH - 267, height: 30, color: final ? pdfGreen : pale, borderWidth: final ? .8 : .35, borderColor: final ? pdfGold : line });
         draw(label, L + 278, y - 8, 10, bold, final ? white : navy);
         right(money(amount).replace(/[\u00a0\u202f]/g, " "), R - 10, y - 7, 10.5, bold, final ? white : navy); y -= 30;
       }

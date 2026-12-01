@@ -1,5 +1,5 @@
 import type { PdfCompany } from "@/lib/pdf-company";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, pdfSignatureHeight, type PdfMarks } from "@/lib/pdf-decoration";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, drawPdfTitle, pdfSignatureHeight, type PdfMarks } from "@/lib/pdf-decoration";
 import { rgb, type PDFDocument, type PDFFont, type PDFImage } from "pdf-lib";
 import type { SavedOrder } from "@/lib/order-pdf";
 import { documentFooterLayout, drawDocumentFooters } from "@/lib/document-footer";
@@ -43,7 +43,7 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   const signatureHeight = pdfSignatureHeight + 22;
   function measure(size: number) {
     const compact = size <= 8.5, gap = compact ? 2 : 5, leading = size * (compact ? 1.18 : 1.35), heading = compact ? 21 : 27;
-    const top = H - 166;
+    const top = H - 173;
     const paragraphs = [...requestFields,payment,...clientFields];
     const textHeight = paragraphs.reduce((sum,text) => sum + wrap(text,regular,size).length * leading + gap,0);
     const hero = compact ? 62 : 78, summary = compact ? 33 : 40;
@@ -67,8 +67,8 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   drawPdfDecoration(page, marks);
   function draw(text: string, x: number, top: number, size = layout.size, font = regular, color = navy) { page.drawText(text,{x,y:top-size,size,font,color}); }
   function center(text: string, top: number, size: number, font = regular, color = navy) { draw(text,(W-font.widthOfTextAtSize(text,size))/2,top,size,font,color); }
-  const titleTop = H - 118;
-  center("DEMANDE DE REMISE D’ACHAT",titleTop,14,bold);
+  const titleTop = H - 125;
+  drawPdfTitle(page, ["DEMANDE DE REMISE D’ACHAT"], titleTop, 16, bold);
   draw("Référence : "+order.id,L,titleTop-23,8.5,regular,muted);
   let y=layout.top;
   page.drawRectangle({x:L,y:y-layout.hero,width,height:layout.hero,color:navy});

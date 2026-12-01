@@ -3,7 +3,7 @@ import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { readSettings } from "@/lib/site-store";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, embedPdfMarks } from "@/lib/pdf-decoration";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, drawPdfTitle, embedCountryFlag, embedPdfMarks } from "@/lib/pdf-decoration";
 import { money } from "@/lib/catalog";
 import { invitationCatalogue } from "@/lib/invitation-catalogue";
 import { bytesToBase64 } from "@/lib/order-pdf";
@@ -23,7 +23,7 @@ async function catalogueAttachment(selected: string[], country: string, referenc
   const marks = await embedPdfMarks(pdf);
   drawPdfDecoration(page, marks);
   const title = "SÉLECTION DE MOBILIER";
-  page.drawText(title, { x: (595 - bold.widthOfTextAtSize(title, 16)) / 2, y: 708, size: 16, font: bold, color: ink });
+  drawPdfTitle(page, [title], 717, 16, bold);
   draw("Prix indicatifs en dirhams marocains", 685, 11);
   drawPdfCountry(page, country, await embedCountryFlag(pdf, country), bold, 42, 662, 511);
   const quote = "Référence du devis : " + reference;

@@ -4,8 +4,9 @@ import { embedBdgLogo } from "@/lib/company-mark";
 import { quranMedallion, auxiliarySealPhoto, mainSealPhoto } from "@/lib/pdf-mark-art";
 import { pdfFlags } from "@/lib/pdf-flags";
 
-const gold = rgb(.76, .55, .16);
-const green = rgb(.11, .29, .23);
+export const pdfGold = rgb(.76, .55, .16);
+export const pdfGreen = rgb(.11, .29, .23);
+const gold = pdfGold, green = pdfGreen;
 const blue = rgb(.20, .65, .79);
 
 export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
@@ -22,19 +23,33 @@ export type PdfMarks = Awaited<ReturnType<typeof embedPdfMarks>>;
 
 export function drawPdfDecoration(page: PDFPage, marks?: PdfMarks) {
   const { width, height } = page.getSize();
-  for (const [inset, color, thickness] of [[9, green, 1.8], [14, gold, 1], [27, gold, .55]] as const) {
+  for (const [inset, color, thickness] of [[9, gold, .8], [18, green, 12], [13, gold, .8], [23, gold, .8], [27, green, .6]] as const) {
     page.drawRectangle({ x: inset, y: inset, width: width - 2 * inset, height: height - 2 * inset, borderWidth: thickness, borderColor: color });
   }
-  for (const x of [20.5, width - 20.5]) {
-    for (let y = 29; y < height - 27; y += 22) {
-      page.drawSvgPath("M 0 -8 Q 2 -3 5 0 Q 2 3 0 8 Q -2 3 -5 0 Q -2 -3 0 -8 Z", { x, y, borderWidth: .7, borderColor: gold });
-      page.drawCircle({ x, y, size: 1.2, color: green });
+  const weave = "M -10 0 L -7 -3 L 7 -3 L 10 0 L 7 3 L -7 3 Z M 10 0 L 13 -3 L 16 0 L 13 3 Z";
+  for (let x = 41; x < width - 38; x += 26) {
+    for (const y of [18, height - 18]) {
+      page.drawSvgPath(weave, { x, y, borderWidth: .65, borderColor: gold });
     }
   }
-  for (const x of [21, width - 21]) {
-    for (const y of [21, height - 21]) {
-      page.drawCircle({ x, y, size: 6, color: green, borderWidth: .8, borderColor: gold });
-      page.drawCircle({ x, y, size: 2.4, color: gold });
+  const verticalWeave = "M 0 -10 L -3 -7 L -3 7 L 0 10 L 3 7 L 3 -7 Z M 0 10 L -3 13 L 0 16 L 3 13 Z";
+  for (let y = 41; y < height - 38; y += 26) {
+    for (const x of [18, width - 18]) {
+      page.drawSvgPath(verticalWeave, { x, y, borderWidth: .65, borderColor: gold });
+    }
+  }
+  for (const x of [18, width - 18]) {
+    for (const y of [18, height - 18]) {
+      page.drawSvgPath("M -5 -5 L 5 -5 L 5 5 L -5 5 Z M -7 0 L 0 -7 L 7 0 L 0 7 Z", { x, y, borderWidth: .65, borderColor: gold });
+      page.drawCircle({ x, y, size: 2, color: gold });
+    }
+  }
+  const corner = "M 0 29 C 3 11 11 3 29 0 M 0 21 C 15 23 19 13 11 11 C 6 10 6 16 9 17 M 21 0 C 23 15 13 19 11 11 M 4 5 C 9 4 11 8 11 11 C 6 11 4 9 4 5 Z";
+  for (const [x, sx] of [[31, 1], [width - 31, -1]]) {
+    for (const [y, sy] of [[height - 31, 1], [41, -1]]) {
+      const reflected = corner.replace(/(\d+) (\d+)/g, (_, vx, vy) => `${Number(vx) * sx} ${Number(vy) * sy}`);
+      page.drawSvgPath(reflected, { x, y, borderWidth: 1.1, borderColor: green });
+      page.drawCircle({ x: x + 5 * sx, y: y - 5 * sy, size: 1.7, color: gold });
     }
   }
 
@@ -42,12 +57,12 @@ export function drawPdfDecoration(page: PDFPage, marks?: PdfMarks) {
   const midX = width / 2;
   const rowY = height - 72;
   for (const [mark, offset] of [[marks.quran, 0], [marks.brand, 109]] as const) {
-    const fit = mark.scaleToFit(85, 63);
+    const fit = mark.scaleToFit(99, 67);
     page.drawImage(mark, { x: midX + offset - fit.width / 2, y: rowY - fit.height / 2, ...fit });
   }
   const x = midX - 142, y = rowY - 18;
   // Vector interpretation of the blue and gold crown supplied for the PDFs.
-  page.drawRectangle({ x, y, width: 66, height: 36, color: blue });
+  page.drawRectangle({ x, y, width: 66, height: 36, color: blue, borderWidth: 1.2, borderColor: gold });
   page.drawSvgPath("M 13 11 Q 19 16 23 15 L 24 11 L 27 14 Q 30 13 33 5 Q 36 13 39 14 L 42 11 L 43 15 Q 47 16 53 11 L 46 25 Q 33 20 20 25 Z M 17 30 Q 33 20 49 30 Q 33 26 17 30 Z", { x, y: y + 35, color: gold });
   for (const [dx, dy] of [[13, 11], [24, 11], [33, 5], [42, 11], [53, 11]]) {
     page.drawCircle({ x: x + dx, y: y + 35 - dy, size: 2, color: gold });
@@ -55,6 +70,22 @@ export function drawPdfDecoration(page: PDFPage, marks?: PdfMarks) {
   for (const dx of [22, 29, 37, 44]) {
     page.drawSvgPath("M 0 0 L 1 2 L 3 2 L 1.5 3.5 L 2 5.5 L 0 4.5 L -2 5.5 L -1.5 3.5 L -3 2 L -1 2 Z", { x: x + dx, y: y + 20, color: green });
   }
+}
+
+export function drawPdfTitle(page: PDFPage, lines: string[], top: number, size: number, font: PDFFont) {
+  const center = page.getWidth() / 2;
+  for (const [index, text] of lines.entries()) {
+    page.drawText(text, { x: center - font.widthOfTextAtSize(text, size) / 2, y: top - size - index * (size + 5), font, size, color: green });
+  }
+  for (const y of [top + 5, top - lines.length * (size + 5) + 1]) {
+    page.drawLine({ start: { x: center - 66, y }, end: { x: center + 66, y }, thickness: .6, color: gold });
+    page.drawSvgPath("M 0 -2.5 L 2.5 0 L 0 2.5 L -2.5 0 Z", { x: center, y, color: gold });
+  }
+}
+
+export function drawPdfPanel(page: PDFPage, x: number, y: number, width: number, height: number) {
+  page.drawRectangle({ x, y, width, height, color: rgb(.95, .97, .94), borderWidth: .85, borderColor: green });
+  page.drawRectangle({ x: x + 2.5, y: y + 2.5, width: width - 5, height: height - 5, borderWidth: .45, borderColor: gold });
 }
 
 export function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage | undefined, font: PDFFont, x: number, y: number, width: number) {

@@ -5,7 +5,7 @@ import { COMPANY } from "@/lib/company";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { money, type Buyer } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, embedPdfMarks, pdfSignatureHeight } from "@/lib/pdf-decoration";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, drawPdfTitle, embedCountryFlag, embedPdfMarks, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { payoutName, type PayoutMethod } from "@/lib/payout-types";
 import { createRemisePage } from "@/lib/remise-pdf";
 import { documentFooterLayout, drawDocumentFooters } from "@/lib/document-footer";
@@ -58,9 +58,6 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   function draw(text: string, x: number, top: number, size = 10, font = regular, color = navy) {
     page.drawText(text.replace(/[\r\t\u0000-\u0008]/g, " "), { x, y: top - size, font, size, color });
   }
-  function centered(text: string, top: number, size = 10, font = regular, color = navy) {
-    draw(text, (W - font.widthOfTextAtSize(text, size)) / 2, top, size, font, color);
-  }
   function rightText(text: string, right: number, top: number, size = 10, font = regular, color = navy) {
     draw(text, right - font.widthOfTextAtSize(text, size), top, size, font, color);
   }
@@ -90,8 +87,8 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
       y = H - 44;
       return;
     }
-    const titleTop = H - 118;
-    centered(title, titleTop, 14, bold);
+    const titleTop = H - 125;
+    drawPdfTitle(page, [title], titleTop, 16, bold);
     const referenceTop = titleTop - 27;
     draw("Référence : " + order.id, LEFT, referenceTop, 9, regular, muted);
     const divider = referenceTop - 22;
