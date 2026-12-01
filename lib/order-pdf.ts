@@ -1,7 +1,7 @@
 import type { PdfCompany } from "@/lib/pdf-company";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { BRAND_NAME, COMPANY } from "@/lib/company";
+import { COMPANY } from "@/lib/company";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { money, type Buyer } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
@@ -82,14 +82,15 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
     return lines;
   }
   const bottom = Math.max(BOTTOM, documentFooterLayout(regular, W).bottom);
-  const brandLines = wrap(BRAND_NAME, RIGHT - LEFT - 40, bold, 16);
   function newPage() {
     page = pdf.addPage([W, H]);
-    drawPdfDecoration(page, marks);
-    const logoHeight = 56;
-    const brandTop = H - 43 - logoHeight;
-    brandLines.forEach((text, i) => centered(text, brandTop - i * 21, 16, bold));
-    const titleTop = brandTop - brandLines.length * 21 - 13;
+    const firstPage = pdf.getPageCount() === 1;
+    drawPdfDecoration(page, firstPage ? marks : undefined);
+    if (!firstPage) {
+      y = H - 44;
+      return;
+    }
+    const titleTop = H - 118;
     centered(title, titleTop, 14, bold);
     const referenceTop = titleTop - 27;
     draw("Référence : " + order.id, LEFT, referenceTop, 9, regular, muted);
@@ -213,7 +214,7 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   const signatureHeight = pdfSignatureHeight;
   const clientHeight = 37 + clientFields.reduce((height, field) => height + wrap(field.text, RIGHT - LEFT, field.font, field.size).length * field.size * 1.4 + 4, 0);
   const clientBlockHeight = clientHeight + signatureHeight + 20;
-  const contentTop = H - 145 - brandLines.length * 21;
+  const contentTop = H - 44;
   if (clientBlockHeight <= contentTop - bottom) ensure(clientBlockHeight);
   section("Informations du client");
   clientFields.forEach(field => paragraph(field.text, field.size, field.font));

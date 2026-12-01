@@ -1,5 +1,4 @@
 import type { PdfCompany } from "@/lib/pdf-company";
-import { BRAND_NAME } from "@/lib/company";
 import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, pdfSignatureHeight, type PdfMarks } from "@/lib/pdf-decoration";
 import { rgb, type PDFDocument, type PDFFont, type PDFImage } from "pdf-lib";
 import type { SavedOrder } from "@/lib/order-pdf";
@@ -16,7 +15,6 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   const navy = rgb(.07,.22,.17), muted = rgb(.35,.40,.46), pale = rgb(.94,.97,.94), rule = rgb(.80,.84,.88), white = rgb(1,1,1);
   const clean = (value: unknown, fallback = "Non renseigné") => typeof value === "string" && value.trim() ? value.replace(/\s+/g, " ").trim() : fallback;
   const format = (value: number) => money(value).replace(/[\u00a0\u202f]/g," ");
-  const brand = BRAND_NAME;
   const amount = Number(order.details.amount ?? order.total), discount = Number(order.details.discount ?? 0), rate = Number(order.details.rate ?? 0), net = Number(order.details.net ?? order.total);
   const date = new Intl.DateTimeFormat("fr-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format(order.createdAt);
   function wrap(text: string, font: PDFFont, size: number, available = width) {
@@ -45,13 +43,12 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   const signatureHeight = pdfSignatureHeight + 22;
   function measure(size: number) {
     const compact = size <= 8.5, gap = compact ? 2 : 5, leading = size * (compact ? 1.18 : 1.35), heading = compact ? 21 : 27;
-    const brandSize = compact ? 12 : 15, names = wrap(brand,bold,brandSize), logoHeight = 60;
-    const top = H - 20 - logoHeight - 7 - names.length * (brandSize + 4) - 23 - 27;
+    const top = H - 166;
     const paragraphs = [...requestFields,payment,...clientFields];
     const textHeight = paragraphs.reduce((sum,text) => sum + wrap(text,regular,size).length * leading + gap,0);
     const hero = compact ? 62 : 78, summary = compact ? 33 : 40;
     const height = hero + summary + heading * 2 + textHeight + gap * 4 + signatureHeight + 20;
-    return { size, gap, leading, heading, brandSize, names, logoHeight, top, hero, summary, height };
+    return { size, gap, leading, heading, top, hero, summary, height };
   }
   let layout = measure(10);
   for (const size of [9.5,9,8.5,8]) { if (layout.top - layout.height >= bottom) break; layout = measure(size); }
@@ -70,9 +67,7 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   drawPdfDecoration(page, marks);
   function draw(text: string, x: number, top: number, size = layout.size, font = regular, color = navy) { page.drawText(text,{x,y:top-size,size,font,color}); }
   function center(text: string, top: number, size: number, font = regular, color = navy) { draw(text,(W-font.widthOfTextAtSize(text,size))/2,top,size,font,color); }
-  const brandTop = H-20-layout.logoHeight-7;
-  layout.names.forEach((text,index)=>center(text,brandTop-index*(layout.brandSize+4),layout.brandSize,bold));
-  const titleTop=brandTop-layout.names.length*(layout.brandSize+4)-3;
+  const titleTop = H - 118;
   center("DEMANDE DE REMISE D’ACHAT",titleTop,14,bold);
   draw("Référence : "+order.id,L,titleTop-23,8.5,regular,muted);
   let y=layout.top;

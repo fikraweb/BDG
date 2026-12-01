@@ -1,7 +1,7 @@
-import { appendBezierCurve, clip, closePath, endPath, moveTo, popGraphicsState, pushGraphicsState, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { BlendMode, appendBezierCurve, clip, closePath, endPath, moveTo, popGraphicsState, pushGraphicsState, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { countryCode, countryName } from "@/lib/countries";
 import { embedBdgLogo } from "@/lib/company-mark";
-import { quranMedallion, redSealPhoto, roundBdgSeal } from "@/lib/pdf-mark-art";
+import { quranMedallion, auxiliarySealPhoto, mainSealPhoto } from "@/lib/pdf-mark-art";
 import { pdfFlags } from "@/lib/pdf-flags";
 
 const gold = rgb(.76, .55, .16);
@@ -14,13 +14,13 @@ export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
 }
 
 export async function embedPdfMarks(pdf: PDFDocument) {
-  const [brand, quran, redSeal, bdgSeal] = await Promise.all([embedBdgLogo(pdf), pdf.embedPng(quranMedallion), pdf.embedJpg(redSealPhoto), pdf.embedPng(roundBdgSeal)]);
+  const [brand, quran, redSeal, bdgSeal] = await Promise.all([embedBdgLogo(pdf), pdf.embedPng(quranMedallion), pdf.embedJpg(auxiliarySealPhoto), pdf.embedJpg(mainSealPhoto)]);
   return { brand, quran, redSeal, bdgSeal };
 }
 
 export type PdfMarks = Awaited<ReturnType<typeof embedPdfMarks>>;
 
-export function drawPdfDecoration(page: PDFPage, marks: PdfMarks) {
+export function drawPdfDecoration(page: PDFPage, marks?: PdfMarks) {
   const { width, height } = page.getSize();
   for (const [inset, color, thickness] of [[9, green, 1.8], [14, gold, 1], [27, gold, .55]] as const) {
     page.drawRectangle({ x: inset, y: inset, width: width - 2 * inset, height: height - 2 * inset, borderWidth: thickness, borderColor: color });
@@ -38,14 +38,14 @@ export function drawPdfDecoration(page: PDFPage, marks: PdfMarks) {
     }
   }
 
+  if (!marks) return;
   const midX = width / 2;
-  const rowY = height - 53;
-  page.drawRectangle({ x: midX - 111, y: rowY - 28, width: 222, height: 56, color: rgb(.98, .975, .96), borderWidth: .5, borderColor: gold });
-  for (const [mark, offset] of [[marks.quran, 0], [marks.brand, 74]] as const) {
-    const fit = mark.scaleToFit(65, 48);
+  const rowY = height - 72;
+  for (const [mark, offset] of [[marks.quran, 0], [marks.brand, 109]] as const) {
+    const fit = mark.scaleToFit(85, 63);
     page.drawImage(mark, { x: midX + offset - fit.width / 2, y: rowY - fit.height / 2, ...fit });
   }
-  const x = midX - 107, y = rowY - 18;
+  const x = midX - 142, y = rowY - 18;
   // Vector interpretation of the blue and gold crown supplied for the PDFs.
   page.drawRectangle({ x, y, width: 66, height: 36, color: blue });
   page.drawSvgPath("M 13 11 Q 19 16 23 15 L 24 11 L 27 14 Q 30 13 33 5 Q 36 13 39 14 L 42 11 L 43 15 Q 47 16 53 11 L 46 25 Q 33 20 20 25 Z M 17 30 Q 33 20 49 30 Q 33 26 17 30 Z", { x, y: y + 35, color: gold });
@@ -78,15 +78,14 @@ export function drawPdfSignature(page: PDFPage, top: number, right: number, deta
   page.drawText(text, { x, y: top - 12, size, font: bold, color: green });
 
   const stampY = top - 49;
-  drawSealPhoto(page, marks.redSeal, center - 92, stampY, 29);
-  const seal = marks.bdgSeal.scaleToFit(66, 66);
-  page.drawImage(marks.bdgSeal, { x: center - seal.width / 2, y: stampY - seal.height / 2, ...seal });
+  drawSealPhoto(page, marks.redSeal, center - 88, stampY, 30, [172, 349, 137]);
+  drawSealPhoto(page, marks.bdgSeal, center, stampY, 33, [210, 210, 172]);
   const dateText = "Date : " + date;
   page.drawText(dateText, { x: center - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 87, size: 9, font: regular, color: green });
 }
 
-function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, radius: number) {
-  // The photo is unmodified. A circular PDF viewport frames the imprint.
+function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, radius: number, crop: readonly [number, number, number]) {
+  // Frame the imprint at its display size without redrawing its lettering.
   const k = radius * .5522847498;
   page.pushOperators(
     pushGraphicsState(), moveTo(x + radius, y),
@@ -96,7 +95,8 @@ function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, rad
     appendBezierCurve(x + k, y - radius, x + radius, y - k, x + radius, y),
     closePath(), clip(), endPath(),
   );
-  const scale = radius / 227;
-  page.drawImage(photo, { x: x - 248 * scale, y: y - (photo.height - 541) * scale, width: photo.width * scale, height: photo.height * scale });
+  const [photoX, photoY, photoRadius] = crop;
+  const scale = radius / photoRadius;
+  page.drawImage(photo, { x: x - photoX * scale, y: y - (photo.height - photoY) * scale, width: photo.width * scale, height: photo.height * scale, blendMode: BlendMode.Multiply });
   page.pushOperators(popGraphicsState());
 }

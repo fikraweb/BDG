@@ -22,12 +22,13 @@ async function catalogueAttachment(selected: string[], country: string, referenc
 
   const marks = await embedPdfMarks(pdf);
   drawPdfDecoration(page, marks);
-  draw("BDG | SÉLECTION DE MOBILIER", 738, 16, true);
-  draw("Prix indicatifs en dirhams marocains", 711, 11);
-  drawPdfCountry(page, country, await embedCountryFlag(pdf, country), bold, 42, 686, 511);
+  const title = "SÉLECTION DE MOBILIER";
+  page.drawText(title, { x: (595 - bold.widthOfTextAtSize(title, 16)) / 2, y: 708, size: 16, font: bold, color: ink });
+  draw("Prix indicatifs en dirhams marocains", 685, 11);
+  drawPdfCountry(page, country, await embedCountryFlag(pdf, country), bold, 42, 662, 511);
   const quote = "Référence du devis : " + reference;
-  draw(quote, 666, Math.min(9.5, 511 / font.widthOfTextAtSize(quote, 1)));
-  let y = 637;
+  draw(quote, 641, Math.min(9.5, 511 / font.widthOfTextAtSize(quote, 1)));
+  let y = 617;
   for (const category of invitationCatalogue) {
     const products = category.products.filter(product => selected.includes(product.id));
     if (!products.length) continue;

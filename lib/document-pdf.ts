@@ -1,5 +1,4 @@
 import type { PdfCompany } from "@/lib/pdf-company";
-import { BRAND_NAME } from "@/lib/company";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
@@ -21,7 +20,6 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
   const marks = await embedPdfMarks(pdf);
   const draft = issued?.draft, contact = draft?.contact || request.contact;
   const flag = await embedCountryFlag(pdf, contact.maitreOuvrage);
-  const brand = BRAND_NAME;
   const market = !!issued && request.kind === "facture" && contact.procurementType === "marches";
   const title = market ? "BORDEREAU DES PRIX – DÉTAIL ESTIMATIF" : issued ? documentLabel(request.kind).toUpperCase() : "ACCUSÉ DE RÉCEPTION";
   const reference = draft?.number || request.id;
@@ -52,11 +50,18 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
   }
   function newPage() {
     page = pdf.addPage([W, H]);
-    drawPdfDecoration(page, marks);
-    const logoHeight = 56;
-    const brandLines = wrap(brand, WIDTH, bold, 13);
-    brandLines.forEach((value, index) => draw(value, (W - bold.widthOfTextAtSize(value, 13)) / 2, H - 29 - logoHeight - index * 17, 13, bold));
-    let top = H - 48 - logoHeight - brandLines.length * 17;
+    const firstPage = pdf.getPageCount() === 1;
+    drawPdfDecoration(page, firstPage ? marks : undefined);
+    if (!firstPage) {
+      y = H - 44;
+      contentTop = y;
+      return;
+    }
+    let top = H - 118;
+    const titleSize = market ? 14 : 17;
+    const titles = wrap(title, WIDTH, bold, titleSize);
+    titles.forEach((value, index) => draw(value, (W - bold.widthOfTextAtSize(value, titleSize)) / 2, top - index * (titleSize + 5), titleSize, bold));
+    top -= titles.length * (titleSize + 5) + 14;
     if (market) {
       const authority = wrap(draft!.authority || "", 270, regular, 9.5);
       authority.forEach((value, index) => draw(value, L, top - index * 13.5, 9.5));
@@ -71,10 +76,6 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
       bankLines.forEach((value, index) => draw(value, L, top - index * 13, 9, regular, muted));
       top -= bankLines.length * 13 + 14;
     }
-    const titleSize = market ? 13 : 16;
-    const titles = wrap(title, WIDTH, bold, titleSize);
-    titles.forEach((value, index) => draw(value, market ? (W - bold.widthOfTextAtSize(value, titleSize)) / 2 : L, top - index * (titleSize + 5), titleSize, bold));
-    top -= titles.length * (titleSize + 5) + 9;
     if (!market) {
       page.drawRectangle({ x: L, y: top - 30, width: WIDTH, height: 30, color: pale });
       draw(issued ? (request.kind === "facture" ? "REF FACTURE N°" : "RÉFÉRENCE DU DOCUMENT") : "RÉFÉRENCE DE LA DEMANDE", L + 10, top - 9, 8, bold, muted);
