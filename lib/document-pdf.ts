@@ -169,7 +169,7 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
     }
   }
   ensure(pdfSignatureHeight + 8);
-  drawPdfSignature(page, bottom + pdfSignatureHeight, R, { signer: draft?.signer ?? company.pdfSigner, date, redSeal: marks.redSeal }, regular, bold);
+  drawPdfSignature(page, bottom + pdfSignatureHeight, R, { signer: draft?.signer ?? company.pdfSigner, date, marks }, regular, bold);
   drawDocumentFooters(pdf, regular);
   return pdf.save();
 }

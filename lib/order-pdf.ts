@@ -219,7 +219,7 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   clientFields.forEach(field => paragraph(field.text, field.size, field.font));
   {
     ensure(signatureHeight + 8);
-    drawPdfSignature(page, bottom + signatureHeight, RIGHT, { signer: supplier.pdfSigner, date, redSeal: marks.redSeal }, regular, bold);
+    drawPdfSignature(page, bottom + signatureHeight, RIGHT, { signer: supplier.pdfSigner, date, marks }, regular, bold);
   }
   drawDocumentFooters(pdf, regular);
   return pdf.save();

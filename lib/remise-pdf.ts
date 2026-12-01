@@ -96,6 +96,6 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   paragraph(payment);
   y-=layout.gap;section("Informations du client");
   clientFields.forEach(paragraph);
-  drawPdfSignature(page, bottom + pdfSignatureHeight, R, { signer: company.pdfSigner, date, redSeal: marks.redSeal }, regular, bold);
+  drawPdfSignature(page, bottom + pdfSignatureHeight, R, { signer: company.pdfSigner, date, marks }, regular, bold);
   drawDocumentFooters(pdf,regular);
 }
