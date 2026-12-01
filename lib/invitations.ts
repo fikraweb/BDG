@@ -3,8 +3,7 @@ import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { readSettings } from "@/lib/site-store";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag } from "@/lib/pdf-decoration";
-import { embedBdgLogo } from "@/lib/company-mark";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, embedPdfMarks } from "@/lib/pdf-decoration";
 import { money } from "@/lib/catalog";
 import { invitationCatalogue } from "@/lib/invitation-catalogue";
 import { bytesToBase64 } from "@/lib/order-pdf";
@@ -16,14 +15,13 @@ async function catalogueAttachment(selected: string[], country: string, referenc
   const font = await pdf.embedFont(Uint8Array.from(atob(regularFont), c => c.charCodeAt(0)));
   const bold = await pdf.embedFont(Uint8Array.from(atob(boldFont), c => c.charCodeAt(0)));
   const page = pdf.addPage([595, 842]);
-  drawPdfDecoration(page);
+
   const ink = rgb(.09, .24, .18);
   const draw = (text: string, y: number, size: number, strong = false) =>
     page.drawText(text, { x: 42, y, size, font: strong ? bold : font, color: ink });
 
-  const logo = await embedBdgLogo(pdf);
-  const mark = logo.scaleToFit(58, 58);
-  page.drawImage(logo, { x: 553 - mark.width, y: 805 - mark.height, ...mark });
+  const marks = await embedPdfMarks(pdf);
+  drawPdfDecoration(page, marks);
   draw("BDG | SÉLECTION DE MOBILIER", 738, 16, true);
   draw("Prix indicatifs en dirhams marocains", 711, 11);
   drawPdfCountry(page, country, await embedCountryFlag(pdf, country), bold, 42, 686, 511);
@@ -44,7 +42,7 @@ async function catalogueAttachment(selected: string[], country: string, referenc
   }
   const defaultSigner = signer === undefined ? (await readSettings()).company.pdfSigner : undefined;
   const date = new Intl.DateTimeFormat("fr-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format();
-  drawPdfSignature(page, 132, 553, { signer: signer ?? defaultSigner, date }, font, bold);
+  drawPdfSignature(page, 132, 553, { signer: signer ?? defaultSigner, date, redSeal: marks.redSeal }, font, bold);
   return { filename: "BDG-selection-mobilier.pdf", content: bytesToBase64(await pdf.save()) };
 }
 

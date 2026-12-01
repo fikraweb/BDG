@@ -1,6 +1,6 @@
 import type { PdfCompany } from "@/lib/pdf-company";
 import { BRAND_NAME } from "@/lib/company";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, pdfSignatureHeight } from "@/lib/pdf-decoration";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, pdfSignatureHeight, type PdfMarks } from "@/lib/pdf-decoration";
 import { rgb, type PDFDocument, type PDFFont, type PDFImage } from "pdf-lib";
 import type { SavedOrder } from "@/lib/order-pdf";
 import { documentFooterLayout, drawDocumentFooters } from "@/lib/document-footer";
@@ -11,7 +11,7 @@ import { payoutName } from "@/lib/payout-types";
 // Measure the complete request before drawing. Remise requests never contain
 // a product table. A4 is used normally; unusually dense, maximum-length fields
 // use one A3 sheet to preserve every word at a readable size.
-export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: PdfCompany, regular: PDFFont, bold: PDFFont, logo: PDFImage, flag?: PDFImage, largeSheet = false): void {
+export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: PdfCompany, regular: PDFFont, bold: PDFFont, marks: PdfMarks, flag?: PDFImage, largeSheet = false): void {
   const W = largeSheet ? 841.89 : 595.28, H = largeSheet ? 1190.55 : 841.89, L = 36, R = W - L, width = R - L;
   const navy = rgb(.07,.22,.17), muted = rgb(.35,.40,.46), pale = rgb(.94,.97,.94), rule = rgb(.80,.84,.88), white = rgb(1,1,1);
   const clean = (value: unknown, fallback = "Non renseigné") => typeof value === "string" && value.trim() ? value.replace(/\s+/g, " ").trim() : fallback;
@@ -45,13 +45,13 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   const signatureHeight = pdfSignatureHeight + 22;
   function measure(size: number) {
     const compact = size <= 8.5, gap = compact ? 2 : 5, leading = size * (compact ? 1.18 : 1.35), heading = compact ? 21 : 27;
-    const brandSize = compact ? 12 : 15, names = wrap(brand,bold,brandSize), logoWidth = compact ? 46 : 56, logoHeight = logo.height * logoWidth / logo.width;
+    const brandSize = compact ? 12 : 15, names = wrap(brand,bold,brandSize), logoHeight = 60;
     const top = H - 20 - logoHeight - 7 - names.length * (brandSize + 4) - 23 - 27;
     const paragraphs = [...requestFields,payment,...clientFields];
     const textHeight = paragraphs.reduce((sum,text) => sum + wrap(text,regular,size).length * leading + gap,0);
     const hero = compact ? 62 : 78, summary = compact ? 33 : 40;
     const height = hero + summary + heading * 2 + textHeight + gap * 4 + signatureHeight + 20;
-    return { size, gap, leading, heading, brandSize, names, logoWidth, logoHeight, top, hero, summary, height };
+    return { size, gap, leading, heading, brandSize, names, logoHeight, top, hero, summary, height };
   }
   let layout = measure(10);
   for (const size of [9.5,9,8.5,8]) { if (layout.top - layout.height >= bottom) break; layout = measure(size); }
@@ -63,14 +63,13 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
     layout.height = layout.hero + layout.summary + layout.heading * 2 + paragraphs.reduce((sum,text)=>sum+wrap(text,regular,layout.size).length*layout.leading+layout.gap,0) + layout.gap*4 + signatureHeight + 20;
   }
   if (layout.top - layout.height < bottom) {
-    if (!largeSheet) return createRemisePage(pdf,order,company,regular,bold,logo,flag,true);
+    if (!largeSheet) return createRemisePage(pdf,order,company,regular,bold,marks,flag,true);
     throw new Error("Remise PDF content exceeds one page");
   }
   const page = pdf.addPage([W,H]);
-  drawPdfDecoration(page);
+  drawPdfDecoration(page, marks);
   function draw(text: string, x: number, top: number, size = layout.size, font = regular, color = navy) { page.drawText(text,{x,y:top-size,size,font,color}); }
   function center(text: string, top: number, size: number, font = regular, color = navy) { draw(text,(W-font.widthOfTextAtSize(text,size))/2,top,size,font,color); }
-  page.drawImage(logo,{x:(W-layout.logoWidth)/2,y:H-20-layout.logoHeight,width:layout.logoWidth,height:layout.logoHeight});
   const brandTop = H-20-layout.logoHeight-7;
   layout.names.forEach((text,index)=>center(text,brandTop-index*(layout.brandSize+4),layout.brandSize,bold));
   const titleTop=brandTop-layout.names.length*(layout.brandSize+4)-3;
@@ -97,6 +96,6 @@ export function createRemisePage(pdf: PDFDocument, order: SavedOrder, company: P
   paragraph(payment);
   y-=layout.gap;section("Informations du client");
   clientFields.forEach(paragraph);
-  drawPdfSignature(page, bottom + pdfSignatureHeight, R, { signer: company.pdfSigner, date }, regular, bold);
+  drawPdfSignature(page, bottom + pdfSignatureHeight, R, { signer: company.pdfSigner, date, redSeal: marks.redSeal }, regular, bold);
   drawDocumentFooters(pdf,regular);
 }

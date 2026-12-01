@@ -3,8 +3,7 @@ import { BRAND_NAME } from "@/lib/company";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, pdfSignatureHeight } from "@/lib/pdf-decoration";
-import { embedBdgLogo } from "@/lib/company-mark";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, embedPdfMarks, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { money } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
 import { isStatementDocument, documentLabel, documentTotals, amountInWords, type DocumentRequest, type IssuedDocument } from "@/lib/document-types";
@@ -19,7 +18,7 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
   // keeps document references and legal details searchable in the PDF text.
   const regular = await pdf.embedFont(bytes(regularFont), { subset: false, features: { liga: false } });
   const bold = await pdf.embedFont(bytes(boldFont), { subset: false, features: { liga: false } });
-  const logo = await embedBdgLogo(pdf);
+  const marks = await embedPdfMarks(pdf);
   const draft = issued?.draft, contact = draft?.contact || request.contact;
   const flag = await embedCountryFlag(pdf, contact.maitreOuvrage);
   const brand = BRAND_NAME;
@@ -53,9 +52,8 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
   }
   function newPage() {
     page = pdf.addPage([W, H]);
-    drawPdfDecoration(page);
-    const logoWidth = 54, logoHeight = logo.height * logoWidth / logo.width;
-    page.drawImage(logo, { x: (W - logoWidth) / 2, y: H - 24 - logoHeight, width: logoWidth, height: logoHeight });
+    drawPdfDecoration(page, marks);
+    const logoHeight = 56;
     const brandLines = wrap(brand, WIDTH, bold, 13);
     brandLines.forEach((value, index) => draw(value, (W - bold.widthOfTextAtSize(value, 13)) / 2, H - 29 - logoHeight - index * 17, 13, bold));
     let top = H - 48 - logoHeight - brandLines.length * 17;
@@ -171,7 +169,7 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
     }
   }
   ensure(pdfSignatureHeight + 8);
-  drawPdfSignature(page, bottom + pdfSignatureHeight, R, { signer: draft?.signer ?? company.pdfSigner, date }, regular, bold);
+  drawPdfSignature(page, bottom + pdfSignatureHeight, R, { signer: draft?.signer ?? company.pdfSigner, date, redSeal: marks.redSeal }, regular, bold);
   drawDocumentFooters(pdf, regular);
   return pdf.save();
 }

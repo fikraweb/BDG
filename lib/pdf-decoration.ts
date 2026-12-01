@@ -1,5 +1,7 @@
 import { rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { countryCode, countryName } from "@/lib/countries";
+import { embedBdgLogo } from "@/lib/company-mark";
+import { quranMedallion, redBdgSeal } from "@/lib/pdf-mark-art";
 import { pdfFlags } from "@/lib/pdf-flags";
 
 const gold = rgb(.76, .55, .16);
@@ -11,7 +13,14 @@ export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
   return code ? pdf.embedPng(pdfFlags[code]) : undefined;
 }
 
-export function drawPdfDecoration(page: PDFPage) {
+export async function embedPdfMarks(pdf: PDFDocument) {
+  const [brand, quran, redSeal] = await Promise.all([embedBdgLogo(pdf), pdf.embedPng(quranMedallion), pdf.embedPng(redBdgSeal)]);
+  return { brand, quran, redSeal };
+}
+
+export type PdfMarks = Awaited<ReturnType<typeof embedPdfMarks>>;
+
+export function drawPdfDecoration(page: PDFPage, marks: PdfMarks) {
   const { width, height } = page.getSize();
   for (const [inset, color, thickness] of [[9, green, 1.8], [14, gold, 1], [27, gold, .55]] as const) {
     page.drawRectangle({ x: inset, y: inset, width: width - 2 * inset, height: height - 2 * inset, borderWidth: thickness, borderColor: color });
@@ -28,6 +37,11 @@ export function drawPdfDecoration(page: PDFPage) {
       page.drawCircle({ x, y, size: 2.4, color: gold });
     }
   }
+
+  const medallion = marks.quran.scaleToFit(79, 56);
+  page.drawImage(marks.quran, { x: (width - medallion.width) / 2, y: height - 24 - medallion.height, ...medallion });
+  const brand = marks.brand.scaleToFit(56, 56);
+  page.drawImage(marks.brand, { x: width - 36 - brand.width, y: height - 24 - brand.height, ...brand });
 
   const x = 36, y = height - 61;
   // Vector interpretation of the blue and gold crown supplied for the PDFs.
@@ -52,8 +66,8 @@ export function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage |
 
 export const pdfSignatureHeight = 95;
 
-export function drawPdfSignature(page: PDFPage, top: number, right: number, details: { signer?: string; date: string }, regular: PDFFont, bold: PDFFont) {
-  const { signer, date } = details;
+export function drawPdfSignature(page: PDFPage, top: number, right: number, details: { signer?: string; date: string; redSeal: PDFImage }, regular: PDFFont, bold: PDFFont) {
+  const { signer, date, redSeal } = details;
   const width = 218;
   const center = right - width / 2;
   const x = right - width;
@@ -62,14 +76,16 @@ export function drawPdfSignature(page: PDFPage, top: number, right: number, deta
   page.drawText(text, { x, y: top - 12, size, font: bold, color: green });
 
   const stampY = top - 50;
+  const seal = redSeal.scaleToFit(70, 70);
+  page.drawImage(redSeal, { x: x - 54 - seal.width / 2, y: stampY - seal.height / 2, ...seal });
   const stampInk = rgb(.12, .32, .30);
   for (const [xScale, yScale, borderWidth] of [[59, 24, 1.4], [56, 21, .45], [52, 18, .35]]) {
     page.drawEllipse({ x: center, y: stampY, xScale, yScale, borderWidth, borderColor: stampInk, borderOpacity: .8 });
   }
   for (const [label, size, offset, font] of [
-    ["SERVICE ADMINISTRATIF", 5.8, 10, bold],
+    ["LMKHABARAT L ILAHIYA", 5.8, 10, bold],
     ["B D G", 14, -5, bold],
-    ["CACHET DE L’ENTREPRISE", 5.2, -14, regular],
+    ["GENERAL PRINCIPAL INTERNATIONAL", 4.5, -14, regular],
   ] as const) {
     page.drawText(label, { x: center - font.widthOfTextAtSize(label, size) / 2, y: stampY + offset, size, font, color: stampInk, opacity: .85 });
   }

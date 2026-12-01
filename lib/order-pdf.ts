@@ -5,8 +5,7 @@ import { BRAND_NAME, COMPANY } from "@/lib/company";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
 import { money, type Buyer } from "@/lib/catalog";
 import { procurementLabel } from "@/lib/procurement";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, pdfSignatureHeight } from "@/lib/pdf-decoration";
-import { embedBdgLogo } from "@/lib/company-mark";
+import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, embedCountryFlag, embedPdfMarks, pdfSignatureHeight } from "@/lib/pdf-decoration";
 import { payoutName, type PayoutMethod } from "@/lib/payout-types";
 import { createRemisePage } from "@/lib/remise-pdf";
 import { documentFooterLayout, drawDocumentFooters } from "@/lib/document-footer";
@@ -45,7 +44,7 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   const features = order.kind === "remise" && !payout ? { liga: false } : undefined;
   const regular = await pdf.embedFont(fontBytes(regularFont), { subset: false, features });
   const bold = await pdf.embedFont(fontBytes(boldFont), { subset: false, features });
-  const logo = await embedBdgLogo(pdf);
+  const marks = await embedPdfMarks(pdf);
   const country = order.details.maitreOuvrage || order.buyer.maitreOuvrage;
   const flag = await embedCountryFlag(pdf, country);
   pdf.setTitle(title + " " + order.id);
@@ -53,7 +52,7 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   pdf.setSubject(string(order.details.objet, "Demande BDG"));
   pdf.setCreationDate(new Date(order.createdAt));
   pdf.setModificationDate(new Date(order.createdAt));
-  if (order.kind === "remise" && !payout) { createRemisePage(pdf, order, supplier, regular, bold, logo, flag); return pdf.save(); }
+  if (order.kind === "remise" && !payout) { createRemisePage(pdf, order, supplier, regular, bold, marks, flag); return pdf.save(); }
   const date = new Intl.DateTimeFormat("fr-MA", { timeZone: "Africa/Casablanca", dateStyle: "short" }).format(order.createdAt);
   let page!: PDFPage, y = 0;
   function draw(text: string, x: number, top: number, size = 10, font = regular, color = navy) {
@@ -86,9 +85,8 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   const brandLines = wrap(BRAND_NAME, RIGHT - LEFT - 40, bold, 16);
   function newPage() {
     page = pdf.addPage([W, H]);
-    drawPdfDecoration(page);
-    const logoWidth = 64, logoHeight = logo.height * logoWidth / logo.width;
-    page.drawImage(logo, { x: (W - logoWidth) / 2, y: H - 25 - logoHeight, width: logoWidth, height: logoHeight });
+    drawPdfDecoration(page, marks);
+    const logoHeight = 56;
     const brandTop = H - 43 - logoHeight;
     brandLines.forEach((text, i) => centered(text, brandTop - i * 21, 16, bold));
     const titleTop = brandTop - brandLines.length * 21 - 13;
@@ -221,7 +219,7 @@ export async function createOrderPdf(order: SavedOrder): Promise<Uint8Array> {
   clientFields.forEach(field => paragraph(field.text, field.size, field.font));
   {
     ensure(signatureHeight + 8);
-    drawPdfSignature(page, bottom + signatureHeight, RIGHT, { signer: supplier.pdfSigner, date }, regular, bold);
+    drawPdfSignature(page, bottom + signatureHeight, RIGHT, { signer: supplier.pdfSigner, date, redSeal: marks.redSeal }, regular, bold);
   }
   drawDocumentFooters(pdf, regular);
   return pdf.save();
