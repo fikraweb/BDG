@@ -14,7 +14,7 @@ export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
 }
 
 export async function embedPdfMarks(pdf: PDFDocument) {
-  const [brand, quran, redSeal, bdgSeal] = await Promise.all([embedBdgLogo(pdf), pdf.embedPng(quranMedallion), pdf.embedJpg(auxiliarySealPhoto), pdf.embedJpg(mainSealPhoto)]);
+  const [brand, quran, redSeal, bdgSeal] = await Promise.all([embedBdgLogo(pdf), pdf.embedJpg(quranMedallion), pdf.embedJpg(auxiliarySealPhoto), pdf.embedJpg(mainSealPhoto)]);
   return { brand, quran, redSeal, bdgSeal };
 }
 
@@ -78,7 +78,7 @@ export function drawPdfSignature(page: PDFPage, top: number, right: number, deta
   page.drawText(text, { x, y: top - 12, size, font: bold, color: green });
 
   const stampY = top - 49;
-  drawSealPhoto(page, marks.redSeal, center - 88, stampY, 30, [172, 349, 137]);
+  drawSealPhoto(page, marks.redSeal, center - 88, stampY, 30, [216, 288, 183]);
   drawSealPhoto(page, marks.bdgSeal, center, stampY, 33, [210, 210, 172]);
   const dateText = "Date : " + date;
   page.drawText(dateText, { x: center - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 87, size: 9, font: regular, color: green });
