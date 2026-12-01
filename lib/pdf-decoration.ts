@@ -2,6 +2,7 @@ import { BlendMode, appendBezierCurve, clip, closePath, endPath, moveTo, popGrap
 import { countryCode, countryName } from "@/lib/countries";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { quranMedallion, auxiliarySealPhoto, mainSealPhoto } from "@/lib/pdf-mark-art";
+import { pdfHeaderMark } from "@/lib/pdf-header-mark";
 import { pdfFlags } from "@/lib/pdf-flags";
 
 export const pdfGold = rgb(.76, .55, .16);
@@ -15,8 +16,8 @@ export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
 }
 
 export async function embedPdfMarks(pdf: PDFDocument) {
-  const [brand, quran, redSeal, bdgSeal] = await Promise.all([embedBdgLogo(pdf), pdf.embedJpg(quranMedallion), pdf.embedJpg(auxiliarySealPhoto), pdf.embedJpg(mainSealPhoto)]);
-  return { brand, quran, redSeal, bdgSeal };
+  const [brand, quran, redSeal, bdgSeal, headerMark] = await Promise.all([embedBdgLogo(pdf), pdf.embedJpg(quranMedallion), pdf.embedJpg(auxiliarySealPhoto), pdf.embedJpg(mainSealPhoto), pdf.embedJpg(pdfHeaderMark)]);
+  return { brand, quran, redSeal, bdgSeal, headerMark };
 }
 
 export type PdfMarks = Awaited<ReturnType<typeof embedPdfMarks>>;
@@ -56,11 +57,13 @@ export function drawPdfDecoration(page: PDFPage, marks?: PdfMarks) {
   if (!marks) return;
   const midX = width / 2;
   const rowY = height - 72;
-  for (const [mark, offset] of [[marks.quran, 0], [marks.brand, 109]] as const) {
+  for (const [mark, offset] of [[marks.headerMark, -109], [marks.quran, 0], [marks.brand, 109]] as const) {
     const fit = mark.scaleToFit(99, 67);
     page.drawImage(mark, { x: midX + offset - fit.width / 2, y: rowY - fit.height / 2, ...fit });
   }
-  const x = midX - 142, y = rowY - 18;
+}
+
+function drawBlueCrown(page: PDFPage, x: number, y: number) {
   // Vector interpretation of the blue and gold crown supplied for the PDFs.
   page.drawRectangle({ x, y, width: 66, height: 36, color: blue, borderWidth: 1.2, borderColor: gold });
   page.drawSvgPath("M 13 11 Q 19 16 23 15 L 24 11 L 27 14 Q 30 13 33 5 Q 36 13 39 14 L 42 11 L 43 15 Q 47 16 53 11 L 46 25 Q 33 20 20 25 Z M 17 30 Q 33 20 49 30 Q 33 26 17 30 Z", { x, y: y + 35, color: gold });
@@ -102,17 +105,19 @@ export const pdfSignatureHeight = 95;
 export function drawPdfSignature(page: PDFPage, top: number, right: number, details: { signer?: string; date: string; marks: Pick<PdfMarks, "redSeal" | "bdgSeal"> }, regular: PDFFont, bold: PDFFont) {
   const { signer, date, marks } = details;
   const width = 218;
-  const center = right - width / 2;
   const x = right - width;
   const text = "Signature :" + (signer ? " " + signer : "");
   const size = Math.min(9.5, width / bold.widthOfTextAtSize(text, 1));
   page.drawText(text, { x, y: top - 12, size, font: bold, color: green });
 
   const stampY = top - 49;
-  drawSealPhoto(page, marks.redSeal, center - 88, stampY, 30, [216, 288, 183]);
-  drawSealPhoto(page, marks.bdgSeal, center, stampY, 33, [210, 210, 172]);
+  const pageCenter = page.getWidth() / 2;
+  const leftSeal = page.getWidth() - right + 35;
+  drawSealPhoto(page, marks.bdgSeal, leftSeal, stampY, 33, [210, 210, 172]);
+  drawBlueCrown(page, pageCenter - 33, stampY - 18);
+  drawSealPhoto(page, marks.redSeal, right - 35, stampY, 30, [216, 288, 183]);
   const dateText = "Date : " + date;
-  page.drawText(dateText, { x: center - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 87, size: 9, font: regular, color: green });
+  page.drawText(dateText, { x: leftSeal - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 87, size: 9, font: regular, color: green });
 }
 
 function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, radius: number, crop: readonly [number, number, number]) {
