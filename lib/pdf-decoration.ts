@@ -57,8 +57,13 @@ export function drawPdfDecoration(page: PDFPage, marks?: PdfMarks) {
   if (!marks) return;
   const midX = width / 2;
   const rowY = height - 72;
-  for (const [mark, offset] of [[marks.headerMark, -109], [marks.quran, 0], [marks.brand, 109]] as const) {
-    const fit = mark.scaleToFit(99, 67);
+  // The supplied left emblem has white margins. Match the visible height of the BDG emblem.
+  for (const [mark, offset, maxWidth, maxHeight] of [
+    [marks.headerMark, -106.5, 105, 81],
+    [marks.quran, 0, 99, 67],
+    [marks.brand, 109, 99, 67],
+  ] as const) {
+    const fit = mark.scaleToFit(maxWidth, maxHeight);
     page.drawImage(mark, { x: midX + offset - fit.width / 2, y: rowY - fit.height / 2, ...fit });
   }
 }
