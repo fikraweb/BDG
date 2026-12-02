@@ -65,7 +65,12 @@ export function drawPdfDecoration(page: PDFPage, marks?: PdfMarks) {
     [marks.brand, 122, 112, 85],
   ] as const) {
     const fit = mark.scaleToFit(maxWidth, maxHeight);
-    page.drawImage(mark, { x: midX + offset - fit.width / 2, y: rowY - fit.height / 2, ...fit });
+    page.drawImage(mark, {
+      x: midX + offset - fit.width / 2,
+      y: rowY - fit.height / 2,
+      ...fit,
+      ...(mark === marks.headerMark ? { blendMode: BlendMode.Multiply } : {}),
+    });
   }
 }
 
