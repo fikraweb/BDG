@@ -1,8 +1,9 @@
-import { BlendMode, appendBezierCurve, clip, closePath, endPath, moveTo, popGraphicsState, pushGraphicsState, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { BlendMode, appendBezierCurve, clip, closePath, endPath, moveTo, popGraphicsState, pushGraphicsState, rectangle, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { countryCode, countryName } from "@/lib/countries";
 import { embedBdgLogo } from "@/lib/company-mark";
-import { quranMedallion, auxiliarySealPhoto, mainSealPhoto } from "@/lib/pdf-mark-art";
+import { quranMedallion, mainSealPhoto } from "@/lib/pdf-mark-art";
 import { pdfHeaderMark } from "@/lib/pdf-header-mark";
+import { pdfSignedStamp } from "@/lib/pdf-signed-stamp";
 import { pdfFlags } from "@/lib/pdf-flags";
 
 export const pdfGold = rgb(.76, .55, .16);
@@ -16,7 +17,7 @@ export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
 }
 
 export async function embedPdfMarks(pdf: PDFDocument) {
-  const [brand, quran, redSeal, bdgSeal, headerMark] = await Promise.all([embedBdgLogo(pdf), pdf.embedJpg(quranMedallion), pdf.embedJpg(auxiliarySealPhoto), pdf.embedJpg(mainSealPhoto), pdf.embedJpg(pdfHeaderMark)]);
+  const [brand, quran, redSeal, bdgSeal, headerMark] = await Promise.all([embedBdgLogo(pdf), pdf.embedJpg(quranMedallion), pdf.embedJpg(pdfSignedStamp), pdf.embedJpg(mainSealPhoto), pdf.embedJpg(pdfHeaderMark)]);
   return { brand, quran, redSeal, bdgSeal, headerMark };
 }
 
@@ -120,7 +121,7 @@ export function drawPdfSignature(page: PDFPage, top: number, right: number, deta
   const leftSeal = page.getWidth() - right + 35;
   drawSealPhoto(page, marks.bdgSeal, leftSeal, stampY, 33, [210, 210, 172]);
   drawBlueCrown(page, pageCenter - 33, stampY - 18);
-  drawSealPhoto(page, marks.redSeal, right - 35, stampY, 30, [216, 288, 183]);
+  drawSignedStamp(page, marks.redSeal, right, stampY);
   const dateText = "Date : " + date;
   page.drawText(dateText, { x: leftSeal - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 87, size: 9, font: regular, color: green });
 }
@@ -139,5 +140,22 @@ function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, rad
   const [photoX, photoY, photoRadius] = crop;
   const scale = radius / photoRadius;
   page.drawImage(photo, { x: x - photoX * scale, y: y - (photo.height - photoY) * scale, width: photo.width * scale, height: photo.height * scale, blendMode: BlendMode.Multiply });
+  page.pushOperators(popGraphicsState());
+}
+
+function drawSignedStamp(page: PDFPage, photo: PDFImage, right: number, centerY: number) {
+  // Keep the complete handwritten mark, including strokes outside the seal.
+  const photoLeft = 65, photoTop = 472, cropWidth = 390, cropHeight = 375;
+  const scale = .19;
+  const x = right - cropWidth * scale;
+  const y = centerY - cropHeight * scale / 2;
+  page.pushOperators(pushGraphicsState(), rectangle(x, y, cropWidth * scale, cropHeight * scale), clip(), endPath());
+  page.drawImage(photo, {
+    x: x - photoLeft * scale,
+    y: y - (photo.height - photoTop - cropHeight) * scale,
+    width: photo.width * scale,
+    height: photo.height * scale,
+    opacity: .7,
+  });
   page.pushOperators(popGraphicsState());
 }
