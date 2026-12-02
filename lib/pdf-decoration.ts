@@ -1,4 +1,4 @@
-import { BlendMode, appendBezierCurve, clip, closePath, endPath, moveTo, popGraphicsState, pushGraphicsState, rectangle, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { BlendMode, appendBezierCurve, clip, closePath, endPath, moveTo, popGraphicsState, pushGraphicsState, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { countryCode, countryName } from "@/lib/countries";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { quranMedallion, mainSealPhoto } from "@/lib/pdf-mark-art";
@@ -144,18 +144,11 @@ function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, rad
 }
 
 function drawSignedStamp(page: PDFPage, photo: PDFImage, right: number, centerY: number) {
-  // Keep the complete handwritten mark, including strokes outside the seal.
-  const photoLeft = 65, photoTop = 472, cropWidth = 390, cropHeight = 375;
-  const scale = .19;
-  const x = right - cropWidth * scale;
-  const y = centerY - cropHeight * scale / 2;
-  page.pushOperators(pushGraphicsState(), rectangle(x, y, cropWidth * scale, cropHeight * scale), clip(), endPath());
+  const fit = photo.scaleToFit(91, 83);
   page.drawImage(photo, {
-    x: x - photoLeft * scale,
-    y: y - (photo.height - photoTop - cropHeight) * scale,
-    width: photo.width * scale,
-    height: photo.height * scale,
-    opacity: .7,
+    x: right - fit.width,
+    y: centerY - fit.height / 2,
+    ...fit,
+    blendMode: BlendMode.Multiply,
   });
-  page.pushOperators(popGraphicsState());
 }
