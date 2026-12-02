@@ -1,8 +1,9 @@
-import { BlendMode, appendBezierCurve, clip, closePath, endPath, moveTo, popGraphicsState, pushGraphicsState, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { BlendMode, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { countryCode, countryName } from "@/lib/countries";
 import { embedBdgLogo } from "@/lib/company-mark";
-import { quranMedallion, mainSealPhoto } from "@/lib/pdf-mark-art";
+import { quranMedallion } from "@/lib/pdf-mark-art";
 import { pdfHeaderMark } from "@/lib/pdf-header-mark";
+import { pdfMainSeal } from "@/lib/pdf-main-seal";
 import { pdfSignedStamp } from "@/lib/pdf-signed-stamp";
 import { pdfFlags } from "@/lib/pdf-flags";
 
@@ -17,7 +18,7 @@ export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
 }
 
 export async function embedPdfMarks(pdf: PDFDocument) {
-  const [brand, quran, redSeal, bdgSeal, headerMark] = await Promise.all([embedBdgLogo(pdf), pdf.embedJpg(quranMedallion), pdf.embedJpg(pdfSignedStamp), pdf.embedJpg(mainSealPhoto), pdf.embedJpg(pdfHeaderMark)]);
+  const [brand, quran, redSeal, bdgSeal, headerMark] = await Promise.all([embedBdgLogo(pdf), pdf.embedJpg(quranMedallion), pdf.embedJpg(pdfSignedStamp), pdf.embedJpg(pdfMainSeal), pdf.embedJpg(pdfHeaderMark)]);
   return { brand, quran, redSeal, bdgSeal, headerMark };
 }
 
@@ -124,28 +125,17 @@ export function drawPdfSignature(page: PDFPage, top: number, right: number, deta
   const stampY = top - 70;
   const pageCenter = page.getWidth() / 2;
   const leftSeal = pageCenter - 100;
-  drawSealPhoto(page, marks.bdgSeal, leftSeal, stampY, 33, [210, 210, 172]);
+  const mainSeal = marks.bdgSeal.scaleToFit(126, 84);
+  page.drawImage(marks.bdgSeal, {
+    x: leftSeal - mainSeal.width / 2,
+    y: stampY - mainSeal.height / 2,
+    ...mainSeal,
+    blendMode: BlendMode.Multiply,
+  });
   drawBlueCrown(page, pageCenter - 33, stampY - 18);
   drawSignedStamp(page, marks.redSeal, pageCenter + 156, stampY);
   const dateText = "Date : " + date;
   page.drawText(dateText, { x: leftSeal - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 112, size: 9, font: regular, color: green });
-}
-
-function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, radius: number, crop: readonly [number, number, number]) {
-  // Frame the imprint at its display size without redrawing its lettering.
-  const k = radius * .5522847498;
-  page.pushOperators(
-    pushGraphicsState(), moveTo(x + radius, y),
-    appendBezierCurve(x + radius, y + k, x + k, y + radius, x, y + radius),
-    appendBezierCurve(x - k, y + radius, x - radius, y + k, x - radius, y),
-    appendBezierCurve(x - radius, y - k, x - k, y - radius, x, y - radius),
-    appendBezierCurve(x + k, y - radius, x + radius, y - k, x + radius, y),
-    closePath(), clip(), endPath(),
-  );
-  const [photoX, photoY, photoRadius] = crop;
-  const scale = radius / photoRadius;
-  page.drawImage(photo, { x: x - photoX * scale, y: y - (photo.height - photoY) * scale, width: photo.width * scale, height: photo.height * scale, blendMode: BlendMode.Multiply });
-  page.pushOperators(popGraphicsState());
 }
 
 function drawSignedStamp(page: PDFPage, photo: PDFImage, right: number, centerY: number) {
