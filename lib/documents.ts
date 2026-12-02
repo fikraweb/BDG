@@ -8,7 +8,7 @@ import { documentBuyer, documentTotals, isBuyerDocumentKind, isDocumentKind, isS
 import type { Buyer } from "@/lib/catalog";
 import type { Company } from "@/lib/company";
 import { NEXT_DOCUMENT_NUMBER_SQL, numberingParameters } from "@/lib/document-numbering";
-import { normalizeDocumentReference, parseDocumentReference } from "@/lib/document-reference";
+import { formatDocumentReference, parseDocumentReference } from "@/lib/document-reference";
 type Row = { id: string; buyer_id: string | null; kind: DocumentKind; details: string; draft: string; revision: number; ack_company_status: string; ack_customer_status: string; ack_claim: string | null; send_status: "not_sent" | "pending" | "failed" | "sent"; send_event: string | null; send_claim: string | null; company_delivery: string | null; customer_delivery: string | null; company_error: string | null; customer_error: string | null; issued: string | null; pdf_key: string | null; document_number: string | null; created_at: number; updated_at: number };
 function cityContact(input: DocumentContact & { address?: string }): DocumentContact { const { address: _legacyAddress, ...contact } = input; return { ...contact, city: contact.city || "" }; }
 const snapshot = (row: Row) => { const value = JSON.parse(row.details) as { contact: DocumentContact; company: Company }; return { ...value, contact: cityContact(value.contact) }; };
@@ -17,9 +17,9 @@ const summary = (row: Row): DocumentRequest => ({ id: row.id, kind: row.kind, or
 function requestId(input: unknown) { const id = textField(input, "La demande", 40); if (!/^TZ-R-[A-F0-9]{12}$/.test(id)) throw new ApiError("Demande introuvable.", 404); return id; }
 async function checkDocumentReference(kind: DocumentKind, number: string, excludeId = "") {
   const parts = parseDocumentReference(number);
-  if (!parts) return;
-  const legacy = parts.sequence + "/" + parts.year;
-  const existing = await db().prepare("SELECT id FROM document_requests WHERE kind=? AND id<>? AND document_number IN (?,?) LIMIT 1").bind(kind, excludeId, number, legacy).first<{ id: string }>();
+  const legacy = parts ? parts.sequence + "/" + parts.year : number;
+  const standard = parts ? formatDocumentReference(parts.sequence, parts.year) : number;
+  const existing = await db().prepare("SELECT id FROM document_requests WHERE kind=? AND id<>? AND document_number IN (?,?,?) LIMIT 1").bind(kind, excludeId, number, legacy, standard).first<{ id: string }>();
   if (existing) throw new ApiError("Cette référence existe déjà pour ce type de document. Choisissez un autre numéro.", 409);
 }
 export async function findDocumentRequest(id: unknown, buyerId?: string) {
@@ -47,13 +47,13 @@ export async function createAdminDocument(body: Record<string, unknown>) {
   if (existing) return summary(existing);
   const contact = contactFields((body.draft as DocumentDraft | undefined)?.contact || {}, undefined, true);
   const draft = validateDocumentDraft(body.draft, contact, body.kind, false), company = (await readSettings()).company, now = Date.now();
-  const automatic = body.autoNumber !== false;
+  const automatic = body.autoNumber === true;
   if (!automatic) await checkDocumentReference(body.kind, draft.number, id);
   try {
     await db().prepare(`INSERT INTO document_requests (id,buyer_id,kind,details,draft,ack_company_status,ack_customer_status,created_at,updated_at,document_number)
       SELECT ?,NULL,?,?,json_set(?,'$.number',number),'not_requested','not_requested',?,?,number
       FROM (${automatic ? NEXT_DOCUMENT_NUMBER_SQL : "SELECT ? AS number"}) WHERE true ON CONFLICT(id) DO NOTHING`)
-      .bind(id, body.kind, JSON.stringify({ contact, company }), JSON.stringify(draft), now, now, ...(automatic ? numberingParameters(body.kind, draft.number, id) : [draft.number])).run();
+      .bind(id, body.kind, JSON.stringify({ contact, company }), JSON.stringify(draft), now, now, ...(automatic ? numberingParameters(body.kind, draft.date, id) : [draft.number])).run();
   } catch (error) { if (/UNIQUE/i.test(String(error))) throw new ApiError("Cette référence existe déjà pour ce type de document. Choisissez un autre numéro.", 409); throw error; }
   return summary(await findDocumentRequest(id));
 }
@@ -82,8 +82,8 @@ function validRevision(value: unknown) { if (!Number.isSafeInteger(value) || Num
 export function validateDocumentDraft(input: unknown, contact: DocumentContact, kind: DocumentKind, lockRecipient = true): DocumentDraft {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new ApiError("Document invalide.");
   const data = input as Record<string, unknown>;
-  const number = normalizeDocumentReference(textField(data.number, "Le numéro du document", 80));
-  if (!parseDocumentReference(number)) throw new ApiError("Saisissez une référence au format TW 5/2026.");
+  const number = textField(data.number, "La référence du document", 80);
+  if (/[\u0000-\u001f\u007f]/.test(number)) throw new ApiError("La référence du document contient un caractère invalide.");
   if (typeof data.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !Number.isFinite(Date.parse(data.date)) || new Date(data.date).toISOString().slice(0, 10) !== data.date) throw new ApiError("Saisissez une date valide.");
   if (typeof data.taxRate !== "number" || !Number.isFinite(data.taxRate) || data.taxRate < 0 || data.taxRate > 100 || Math.abs(data.taxRate * 100 - Math.round(data.taxRate * 100)) > 1e-6) throw new ApiError("Taux de TVA invalide.");
   const statementDocument = isStatementDocument(kind);
@@ -110,7 +110,7 @@ export async function saveDocumentDraft(body: Record<string, unknown>) {
   try {
     const automatic = body.autoNumber === true && !row.document_number;
     changed = await db().prepare(`UPDATE document_requests SET (draft,document_number)=(SELECT json_set(?,'$.number',number),number FROM (${automatic ? NEXT_DOCUMENT_NUMBER_SQL : "SELECT ? AS number"})),revision=revision+1,updated_at=? WHERE id=? AND revision=? AND send_event IS NULL`)
-      .bind(JSON.stringify(draft), ...(automatic ? numberingParameters(row.kind, draft.number, row.id) : [draft.number]), Date.now(), row.id, validRevision(body.revision)).run();
+      .bind(JSON.stringify(draft), ...(automatic ? numberingParameters(row.kind, draft.date, row.id) : [draft.number]), Date.now(), row.id, validRevision(body.revision)).run();
   } catch (error) { if (/UNIQUE/i.test(String(error))) throw new ApiError("Cette référence existe déjà pour ce type de document. Choisissez un autre numéro.", 409); throw error; }
   if (!changed.meta.changes) throw new ApiError("Le document a changé ou a déjà été préparé pour l’envoi. Actualisez la demande.", 409);
   return summary(await findDocumentRequest(row.id));

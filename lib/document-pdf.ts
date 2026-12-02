@@ -76,13 +76,12 @@ export async function createBusinessPdf(request: DocumentRequest, company: PdfCo
       bankLines.forEach((value, index) => draw(value, L, top - index * 13, 9, regular, muted));
       top -= bankLines.length * 13 + 14;
     }
-    if (!market) {
-      drawPdfPanel(page, L, top - 30, WIDTH, 30);
-      page.drawSvgPath("M 0 0 H 153 L 143 24 H 0 Z", { x: L + 3, y: top - 3, color: pdfGreen });
-      draw(issued ? (request.kind === "facture" ? "REF FACTURE N°" : "RÉFÉRENCE DU DOCUMENT") : "RÉFÉRENCE DE LA DEMANDE", L + 10, top - 9, 8, bold, white);
-      right(reference, R - 10, top - 6, 13, bold, accent);
-      top -= 30;
-    }
+    drawPdfPanel(page, L, top - 30, WIDTH, 30);
+    page.drawSvgPath("M 0 0 H 153 L 143 24 H 0 Z", { x: L + 3, y: top - 3, color: pdfGreen });
+    draw(market ? "RÉFÉRENCE DU BORDEREAU" : issued ? (request.kind === "facture" ? "REF FACTURE N°" : "RÉFÉRENCE DU DOCUMENT") : "RÉFÉRENCE DE LA DEMANDE", L + 10, top - 9, 8, bold, white);
+    const referenceSize = Math.min(13, (WIDTH - 176) / bold.widthOfTextAtSize(reference, 1));
+    right(reference, R - 10, top - (30 - referenceSize) / 2, referenceSize, bold, accent);
+    top -= 30;
     y = top - 16; contentTop = y;
   }
   function ensure(height: number) { if (y - height < bottom) newPage(); }

@@ -12,17 +12,14 @@ import { COMPANY } from "@/lib/company";
 import type { PdfCompany } from "@/lib/pdf-company";
 import { emailDeliveryMessage } from "@/lib/email-delivery";
 import DocumentNumberInput from "@/app/admin/document-number-input";
-import DocumentReferenceInput from "@/app/admin/document-reference-input";
-import { formatDocumentReference, normalizeDocumentReference } from "@/lib/document-reference";
 type Origin = "customer" | "admin";
-type DocumentReply = { requests: DocumentRequest[]; request: DocumentRequest; nextNumbers?: Record<DocumentKind, string>; error?: string };
+type DocumentReply = { requests: DocumentRequest[]; request: DocumentRequest; error?: string };
 export default function DocumentsPanel({ token, onSessionExpired, company = COMPANY }: { token: string; onSessionExpired: () => void; company?: PdfCompany }) {
   const [requests, setRequests] = useState<DocumentRequest[]>([]), [selected, setSelected] = useState<DocumentRequest | null>(null), [draft, setDraft] = useState<DocumentDraft | null>(null);
   const [origin, setOrigin] = useState<Origin>("customer");
   const listVersion = useRef(0);
-  const [nextNumbers, setNextNumbers] = useState<Partial<Record<DocumentKind, string>>>({});
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [query, setQuery] = useState(""), [error, setError] = useState(""), [notice, setNotice] = useState(""), [confirmed, setConfirmed] = useState(false);
-  const lock = useRef(false), form = useRef<HTMLFormElement>(null), createKey = useRef(""), automaticNumber = useRef(false);
+  const lock = useRef(false), form = useRef<HTMLFormElement>(null), createKey = useRef("");
   const headers = { Authorization: "Bearer " + token };
   async function fetchData(payload?: Record<string, unknown>, url = "/api/admin/documents") { const response = await fetch(url, { ...(payload ? { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(payload) } : { headers, cache: "no-store" }) }); if (response.status === 403 || response.status === 401) onSessionExpired(); if (!response.ok) { const data = await response.json() as DocumentReply; throw new Error(data.error || "L’opération a échoué."); } return response; }
   async function load(value = query, source = origin) {
@@ -34,7 +31,6 @@ export default function DocumentsPanel({ token, onSessionExpired, company = COMP
       const data = await (await fetchData(undefined, "/api/admin/documents?" + params)).json() as DocumentReply;
       if (listVersion.current !== version) return;
       setRequests(data.requests);
-      if (data.nextNumbers) setNextNumbers(data.nextNumbers);
     } catch (err) {
       if (listVersion.current === version) setError((err as Error).message);
     } finally {
@@ -51,10 +47,9 @@ export default function DocumentsPanel({ token, onSessionExpired, company = COMP
     setQuery("");
     setLoading(false);
     setRequests(data.requests);
-    if (data.nextNumbers) setNextNumbers(data.nextNumbers);
   }
   useEffect(() => { void load(""); }, []);
-  function open(value: DocumentRequest) { const initial = structuredClone(value.draft); initial.signer ??= company.pdfSigner ?? ""; automaticNumber.current = !value.numberAssigned && !value.locked && !value.hasPdf; if (automaticNumber.current) initial.number = nextNumbers[value.kind] || formatDocumentReference(1, initial.date.slice(0,4)); else if (!value.locked && !value.hasPdf) initial.number = normalizeDocumentReference(initial.number); initial.note = ""; initial.contact.note = ""; initial.contact.name = initial.contact.maitreOuvrage; setSelected(value); setDraft(initial); setConfirmed(false); setError(""); setNotice(""); }
+  function open(value: DocumentRequest) { const initial = structuredClone(value.draft); initial.signer ??= company.pdfSigner ?? ""; if (!value.numberAssigned && !value.locked && !value.hasPdf) initial.number = ""; initial.note = ""; initial.contact.note = ""; initial.contact.name = initial.contact.maitreOuvrage; setSelected(value); setDraft(initial); setConfirmed(false); setError(""); setNotice(""); }
   function create(kind: DocumentKind) {
     createKey.current = crypto.randomUUID();
     const contact: DocumentContact = { name: "", maitreOuvrage: "", reference: "", devisReference: "", objet: "", phone: "", email: "", city: "", procurementType: "bon_de_commande", note: "" };
@@ -75,7 +70,7 @@ export default function DocumentsPanel({ token, onSessionExpired, company = COMP
         setNotice(selected.hasPdf ? "Le document enregistré a été téléchargé." : "L’aperçu PDF a été téléchargé. Vérifiez-le avant l’envoi.");
       } else {
         let current = selected;
-        if (!frozen) { const payload = selected.id ? { action: "save", id: selected.id, revision: selected.revision, draft, autoNumber: automaticNumber.current } : { action: "create", kind: selected.kind, idempotencyKey: createKey.current, draft, autoNumber: automaticNumber.current }; const saved = await (await fetchData(payload, listUrl)).json() as DocumentReply; updateList(saved); automaticNumber.current = false; current = saved.request; setSelected(current); setDraft(structuredClone(current.draft)); }
+        if (!frozen) { const payload = selected.id ? { action: "save", id: selected.id, revision: selected.revision, draft } : { action: "create", kind: selected.kind, idempotencyKey: createKey.current, draft }; const saved = await (await fetchData(payload, listUrl)).json() as DocumentReply; updateList(saved); current = saved.request; setSelected(current); setDraft(structuredClone(current.draft)); }
         if (action === "send") { const data = await (await fetchData({ action, id: current.id, revision: current.revision, confirmed }, listUrl)).json() as DocumentReply; updateList(data); setSelected(data.request); setDraft(structuredClone(data.request.draft)); if (data.request.customerDelivery === "sent") setNotice("Le PDF a été envoyé à " + current.draft.contact.email + "." + (data.request.companyDelivery !== "sent" ? " Copie à l’administration : " + emailDeliveryMessage(data.request.companyError) : " Une copie a été envoyée à l’administration.")); else setError("Le PDF est enregistré. " + emailDeliveryMessage(data.request.customerError)); }
         else setNotice("Le brouillon est enregistré. Vous pouvez le reprendre plus tard.");
       }
@@ -105,7 +100,7 @@ export default function DocumentsPanel({ token, onSessionExpired, company = COMP
     {loading ? <p><Loader2 size={18} className="spin"/>Chargement des demandes…</p> : !requests.length ? <div className="admin-empty">Aucune demande de document à afficher.</div> : <div className="document-request-list">{requests.map(request => <article className="document-request-row" key={request.id}><div><span className="document-status">{label(request)}</span>{request.origin === "admin" && <small className="document-origin">Créé dans l’administration</small>}<h3>{DOCUMENT_TYPES[request.kind]} · {request.contact.name}</h3><strong>{request.id}</strong><p>{request.contact.email} · {request.contact.phone}</p><small>{countryName(request.contact.maitreOuvrage)} · Réf. {request.contact.reference}</small></div><button className="secondary-button" disabled={busy} onClick={() => open(request)}><FileText size={17}/>{request.hasPdf ? "Consulter le document" : "Préparer le document"}</button></article>)}</div>}
     <Dialog open={!!selected} onOpenChange={value => { if (!value && !busy) { setSelected(null); setDraft(null); setError(""); } }}><DialogContent className="document-editor-dialog"><DialogTitle>{editorTitle}</DialogTitle><DialogDescription>{selected?.id ? selected.id + " · " + selected.contact.name + " · " + selected.contact.email : "Nouveau document · Renseignez les coordonnées du destinataire."}</DialogDescription>
       {draft && selected && <form ref={form} onSubmit={event => void operation("save", event)}><fieldset className="document-form-grid" disabled={busy || frozen}>
-        <DocumentReferenceInput label={selected.kind === "facture" ? market ? "Référence du bordereau" : "Référence de facture (Ref F:)" : statement ? "Référence du document" : selected.kind === "echantillons" ? "Référence du bon de livraison des échantillons" : "Référence du bon de livraison"} value={draft.number} readOnly={frozen} onValueChange={number => { automaticNumber.current = false; edit({ number }); }}/>
+        <label className="field">{selected.kind === "facture" ? market ? "Référence du bordereau" : "Référence de facture" : statement ? "Référence du document" : selected.kind === "echantillons" ? "Référence du bon de livraison des échantillons" : "Référence du bon de livraison"}<input required maxLength={80} value={draft.number} readOnly={frozen} onChange={event => edit({ number: event.target.value })}/></label>
         <label className="field">Date d’émission<input required type="date" value={draft.date} onChange={event => edit({ date: event.target.value })}/></label>
         <label className="field">Cadre d’achat<select className="procurement-select" value={draft.contact.procurementType} onChange={event => edit({ contact: { ...draft.contact, procurementType: event.target.value as DocumentDraft["contact"]["procurementType"] } })}>{Object.entries(PROCUREMENT_OPTIONS).map(([value, name]) => <option value={value} key={value}>{name}</option>)}</select></label>
         <label className="field">Pays<CountrySelect value={draft.contact.maitreOuvrage} onChange={event => edit({ contact: { ...draft.contact, maitreOuvrage: event.target.value } })}/></label>
