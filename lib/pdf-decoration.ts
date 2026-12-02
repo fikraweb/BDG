@@ -60,9 +60,9 @@ export function drawPdfDecoration(page: PDFPage, marks?: PdfMarks) {
   const rowY = height - 72;
   // The supplied left emblem has white margins. Match the visible height of the BDG emblem.
   for (const [mark, offset, maxWidth, maxHeight] of [
-    [marks.headerMark, -106.5, 105, 81],
-    [marks.quran, 0, 99, 67],
-    [marks.brand, 109, 99, 67],
+    [marks.headerMark, -119, 132, 103],
+    [marks.quran, 0, 116, 85],
+    [marks.brand, 122, 112, 85],
   ] as const) {
     const fit = mark.scaleToFit(maxWidth, maxHeight);
     page.drawImage(mark, { x: midX + offset - fit.width / 2, y: rowY - fit.height / 2, ...fit });
@@ -106,7 +106,7 @@ export function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage |
   page.drawText(text, { x: x + flagWidth, y, size, font, color: green });
 }
 
-export const pdfSignatureHeight = 95;
+export const pdfSignatureHeight = 125;
 
 export function drawPdfSignature(page: PDFPage, top: number, right: number, details: { signer?: string; date: string; marks: Pick<PdfMarks, "redSeal" | "bdgSeal"> }, regular: PDFFont, bold: PDFFont) {
   const { signer, date, marks } = details;
@@ -116,14 +116,14 @@ export function drawPdfSignature(page: PDFPage, top: number, right: number, deta
   const size = Math.min(9.5, width / bold.widthOfTextAtSize(text, 1));
   page.drawText(text, { x, y: top - 12, size, font: bold, color: green });
 
-  const stampY = top - 49;
+  const stampY = top - 70;
   const pageCenter = page.getWidth() / 2;
-  const leftSeal = page.getWidth() - right + 35;
+  const leftSeal = pageCenter - 100;
   drawSealPhoto(page, marks.bdgSeal, leftSeal, stampY, 33, [210, 210, 172]);
   drawBlueCrown(page, pageCenter - 33, stampY - 18);
-  drawSignedStamp(page, marks.redSeal, right, stampY);
+  drawSignedStamp(page, marks.redSeal, pageCenter + 156, stampY);
   const dateText = "Date : " + date;
-  page.drawText(dateText, { x: leftSeal - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 87, size: 9, font: regular, color: green });
+  page.drawText(dateText, { x: leftSeal - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 112, size: 9, font: regular, color: green });
 }
 
 function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, radius: number, crop: readonly [number, number, number]) {
@@ -144,7 +144,7 @@ function drawSealPhoto(page: PDFPage, photo: PDFImage, x: number, y: number, rad
 }
 
 function drawSignedStamp(page: PDFPage, photo: PDFImage, right: number, centerY: number) {
-  const fit = photo.scaleToFit(91, 83);
+  const fit = photo.scaleToFit(117, 107);
   page.drawImage(photo, {
     x: right - fit.width,
     y: centerY - fit.height / 2,

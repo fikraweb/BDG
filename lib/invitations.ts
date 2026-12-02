@@ -43,7 +43,7 @@ async function catalogueAttachment(selected: string[], country: string, referenc
   }
   const defaultSigner = signer === undefined ? (await readSettings()).company.pdfSigner : undefined;
   const date = new Intl.DateTimeFormat("fr-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format();
-  drawPdfSignature(page, 132, 553, { signer: signer ?? defaultSigner, date, marks }, font, bold);
+  drawPdfSignature(page, 160, 553, { signer: signer ?? defaultSigner, date, marks }, font, bold);
   return { filename: "BDG-selection-mobilier.pdf", content: bytesToBase64(await pdf.save()) };
 }
 
