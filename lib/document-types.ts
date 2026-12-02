@@ -17,7 +17,8 @@ export function isStatementDocument(kind: DocumentKind) { return Object.hasOwn(S
 export type DocumentKind = keyof typeof DOCUMENT_TYPES;
 export type DocumentContact = { name: string; maitreOuvrage: string; reference: string; devisReference: string; objet: string; phone: string; email: string; city: string; procurementType: ProcurementType; note: string };
 export type DocumentLine = { designation: string; unit: string; quantity: number; unitPrice: number };
-export type DocumentDraft = { signer?: string; number: string; date: string; place: string; bank: string; rib: string; taxRate: number; items: DocumentLine[]; note: string; contact: DocumentContact; authority?: string; tenderReference?: string; marketReference?: string; statement?: string };
+export type DocumentLanguage = "fr" | "ar";
+export type DocumentDraft = { language?: DocumentLanguage; signer?: string; number: string; date: string; place: string; bank: string; rib: string; taxRate: number; items: DocumentLine[]; note: string; contact: DocumentContact; authority?: string; tenderReference?: string; marketReference?: string; statement?: string };
 export type DocumentRequest = { id: string; kind: DocumentKind; origin?: "customer" | "admin"; contact: DocumentContact; createdAt: number; updatedAt: number; revision: number; draft: DocumentDraft; numberAssigned?: boolean; status: "new" | "draft" | "pending" | "failed" | "sent"; companyNotification: string; customerNotification: string; hasPdf: boolean; locked: boolean; companyDelivery: string | null; customerDelivery: string | null; companyError?: string | null; customerError?: string | null };
 export type IssuedDocument = { requestId: string; kind: DocumentKind; draft: DocumentDraft; company: Company; createdAt: number };
 export function isDocumentKind(value: unknown): value is DocumentKind { return typeof value === "string" && Object.hasOwn(DOCUMENT_TYPES, value); }

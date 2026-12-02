@@ -1,3 +1,4 @@
+import { drawPdfText, pdfTextWidth } from "@/lib/pdf-text";
 import { BlendMode, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { countryCode, countryName } from "@/lib/countries";
 import { embedBdgLogo } from "@/lib/company-mark";
@@ -87,10 +88,10 @@ function drawBlueCrown(page: PDFPage, x: number, y: number) {
   }
 }
 
-export function drawPdfTitle(page: PDFPage, lines: string[], top: number, size: number, font: PDFFont) {
+export function drawPdfTitle(page: PDFPage, lines: string[], top: number, size: number, font: PDFFont, rtl = false) {
   const center = page.getWidth() / 2;
   for (const [index, text] of lines.entries()) {
-    page.drawText(text, { x: center - font.widthOfTextAtSize(text, size) / 2, y: top - size - index * (size + 5), font, size, color: green });
+    drawPdfText(page, text, { x: center - pdfTextWidth(text, font, size, rtl) / 2, y: top - size - index * (size + 5), font, size, color: green }, rtl);
   }
   for (const y of [top + 5, top - lines.length * (size + 5) + 1]) {
     page.drawLine({ start: { x: center - 66, y }, end: { x: center + 66, y }, thickness: .6, color: gold });
@@ -114,40 +115,28 @@ export function drawPdfCountry(page: PDFPage, country: unknown, flag: PDFImage |
 
 export const pdfSignatureHeight = 125;
 
-export function drawPdfSignature(page: PDFPage, top: number, right: number, details: { signer?: string; date: string; marks: Pick<PdfMarks, "redSeal" | "bdgSeal"> }, regular: PDFFont, bold: PDFFont) {
-  const { signer, date, marks } = details;
+export function drawPdfSignature(page: PDFPage, top: number, right: number, details: { signer?: string; date: string; rtl?: boolean; marks: Pick<PdfMarks, "redSeal" | "bdgSeal"> }, regular: PDFFont, bold: PDFFont) {
+  const { signer, date, marks, rtl = false } = details;
   const width = 218;
   const x = right - width;
-  const text = "Signature :" + (signer ? " " + signer : "");
-  const size = Math.min(9.5, width / bold.widthOfTextAtSize(text, 1));
-  page.drawText(text, { x, y: top - 12, size, font: bold, color: green });
+  const text = (rtl ? "التوقيع:" : "Signature :") + (signer ? " " + signer : "");
+  const size = Math.min(9.5, width / pdfTextWidth(text, bold, 1, rtl));
+  drawPdfText(page, text, { x: rtl ? right - pdfTextWidth(text, bold, size, rtl) : x, y: top - 12, size, font: bold, color: green }, rtl);
 
   const stampY = top - 70;
   const pageCenter = page.getWidth() / 2;
   const leftSeal = pageCenter - 100;
-  const mainSeal = marks.bdgSeal.scaleToFit(126, 84);
+  const mainSeal = marks.bdgSeal.scaleToFit(124, 84);
   page.drawImage(marks.bdgSeal, {
     x: leftSeal - mainSeal.width / 2,
     y: stampY - mainSeal.height / 2,
     ...mainSeal,
     blendMode: BlendMode.Multiply,
   });
-  const sealInk = rgb(.56, .06, .08);
-  const name = "Yassine bensaoud", serial = "N°001", labelSize = 6.5;
-  const nameWidth = bold.widthOfTextAtSize(name, labelSize);
-  const serialWidth = bold.widthOfTextAtSize(serial, labelSize);
-  const labelX = leftSeal - (nameWidth + serialWidth + 15) / 2;
-  const labelY = stampY - mainSeal.height * .155;
-  page.drawText(name, { x: labelX, y: labelY, font: bold, size: labelSize, color: sealInk });
-  page.drawText(serial, { x: labelX + nameWidth + 9, y: labelY, font: bold, size: labelSize, color: sealInk });
-  const star = "M 0 -3 L 1 -1 L 3 -1 L 1.5 1 L 2 3 L 0 1.8 L -2 3 L -1.5 1 L -3 -1 L -1 -1 Z";
-  for (const x of [labelX + nameWidth + 4, labelX + nameWidth + serialWidth + 13]) {
-    page.drawSvgPath(star, { x, y: labelY + 2.7, borderWidth: .45, borderColor: sealInk });
-  }
   drawBlueCrown(page, pageCenter - 33, stampY - 18);
   drawSignedStamp(page, marks.redSeal, pageCenter + 156, stampY);
-  const dateText = "Date : " + date;
-  page.drawText(dateText, { x: leftSeal - regular.widthOfTextAtSize(dateText, 9) / 2, y: top - 112, size: 9, font: regular, color: green });
+  const dateText = (rtl ? "التاريخ: " : "Date : ") + date;
+  drawPdfText(page, dateText, { x: leftSeal - pdfTextWidth(dateText, regular, 9, rtl) / 2, y: top - 112, size: 9, font: regular, color: green }, rtl);
 }
 
 function drawSignedStamp(page: PDFPage, photo: PDFImage, right: number, centerY: number) {
