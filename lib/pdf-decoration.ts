@@ -132,6 +132,18 @@ export function drawPdfSignature(page: PDFPage, top: number, right: number, deta
     ...mainSeal,
     blendMode: BlendMode.Multiply,
   });
+  const sealInk = rgb(.56, .06, .08);
+  const name = "Yassine bensaoud", serial = "N°001", labelSize = 6.5;
+  const nameWidth = bold.widthOfTextAtSize(name, labelSize);
+  const serialWidth = bold.widthOfTextAtSize(serial, labelSize);
+  const labelX = leftSeal - (nameWidth + serialWidth + 15) / 2;
+  const labelY = stampY - mainSeal.height * .155;
+  page.drawText(name, { x: labelX, y: labelY, font: bold, size: labelSize, color: sealInk });
+  page.drawText(serial, { x: labelX + nameWidth + 9, y: labelY, font: bold, size: labelSize, color: sealInk });
+  const star = "M 0 -3 L 1 -1 L 3 -1 L 1.5 1 L 2 3 L 0 1.8 L -2 3 L -1.5 1 L -3 -1 L -1 -1 Z";
+  for (const x of [labelX + nameWidth + 4, labelX + nameWidth + serialWidth + 13]) {
+    page.drawSvgPath(star, { x, y: labelY + 2.7, borderWidth: .45, borderColor: sealInk });
+  }
   drawBlueCrown(page, pageCenter - 33, stampY - 18);
   drawSignedStamp(page, marks.redSeal, pageCenter + 156, stampY);
   const dateText = "Date : " + date;
