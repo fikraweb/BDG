@@ -232,10 +232,6 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   <button type="button" className="text-button" onClick={leaveAccess} disabled={busy}>العودة إلى صفحة الدخول</button>
  </form>
 </div>}</div>
-  {screen==="access"&&promotion.enabled&&<aside className="access-login-note" aria-label="إعلان BDG">
-   <img src={promotion.image} alt=""/>
-   <p dir="auto">{promotion.text}</p>
-  </aside>}
   {screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>بوابة BDG</span></div>}
  </section>
  {screen==="register"&&<AccessStrip label={welcomeText === "Bienvenue" ? "مرحباً" : welcomeText}>
@@ -244,6 +240,18 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   {screen==="access"&&<footer className="access-emblem-footer">
    <span>© {new Date().getFullYear()} {brandName}</span>
   </footer>}
+
+  {screen==="access"&&promotion.enabled&&<aside className="access-promotion-banner" aria-label="إعلان BDG">
+   <img src={promotion.image} alt=""/>
+   <p className="sr-only" dir="auto">{promotion.text}</p>
+   <div className="access-promotion-window" aria-hidden="true">
+    <div className="access-promotion-track" style={{animationDuration:`${Math.max(24, promotion.text.length / 6)}s`}}>
+     {[0, 1].map(group=><div className="access-promotion-group" key={group}>
+      {[0, 1, 2].map(index=><span key={index} dir="auto">{promotion.text}</span>)}
+     </div>)}
+    </div>
+   </div>
+  </aside>}
 
  </main>:<div className="bdg-themed buyer-workspace">{!ready||!buyer?<main className="page-width loading-page"><Skeleton className="h-12 w-72 mb-8"/><Skeleton className="h-72 w-full"/><p>جارٍ تحميل البوابة…</p>{error&&<p role="alert">{error}</p>}</main>:<div className="buyer-page-layout">
  <BuyerMenu current={screen==="requests"?(documentKind ?? "requests"):screen} onNavigate={go} onAccount={hasAccount?()=>setAccountOpen(true):undefined} onLogout={logout} busy={busy}/>
