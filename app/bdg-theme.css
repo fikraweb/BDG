@@ -1053,13 +1053,6 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .bdg-arabic-portal .access-card .primary-button { color: #fefdfb; background: #8c6334; border-color: #8c6334; box-shadow: none; }
 [data-slot="dialog-content"].access-request-dialog { background: #fefdfb; color: #452f19; }
 .access-request-dialog :is([data-slot="dialog-description"], .access-request-fields > .field) { color: #452f19; }
-.admin-dashboard.bdg-arabic-admin .admin-layout { display: block; }
-.admin-dashboard.bdg-arabic-admin .admin-navigation { position: static; background: #f9f2e8; margin-bottom: 20px; }
-.admin-dashboard.bdg-arabic-admin .admin-section-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.admin-dashboard.bdg-arabic-admin .admin-section-list [role="tab"] { width: auto; color: #452f19; }
-.admin-dashboard.bdg-arabic-admin .admin-section-list [role="tab"][data-state="active"] { color: #fff; background: #8c6334; }
-.bdg-arabic-admin .admin-header { background: #faf4eb; color: #452f19; }
-.bdg-arabic-admin .admin-header :is(.admin-brand, .admin-brand small, .admin-site-link, .admin-header-signout) { color: #452f19; }
 .bdg-admin-content-list { display: grid; gap: 16px; }
 .bdg-arabic-admin .buyer-service-message { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
@@ -1552,21 +1545,6 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   text-shadow: 0 1px 4px #1a0f08;
 }
 .bdg-arabic-portal .access-registration .access-promotion-banner { position: relative; }
-.bdg-arabic-admin .admin-header {
-  background: linear-gradient(105deg, #271a12, #55351f);
-  border-bottom: 1px solid #c49b4e;
-}
-.bdg-arabic-admin .admin-header :is(.admin-brand, .admin-brand small, .admin-site-link, .admin-header-signout) {
-  color: #ffebbc;
-}
-.bdg-arabic-admin .admin-section-list [role="tab"] {
-  border-radius: 8px;
-  transition: background-color 180ms, box-shadow 180ms;
-}
-.bdg-arabic-admin .admin-section-list [role="tab"]:hover:not([data-state="active"]) {
-  background: #f1debc;
-  box-shadow: inset 0 -2px #ba8a3d;
-}
 :is(.bdg-arabic-admin, .admin-access, .bdg-arabic-portal) .primary-button {
   transition: filter 180ms, box-shadow 180ms;
 }
@@ -1586,4 +1564,105 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 @media (prefers-reduced-motion: reduce) {
   :is(.bdg-arabic-admin, .admin-access, .bdg-arabic-portal) .primary-button,
   .bdg-arabic-admin .admin-section-list [role="tab"] { transition: none; }
+}
+
+.admin-dashboard.bdg-arabic-admin {
+  --admin-wood: linear-gradient(145deg, #52341f, #261910 76%);
+  --admin-gold: #d8af70;
+  --admin-cream: #fff0ce;
+}
+.admin-dashboard.bdg-arabic-admin .admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 68px;
+  background: var(--admin-wood);
+  border-bottom: 1px solid var(--admin-gold);
+  box-shadow: 0 5px 18px #2b160d40;
+  color: var(--admin-cream);
+}
+.admin-dashboard.bdg-arabic-admin .admin-header :is(.admin-brand, .admin-brand small) {
+  color: var(--admin-cream);
+}
+.admin-dashboard .admin-header .brand-logo { filter: drop-shadow(0 3px 4px #150b0790); }
+.admin-dashboard .admin-header-actions :is(.admin-site-link, .admin-header-signout) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-height: 42px;
+  padding: 6px 11px;
+  border: 1px solid #d8af7070;
+  border-radius: 10px;
+  background: #fff0ce0a;
+  color: var(--admin-cream);
+  transition: background-color 180ms, border-color 180ms;
+}
+.admin-dashboard .admin-header-actions :is(.admin-site-link, .admin-header-signout):hover {
+  background: #ffe3a92b;
+  border-color: var(--admin-gold);
+}
+.admin-dashboard.bdg-arabic-admin .admin-navigation {
+  top: 86px;
+  max-height: calc(100dvh - 104px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b78a4c #342217;
+  background: var(--admin-wood);
+  border-color: #af824b;
+  box-shadow: 0 10px 26px #43291c34;
+}
+.admin-dashboard.bdg-arabic-admin .admin-section-list {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+}
+.admin-dashboard.bdg-arabic-admin .admin-section-list [role="tab"] {
+  border-radius: 9px;
+  color: var(--admin-cream);
+  transition: background-color 180ms, border-color 180ms, color 180ms, box-shadow 180ms;
+}
+.admin-dashboard.bdg-arabic-admin .admin-section-list [role="tab"] svg {
+  flex-shrink: 0;
+  color: inherit;
+}
+.admin-dashboard.bdg-arabic-admin .admin-section-list [role="tab"]:hover:not([aria-selected="true"]) {
+  background: #f5d69923;
+  border-color: #d8af7055;
+}
+.admin-dashboard.bdg-arabic-admin .admin-section-list [aria-selected="true"] {
+  background: linear-gradient(115deg, #f2d7a2, #d8aa69);
+  border-color: #f7ddb0;
+  color: #322014;
+  box-shadow: inset -3px 0 #8f5926, 0 3px 9px #140a0766;
+}
+.admin-navigation-toggle { display: none; }
+@media (max-width: 820px) {
+  .admin-dashboard.bdg-arabic-admin .admin-navigation {
+    max-height: none;
+    overflow: visible;
+  }
+  .admin-navigation-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 10px;
+    color: var(--admin-cream);
+    text-align: start;
+  }
+  .admin-navigation-toggle svg:last-child { margin-inline-start: auto; transition: transform 180ms; }
+  .admin-navigation-toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+  .admin-navigation-toggle:focus-visible { outline: 2px solid var(--admin-gold); border-radius: 8px; }
+  .admin-navigation[data-open="false"] .admin-section-list { display: none; }
+}
+@media (max-width: 520px) {
+  .admin-dashboard.bdg-arabic-admin .admin-header { gap: 7px; align-items: center; flex-wrap: nowrap; }
+  .admin-dashboard.bdg-arabic-admin .admin-brand { flex: 0 1 auto; }
+  .admin-dashboard .admin-header-actions { gap: 5px; }
+  .admin-dashboard .admin-header-actions :is(.admin-site-link, .admin-header-signout) { padding-inline: 7px; font-size: .75rem; }
+  .admin-dashboard .admin-header-signout span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard :is(.admin-site-link, .admin-header-signout, .admin-navigation-toggle svg:last-child, .admin-section-list [role="tab"]) { transition: none; }
 }

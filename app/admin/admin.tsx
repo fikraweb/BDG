@@ -3,7 +3,7 @@ import { contentServices } from "@/lib/buyer-services";
 
 import type { PdfCompany } from "@/lib/pdf-company";
 import { useEffect, useState } from "react";
-import { Building2, BadgePercent, Save, Loader2, ShieldCheck, RefreshCw, Coins, FileStack, LayoutDashboard, BriefcaseBusiness, BadgeCheck, Send, LogOut, Globe2 } from "lucide-react";
+import { Building2, BadgePercent, Save, Loader2, ShieldCheck, RefreshCw, Coins, FileStack, LayoutDashboard, BriefcaseBusiness, BadgeCheck, Send, LogOut, Globe2, PanelRight, ChevronDown } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
@@ -46,6 +46,7 @@ const companyFields: { key: keyof PdfCompany; label: string; max: number; type?:
 export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut }: { token:string;onSessionChange:(value:{email:string;token:string})=>void;onSessionExpired:()=>void;onSignOut:()=>void }) {
   const [store, setStore] = useState<SiteStore|null>(null), [company, setCompany] = useState<PdfCompany>({ ...COMPANY });
   const [tab, setTab] = useState<string>("overview");
+  const [navigationOpen, setNavigationOpen] = useState(false);
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [security,setSecurity]=useState<SecuritySettings|null>(null);
   const [payoutRequests,setPayoutRequests]=useState<PayoutRequest[]>([]);
@@ -83,19 +84,22 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
         <a className="admin-site-link" href="/marches-publics" onClick={event => {
           if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) prepareBuyerReturn();
         }}><Globe2 size={19} aria-hidden="true"/>عرض الموقع</a>
-        <button type="button" className="admin-header-signout" aria-label="تسجيل الخروج" onClick={onSignOut}><LogOut size={18}/></button>
+        <button type="button" className="admin-header-signout" aria-label="تسجيل الخروج" onClick={onSignOut}><LogOut size={18} aria-hidden="true"/><span>تسجيل الخروج</span></button>
       </div>
     </header>
-    <Tabs className="admin-layout" orientation="horizontal" value={tab} onValueChange={value => {
+    <Tabs className="admin-layout" orientation="vertical" dir="rtl" activationMode="manual" value={tab} onValueChange={value => {
       setTab(value);
       setError("");
       window.history.replaceState(null, "", `#${value}`);
     }}>
-      <div className="admin-navigation">
-        <TabsList className="admin-section-list" aria-label="أقسام الإدارة">
+      <aside className="admin-navigation" data-open={navigationOpen}>
+        <button type="button" className="admin-navigation-toggle" aria-expanded={navigationOpen} aria-controls="admin-sections" onClick={() => setNavigationOpen(open => !open)}>
+          <PanelRight size={18} aria-hidden="true"/>أقسام الإدارة<ChevronDown size={16} aria-hidden="true"/>
+        </button>
+        <TabsList id="admin-sections" className="admin-section-list" aria-label="أقسام الإدارة">
           {adminSections.map(({ id, label, icon: Icon }) => <TabsTrigger value={id} key={id}><Icon size={18} aria-hidden="true"/><span>{label}</span></TabsTrigger>)}
         </TabsList>
-      </div>
+      </aside>
       <main className="admin-main">
         <div className="admin-title"><h1>{activeTitle}</h1><button className="secondary-button" onClick={()=>void load()} disabled={isLocked}><RefreshCw size={16}/>تحديث</button></div>
     {error && <div className="admin-error" role="alert">{error}</div>}
