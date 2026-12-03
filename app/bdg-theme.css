@@ -1319,19 +1319,11 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--bdg-flag-height) - 68px);
-  background: var(--bdg-light-backdrop);
+  background: #12131b url("/images/access-quran-blue.avif") center / cover no-repeat;
 }
-.bdg-arabic-portal .access-layout.access-emblem.access-minimal::before {
-  inset: 0;
-  opacity: 1;
-  background:
-    linear-gradient(90deg, transparent 20%, #f8eff648 42%, #f5ebfbd9 64%, #f1e6f9 85%),
-    url("/images/access-cover-desktop.webp") left center / cover no-repeat;
-}
-.bdg-arabic-portal .access-layout.access-minimal::after {
-  z-index: -1;
-  inset: 0;
-  opacity: .19;
+.bdg-arabic-portal .access-layout.access-emblem.access-minimal::before,
+.bdg-arabic-portal .access-layout.access-emblem.access-minimal::after {
+  content: none;
 }
 .bdg-arabic-portal .access-minimal .access-form-panel {
   flex: 1 0 auto;
@@ -1378,10 +1370,8 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   object-fit: cover;
 }
 @media (max-width: 640px) {
-  .bdg-arabic-portal .access-layout.access-emblem.access-minimal::before {
-    background:
-      linear-gradient(180deg, #e9dbfa0a 15%, #efdef474 47%, #f9ecf2e6 90%),
-      url("/images/access-cover-mobile.webp") center / cover no-repeat;
+  .bdg-arabic-portal .access-layout.access-emblem.access-minimal {
+    background-position: 26% center;
   }
   .bdg-arabic-portal .access-minimal .access-form-panel {
     justify-content: flex-end;
@@ -1413,28 +1403,15 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .bdg-access-page .bdg-marquee-emblem {
   background: radial-gradient(circle at 34% 24%, #e7c6756b, #38659f32 50%, transparent 73%);
 }
-.bdg-access-page .access-layout.access-emblem.access-minimal {
-  background: #12131b;
-}
-.bdg-access-page .access-layout.access-emblem.access-minimal::before {
-  background:
-    linear-gradient(90deg, transparent 44%, #12131b00 52%, #12131b 86%),
-    url("/images/access-quran-blue.avif") left center / auto 100% no-repeat;
-}
-.bdg-access-page .access-layout.access-emblem.access-minimal::after { opacity: .07; }
 .bdg-access-page .access-login-controls .primary-button {
   background: linear-gradient(125deg, #244c96, #142e66);
   border-color: #ab8b3e;
 }
 .bdg-access-page :is(.access-login-controls .access-request-trigger, .access-emblem-footer) {
   color: #f9e4aa;
+  text-shadow: 0 1px 3px #10131e, 0 0 5px #10131e;
 }
 @media (max-width: 640px) {
-  .bdg-access-page .access-layout.access-emblem.access-minimal::before {
-    background:
-      linear-gradient(180deg, transparent 45%, #12131b 100%) top / 100% clamp(240px, 68vw, 430px) no-repeat,
-      url("/images/access-quran-blue.avif") 20% top / 135% auto no-repeat;
-  }
   .bdg-access-page .access-minimal .access-form-panel {
     padding-block-start: clamp(230px, 68vw, 420px);
   }
