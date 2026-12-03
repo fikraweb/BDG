@@ -16,9 +16,7 @@ import DocumentRequests from "@/app/document-requests";
 import CityField from "@/app/city-field";
 import AccountPanel from "@/app/account-panel";
 import BuyerMenu, { ServiceIcon } from "@/app/buyer-menu";
-import { CatalogueContent } from "@/app/furniture-preview";
-import { furnitureCategories } from "@/lib/furniture-preview";
-import { chinaCatalogueLabel, buyerDestination, buyerPageId, navigation, paths } from "@/lib/buyer-navigation";
+import { buyerDestination, buyerPageId, navigation, paths } from "@/lib/buyer-navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
@@ -173,7 +171,6 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const { brandText, welcomeText, flags } = store.settings.accessBanners;
  const promotion = store.settings.accessPromotion;
  const access=screen==="access"||screen==="register";
- const china = furnitureCategories.find(category => category.id === "chine");
 
  return <div className="bdg-arabic-portal" lang="ar" dir="rtl"><Toaster position="top-center" theme="light"/>
  {access&&<header className="site-header access-header access-header-emblem">
@@ -273,7 +270,6 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
    })}
   </nav>}
  </main>}
- {screen==="china" && china && <CatalogueContent category={{ ...china, label: chinaCatalogueLabel }} onReturn={()=>go("hub")} language="ar"/>}
  {isExtraService(screen)&&<main key={screen} className="page-width document-page">
   <button className="breadcrumb" onClick={()=>go("hub")}>الرئيسية<ChevronRight size={15}/><span>{extraServices[screen]}</span></button>
   <div className="section-heading"><div><h1>{extraServices[screen]}</h1></div><div className="section-icon"><ServiceIcon id={screen} size={48}/></div></div>
@@ -283,7 +279,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  <footer className="site-footer page-width"><Brand name={brandName}/><div className="footer-copyright"><span>© {new Date().getFullYear()} {brandName}</span>{screen==="hub"&&<a className="hub-admin-access" href="/admin" onClick={prepareAdminVisit} aria-label="الإدارة" title="الإدارة"><ShieldCheck size={12}/></a>}</div><button className="text-button" onClick={logout} disabled={busy}><LogOut size={15}/>تسجيل الخروج</button></footer></div></div>}</div>}
  {buyer&&hasAccount&&<AccountPanel open={accountOpen} onOpenChange={setAccountOpen} buyer={buyer} onChangePassword={async values=>{const epoch=authEpoch.current;const d=await api("account-password",values);if(epoch!==authEpoch.current)return;if(d.buyer)setBuyer(d.buyer);setHasAccount(!!d.hasAccount);}}/>}
  <AccessStrip label="رئيس BDG Yassine Bensaoud" paused={welcomePaused} onToggle={()=>setWelcomePaused(value=>!value)} pauseLabel="الشريط">
-  <span className="bdg-president-strip"><img src="/images/bdg-logo.webp" alt="BDG" width={42} height={42}/><span>رئيس BDG <bdi>Yassine Bensaoud</bdi></span><img src="/images/divine-guard.webp" alt="الحرس الإلهي" width={42} height={42}/></span>
+  <span className="bdg-president-strip"><img src="/images/bdg-logo.webp" alt="BDG" width={48} height={48}/><span>رئيس BDG <bdi>Yassine Bensaoud</bdi></span><img src="/images/divine-guard-marquee.webp" alt="الحرس الإلهي" width={48} height={48}/></span>
  </AccessStrip>
  </div>;
 }

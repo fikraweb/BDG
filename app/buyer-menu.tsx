@@ -1,19 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Armchair, BookOpen, CircleDollarSign, ClipboardList, FilePenLine, Fingerprint, House, ListChecks, LogOut, Menu, ScrollText, ShieldCheck, Siren, UserMinus, UserPlus, UserRound, X, type LucideIcon } from "lucide-react";
+import { BookOpen, CircleDollarSign, ClipboardList, FilePenLine, Fingerprint, House, ListChecks, LogOut, Menu, ScrollText, ShieldCheck, Siren, UserMinus, UserPlus, UserRound, X, type LucideIcon } from "lucide-react";
 import { navigation } from "@/lib/buyer-navigation";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 
 const icons: Record<string, LucideIcon> = {
-  china: Armchair, destitutions: UserMinus, nominations: UserPlus, decisions: ScrollText,
+  destitutions: UserMinus, nominations: UserPlus, decisions: ScrollText,
   livraison: FilePenLine, echantillons: Siren, caution: CircleDollarSign,
   references: ListChecks, reglementation: BookOpen, echanges: Fingerprint, autres: ShieldCheck,
   hub: House, requests: ClipboardList,
 };
 export function ServiceIcon({ id, size = 40 }: { id: string; size?: number }) {
   const Icon = icons[id] ?? ClipboardList;
-  return <Icon size={size} strokeWidth={1.65} aria-hidden="true"/>;
+  return <span className="bdg-service-symbol" data-service={id} aria-hidden="true">
+    <Icon size={size} strokeWidth={1.9}/>
+  </span>;
 }
 
 type Props = {
