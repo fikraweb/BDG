@@ -1319,7 +1319,7 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--bdg-flag-height) - 68px);
-  background: #12131b url("/images/access-quran-blue.avif") center / cover no-repeat;
+  background: #21170f url("/images/access-quran-gold.avif") center / cover no-repeat;
 }
 .bdg-arabic-portal .access-layout.access-emblem.access-minimal::before,
 .bdg-arabic-portal .access-layout.access-emblem.access-minimal::after {
@@ -1371,7 +1371,7 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 }
 @media (max-width: 640px) {
   .bdg-arabic-portal .access-layout.access-emblem.access-minimal {
-    background-position: 26% center;
+    background-position: 58% center;
   }
   .bdg-arabic-portal .access-minimal .access-form-panel {
     justify-content: flex-end;
@@ -1383,33 +1383,33 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 
 /* The access marquees use the blue and gold of the Quran cover. */
 .bdg-access-page {
-  --access-ink-blue: #0b1732;
-  --access-cover-blue: #153675;
-  --access-cover-gold: #d9b651;
+  --access-ink: #21160f;
+  --access-wood: #55351f;
+  --access-cover-gold: #c49b4e;
 }
 .bdg-access-page .access-header.access-header-emblem {
   padding-block: 4px;
-  background: linear-gradient(100deg, var(--access-ink-blue), var(--access-cover-blue), var(--access-ink-blue));
+  background: linear-gradient(100deg, var(--access-ink), var(--access-wood), var(--access-ink));
   border-block: 1px solid var(--access-cover-gold);
 }
-.bdg-access-page .access-flag-strip { background: var(--access-ink-blue); }
+.bdg-access-page .access-flag-strip { background: var(--access-ink); }
 .bdg-access-page .access-strip.bdg-president-marquee {
-  color: #f9e4aa;
+  color: #f4deaa;
   border-color: var(--access-cover-gold);
-  background: radial-gradient(ellipse at 75% 0%, #3964a166, transparent 68%),
-    linear-gradient(100deg, var(--access-ink-blue), var(--access-cover-blue), var(--access-ink-blue));
-  box-shadow: inset 0 1px #f9e4aa38, inset 0 -2px #060c1faa;
+  background: radial-gradient(ellipse at 75% 0%, #a5683766, transparent 68%),
+    linear-gradient(100deg, var(--access-ink), var(--access-wood), var(--access-ink));
+  box-shadow: inset 0 1px #f4deaa38, inset 0 -2px #130b06aa;
 }
 .bdg-access-page .bdg-marquee-emblem {
-  background: radial-gradient(circle at 34% 24%, #e7c6756b, #38659f32 50%, transparent 73%);
+  background: radial-gradient(circle at 34% 24%, #e0b8676b, #88582f32 50%, transparent 73%);
 }
 .bdg-access-page .access-login-controls .primary-button {
-  background: linear-gradient(125deg, #244c96, #142e66);
-  border-color: #ab8b3e;
+  background: linear-gradient(125deg, #644121, #3b2415);
+  border-color: #b68a47;
 }
 .bdg-access-page :is(.access-login-controls .access-request-trigger, .access-emblem-footer) {
-  color: #f9e4aa;
-  text-shadow: 0 1px 3px #10131e, 0 0 5px #10131e;
+  color: #f4deaa;
+  text-shadow: 0 1px 3px #1a0f08, 0 0 5px #1a0f08;
 }
 @media (max-width: 640px) {
   .bdg-access-page .access-minimal .access-form-panel {
