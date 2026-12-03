@@ -5,10 +5,10 @@ import CountrySelect from "@/app/country-select";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const fields = [
-  { name: "firstName", label: "Prénom", type: "text", max: 80, autoComplete: "given-name" },
-  { name: "lastName", label: "Nom", type: "text", max: 80, autoComplete: "family-name" },
-  { name: "phone", label: "Téléphone", type: "tel", max: 30, autoComplete: "tel" },
-  { name: "email", label: "Email", type: "email", max: 254, autoComplete: "email" },
+  { name: "firstName", label: "الاسم الشخصي", type: "text", max: 80, autoComplete: "given-name" },
+  { name: "lastName", label: "الاسم العائلي", type: "text", max: 80, autoComplete: "family-name" },
+  { name: "phone", label: "رقم الهاتف", type: "tel", max: 30, autoComplete: "tel" },
+  { name: "email", label: "البريد الإلكتروني", type: "email", max: 254, autoComplete: "email" },
 ] as const;
 
 export default function AccessRequestDialog() {
@@ -29,25 +29,25 @@ export default function AccessRequestDialog() {
         body: JSON.stringify(body),
       });
       const data = await response.json() as { received?: boolean; error?: string };
-      if (!response.ok || !data.received) throw new Error(data.error || "La demande n’a pas pu être enregistrée.");
+      if (!response.ok || !data.received) throw new Error(data.error || "تعذّر تسجيل الطلب.");
       setSent(true);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "La demande n’a pas pu être enregistrée.");
+      setError(reason instanceof Error ? reason.message : "تعذّر تسجيل الطلب.");
     } finally { setBusy(false); }
   }
 
   return <Dialog>
-    <DialogTrigger asChild><button type="button" className="access-request-trigger">Demander le mot de passe</button></DialogTrigger>
-    <DialogContent className="access-request-dialog">
-      <DialogTitle>Demander le mot de passe</DialogTitle>
-      <DialogDescription>L’équipe BDG vous répondra par email.</DialogDescription>
-      {sent ? <p role="status">Votre demande a été prise en compte.</p> : <form onSubmit={submit}>
+    <DialogTrigger asChild><button type="button" className="access-request-trigger">طلب رمز الدخول</button></DialogTrigger>
+    <DialogContent className="access-request-dialog" dir="rtl">
+      <DialogTitle>طلب رمز الدخول</DialogTitle>
+      <DialogDescription>سيتواصل معك فريق BDG عبر البريد الإلكتروني.</DialogDescription>
+      {sent ? <p role="status">تم تسجيل طلبك.</p> : <form onSubmit={submit}>
         <fieldset disabled={busy} className="access-request-fields">
           {fields.map(field => <label className="field" key={field.name}>{field.label}
             <input name={field.name} type={field.type} autoComplete={field.autoComplete} required maxLength={field.max}/>
           </label>)}
-          <label className="field">Pays<CountrySelect/></label>
-          <button type="submit" className="primary-button">{busy ? "Envoi…" : "Envoyer ma demande"}</button>
+          <label className="field">البلد<CountrySelect language="ar"/></label>
+          <button type="submit" className="primary-button">{busy ? "جارٍ الإرسال…" : "إرسال الطلب"}</button>
         </fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}
       </form>}

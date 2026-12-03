@@ -1011,3 +1011,116 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   background: #fff8e9;
   color: #19392e;
 }
+
+/* Light Arabic portal and administration. */
+.bdg-arabic-portal, .bdg-arabic-admin, .admin-access {
+  --bdg-ink: #1c4034;
+  --bdg-muted: #445c51;
+  --bdg-surface: #fffefa;
+  --bdg-line: #c5d6c9;
+  --bdg-light-backdrop: radial-gradient(ellipse at 78% 0%, #e3efe5, transparent 58%), #f6f9f4;
+  font-family: "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+  line-height: 1.65;
+}
+.bdg-arabic-portal .bdg-themed, .bdg-arabic-admin.bdg-themed, .admin-access.bdg-themed {
+  --bdg-cream: #1c4034;
+  --bdg-soft-text: #445c51;
+  --bdg-gold: #715420;
+  --bdg-paper: #fffefa;
+  --bdg-panel-edge: #c5d6c9;
+  --bdg-control-edge: #a9c0b0;
+  background: var(--bdg-light-backdrop);
+  color: var(--bdg-ink);
+}
+.bdg-arabic-portal .bdg-themed::before, .bdg-arabic-admin.bdg-themed::before, .admin-access.bdg-themed::before { opacity: .12; }
+.bdg-arabic-portal :is(h1,h2,h3), .bdg-arabic-admin :is(h1,h2,h3) {
+  font-family: inherit;
+  letter-spacing: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.bdg-arabic-portal .buyer-page-layout { display: block; }
+.bdg-portal-toolbar {
+  position: sticky; top: 0; z-index: 15;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px clamp(14px, 4vw, 54px);
+  background: #fffef8ed; border-bottom: 1px solid #c3d3c6; backdrop-filter: blur(12px);
+}
+.bdg-portal-toolbar img { object-fit: contain; }
+.bdg-portal-toolbar nav, .bdg-menu-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.bdg-portal-toolbar button, .bdg-menu-links button {
+  min-height: 44px; display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 12px; border: 1px solid #c5d6c9; border-radius: 10px;
+  color: #1c4034; background: #fffefa; text-align: start;
+  transition: background-color 180ms, border-color 180ms, transform 180ms;
+}
+.bdg-portal-toolbar button:hover, .bdg-menu-links button:hover, .bdg-menu-links [aria-current="page"] { background: #dcebe1; border-color: #91b19c; }
+.bdg-portal-toolbar button:active, .bdg-menu-links button:active { transform: scale(.97); }
+[data-slot="dialog-content"].bdg-portal-menu { width: min(94vw, 690px); max-width: none; max-height: 88dvh; overflow: auto; background: #fffefa; color: #1c4034; }
+.bdg-menu-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+.bdg-menu-links button svg { flex: none; }
+.bdg-menu-close { position: absolute; inset-inline-end: 12px; top: 12px; padding: 7px; }
+.bdg-hub-heading { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.bdg-hub-heading h1 { margin: 0; color: #1c4034; font-size: clamp(1.45rem, 4vw, 2.65rem); font-weight: 760; }
+.bdg-hub-heading img { object-fit: contain; width: clamp(48px, 9vw, 74px); height: auto; }
+.bdg-hub-flags { position: relative; margin-bottom: 22px; border-radius: 12px; overflow: hidden; }
+.bdg-hub-flags > button { position: absolute; top: 50%; inset-inline-end: 8px; translate: 0 -50%; padding: 7px; background: #fffefa; color: #1c4034; border-radius: 8px; }
+.bdg-arabic-portal .service-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.8vw, 22px); }
+.bdg-arabic-portal .service-tiles .service-tile {
+  display: flex; align-items: center; gap: clamp(8px, 1.6vw, 18px); min-width: 0; min-height: 116px;
+  padding: clamp(9px, 2vw, 20px); border: 1px solid #bad0c1; border-radius: 16px;
+  background: #fffefa; color: #1c4034; text-align: start; line-height: 1.55;
+  box-shadow: 0 7px 20px #294f3910;
+  transition: transform 200ms, box-shadow 200ms, border-color 200ms;
+}
+.bdg-arabic-portal .service-tiles .service-tile:hover { transform: translateY(-3px); border-color: #7ca890; box-shadow: 0 10px 25px #294f3922; }
+.bdg-arabic-portal .service-tiles .service-tile::before { display: none; }
+.bdg-arabic-portal .service-tile > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.bdg-arabic-portal .service-tile .tile-icon {
+  width: 55px; height: 55px; flex: 0 0 55px; display: grid; place-items: center;
+  border-radius: 12px; background: #e4f0e7; color: #28664b; box-shadow: none;
+}
+.bdg-arabic-portal .document-page { padding-block: 34px; }
+.bdg-arabic-portal .document-page h1 { font-size: clamp(1.45rem, 3vw, 2.55rem); }
+.bdg-arabic-portal .quran-reader { display: grid; gap: 18px; }
+.quran-reader select { width: min(100%, 320px); }
+.quran-reader .quran-verses { font-family: "Noto Naskh Arabic", "Traditional Arabic", serif; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 2.25; overflow-wrap: anywhere; }
+.quran-verse-number { color: #816327; }
+.quran-source a { text-decoration: underline; }
+.bdg-arabic-portal .access-strip-track { direction: ltr; }
+.bdg-arabic-portal .access-strip:not(.access-flag-strip) { background: #edf4e9; color: #253f30; border-color: #c2d2bf; }
+.bdg-arabic-portal .access-strip-pause { background: #fffefa; color: #1c4034; }
+.bdg-president-strip { display: inline-flex; align-items: center; gap: 14px; font: 650 1rem/1.55 Tahoma, sans-serif; direction: rtl; }
+.bdg-president-strip img { width: 42px; height: 42px; object-fit: contain; }
+.bdg-arabic-portal .access-layout.access-emblem { background: var(--bdg-light-backdrop); }
+.bdg-arabic-portal .access-layout.access-minimal::before { opacity: .24; background-blend-mode: multiply; }
+.bdg-arabic-portal .access-card, .bdg-arabic-portal .access-registration .access-card {
+  background: #fffef9f2; color: #1c4034; box-shadow: 0 14px 36px #294f3924; border-color: #a9c0b0;
+}
+.bdg-arabic-portal .access-card :is(h1,.lead,.field,.data-note,.field-note,.access-form-caption,.account-tabs button,.text-button,.registration-review-notice,.access-request-trigger) { color: #1c4034; }
+.bdg-arabic-portal .access-card .account-tabs { background: #e2eee5; }
+.bdg-arabic-portal .access-card .primary-button { color: #12332a; background: #d5e8da; border-color: #a2c4ad; box-shadow: none; }
+[data-slot="dialog-content"].access-request-dialog { background: #fffefa; color: #1c4034; }
+.access-request-dialog :is([data-slot="dialog-description"], .access-request-fields > .field) { color: #1c4034; }
+.admin-dashboard.bdg-arabic-admin .admin-layout { display: block; }
+.admin-dashboard.bdg-arabic-admin .admin-navigation { position: static; background: #e5efe7; margin-bottom: 20px; }
+.admin-dashboard.bdg-arabic-admin .admin-section-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-dashboard.bdg-arabic-admin .admin-section-list [role="tab"] { width: auto; color: #1c4034; }
+.admin-dashboard.bdg-arabic-admin .admin-section-list [role="tab"][data-state="active"] { color: #fff; background: #28664b; }
+.bdg-arabic-admin .admin-header { background: #e8f1e8; color: #1c4034; }
+.bdg-arabic-admin .admin-header :is(.admin-brand, .admin-brand small, .admin-site-link, .admin-header-signout) { color: #1c4034; }
+.bdg-admin-content-list { display: grid; gap: 16px; }
+.bdg-arabic-admin .buyer-service-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .bdg-arabic-portal .service-tiles .service-tile { flex-direction: column; justify-content: start; text-align: center; min-height: 116px; font-size: .88rem; }
+  .bdg-arabic-portal .service-tile .tile-icon { width: 42px; height: 42px; flex-basis: 42px; }
+  .bdg-arabic-portal .service-tile .tile-icon svg { width: 27px; height: 27px; }
+  .bdg-portal-toolbar button { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bdg-arabic-portal .access-strip-track, .bdg-arabic-portal .service-tile { animation: none !important; transition: none !important; }
+  .bdg-arabic-portal .service-tile:hover { transform: none; }
+}
+.bdg-arabic-portal .furniture-catalogue :is(.furniture-catalogue-back,h1,p) { color: #1c4034; }
+.admin-access.bdg-themed .admin-login-card { background: #fffefa; color: #1c4034; border-color: #b3cbb9; }
+.admin-access .admin-login-card :is(h1,p,.field,.admin-return) { color: #1c4034; }

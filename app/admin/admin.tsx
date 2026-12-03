@@ -1,4 +1,5 @@
 "use client";
+import { contentServices } from "@/lib/buyer-services";
 
 import type { PdfCompany } from "@/lib/pdf-company";
 import { useEffect, useState } from "react";
@@ -6,7 +7,6 @@ import { Building2, BadgePercent, Save, Loader2, ShieldCheck, RefreshCw, Coins, 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
-import AdminOverview from "@/app/admin/overview";
 import AccessPromotionPanel from "@/app/admin/access-promotion-panel";
 import RegistrationReviewPanel from "@/app/admin/registration-review-panel";
 import AccessRequestsPanel from "@/app/admin/access-requests-panel";
@@ -26,18 +26,16 @@ import { BRAND_NAME, COMPANY } from "@/lib/company";
 import type { SiteStore } from "@/lib/site-types";
 
 const adminSections = [
-  { id: "overview", label: "Tableau de bord", icon: LayoutDashboard },
-  { id: "documents", label: "Documents", icon: FileStack },
-  { id: "service-requests", label: "Autres services", icon: BriefcaseBusiness },
-  { id: "references", label: "Références de la société", icon: BadgeCheck },
-  { id: "payouts", label: "Versements", icon: Coins },
-  { id: "remise", label: "Remise", icon: BadgePercent },
-  { id: "company", label: "Entreprise", icon: Building2 },
-  { id: "access-banners", label: "Bandeaux", icon: Globe2 },
-  { id: "invitation", label: "Inviter", icon: Send },
-  { id: "registrations", label: "Inscriptions", icon: BadgeCheck },
-  { id: "access-requests", label: "Demandes d’accès", icon: ShieldCheck },
-  { id: "security", label: "Accès", icon: ShieldCheck },
+  { id: "overview", label: "الطلبات الواردة", icon: LayoutDashboard },
+  { id: "documents", label: "الوثائق", icon: FileStack },
+  { id: "service-requests", label: "إدارة الأقسام", icon: BriefcaseBusiness },
+  { id: "payouts", label: "أرشيف التحويلات", icon: Coins },
+  { id: "company", label: "المؤسسة", icon: Building2 },
+  { id: "access-banners", label: "الأشرطة المتحركة", icon: Globe2 },
+  { id: "invitation", label: "الدعوات", icon: Send },
+  { id: "registrations", label: "طلبات التسجيل", icon: BadgeCheck },
+  { id: "access-requests", label: "طلبات الدخول", icon: ShieldCheck },
+  { id: "security", label: "الأمان", icon: ShieldCheck },
 ] as const;
 
 const companyFields: { key: keyof PdfCompany; label: string; max: number; type?: string; optional?: boolean }[] = [
@@ -47,23 +45,21 @@ const companyFields: { key: keyof PdfCompany; label: string; max: number; type?:
   { key: "taxeProfessionnelle", label: "N° TP · Taxe professionnelle", max: 40 }, { key: "cnss", label: "N° CNSS", max: 40 }, { key: "ice", label: "ICE", max: 40 },
 ];
 export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut }: { token:string;onSessionChange:(value:{email:string;token:string})=>void;onSessionExpired:()=>void;onSignOut:()=>void }) {
-  const [store, setStore] = useState<SiteStore|null>(null), [company, setCompany] = useState<PdfCompany>({ ...COMPANY }), [rate, setRate] = useState("5");
+  const [store, setStore] = useState<SiteStore|null>(null), [company, setCompany] = useState<PdfCompany>({ ...COMPANY });
   const [tab, setTab] = useState<string>("overview");
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [security,setSecurity]=useState<SecuritySettings|null>(null);
   const [payoutRequests,setPayoutRequests]=useState<PayoutRequest[]>([]);
-  const [recentPayouts,setRecentPayouts]=useState<PayoutRequest[]>([]);
-  function apply(data: SiteStore & {payoutRequests?:PayoutRequest[];security?:SecuritySettings}, unfiltered = true) {
+  function apply(data: SiteStore & {payoutRequests?:PayoutRequest[];security?:SecuritySettings}) {
     setStore(data);
     if (data.security) setSecurity(data.security);
     if (data.payoutRequests) {
       setPayoutRequests(data.payoutRequests);
-      if (unfiltered) setRecentPayouts(data.payoutRequests);
     }
   }
   async function load(remiseReference="") {
     setLoading(true); setError("");
-    try { const r = await fetch("/api/admin"+(remiseReference?"?remiseReference="+encodeURIComponent(remiseReference):""), { cache: "no-store",headers:{Authorization:"Bearer "+token} }); const data = await r.json() as SiteStore & { error?: string }; if (!r.ok) {if(r.status===403)onSessionExpired();throw new Error(data.error);} apply(data, !remiseReference); setCompany(data.settings.company); setRate(String(data.settings.remiseRate)); }
+    try { const r = await fetch("/api/admin"+(remiseReference?"?remiseReference="+encodeURIComponent(remiseReference):""), { cache: "no-store",headers:{Authorization:"Bearer "+token} }); const data = await r.json() as SiteStore & { error?: string }; if (!r.ok) {if(r.status===403)onSessionExpired();throw new Error(data.error);} apply(data); setCompany(data.settings.company); }
     catch (error) { setError((error as Error).message || "Impossible de charger l’administration."); }
     finally { setLoading(false); }
   }
@@ -79,35 +75,33 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
     catch (error) { const message = (error as Error).message || "L’enregistrement a échoué. Réessayez."; setError(message); toast.error(message); return false; }
     finally { setBusy(false); }
   }
-  const sampleRate = Number(rate.replace(",", "."));
-  const example = Number.isFinite(sampleRate) && sampleRate >= 0 && sampleRate <= 100 ? calculateRemise(1000, sampleRate) : null;
   const isLocked = busy || loading;
-  const activeTitle = adminSections.find(section => section.id === tab)?.label ?? "Tableau de bord";
-  return <div className="admin-shell bdg-themed admin-dashboard"><Toaster position="top-center"/>
+  const activeTitle = adminSections.find(section => section.id === tab)?.label ?? "الطلبات الواردة";
+  return <div className="admin-shell bdg-themed admin-dashboard bdg-arabic-admin" lang="ar" dir="rtl"><Toaster position="top-center"/>
     <header className="admin-header">
-      <a className="admin-brand" href="/"><img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/><span>{BRAND_NAME}<small>Administration</small></span></a>
+      <a className="admin-brand" href="/"><img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/><span>{BRAND_NAME}<small>الإدارة</small></span></a>
       <div className="admin-header-actions">
         <a className="admin-site-link" href="/marches-publics" onClick={event => {
           if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) prepareBuyerReturn();
-        }}><Globe2 size={19} aria-hidden="true"/>Voir le site</a>
-        <button type="button" className="admin-header-signout" aria-label="Déconnexion admin" onClick={onSignOut}><LogOut size={18}/></button>
+        }}><Globe2 size={19} aria-hidden="true"/>عرض الموقع</a>
+        <button type="button" className="admin-header-signout" aria-label="تسجيل الخروج" onClick={onSignOut}><LogOut size={18}/></button>
       </div>
     </header>
-    <Tabs className="admin-layout" orientation="vertical" value={tab} onValueChange={value => {
+    <Tabs className="admin-layout" orientation="horizontal" value={tab} onValueChange={value => {
       setTab(value);
       setError("");
       window.history.replaceState(null, "", `#${value}`);
     }}>
-      <aside className="admin-navigation">
-        <TabsList className="admin-section-list" aria-label="Sections d’administration">
+      <div className="admin-navigation">
+        <TabsList className="admin-section-list" aria-label="أقسام الإدارة">
           {adminSections.map(({ id, label, icon: Icon }) => <TabsTrigger value={id} key={id}><Icon size={18} aria-hidden="true"/><span>{label}</span></TabsTrigger>)}
         </TabsList>
-      </aside>
+      </div>
       <main className="admin-main">
-        <div className="admin-title"><h1>{activeTitle}</h1><button className="secondary-button" onClick={()=>void load()} disabled={isLocked}><RefreshCw size={16}/>Actualiser</button></div>
+        <div className="admin-title"><h1>{activeTitle}</h1><button className="secondary-button" onClick={()=>void load()} disabled={isLocked}><RefreshCw size={16}/>تحديث</button></div>
     {error && <div className="admin-error" role="alert">{error}</div>}
-    {loading && !store ? <div className="admin-loading"><Loader2 className="spin"/>Chargement des paramètres…</div> : !store ? <button className="primary-button" onClick={()=>void load()}>Réessayer</button> : <>
-    <TabsContent className="admin-tab-panel" value="overview"><AdminOverview requests={recentPayouts} rate={store.settings.remiseRate}/></TabsContent>
+    {loading && !store ? <div className="admin-loading"><Loader2 className="spin"/>جارٍ تحميل الإعدادات…</div> : !store ? <button className="primary-button" onClick={()=>void load()}>إعادة المحاولة</button> : <>
+    <TabsContent className="admin-tab-panel" value="overview"><ServiceRequestsPanel token={token}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="company"><section className="admin-panel"><div className="admin-panel-heading"><h2>Informations de l’entreprise</h2><p>Ces coordonnées apparaissent sur les nouvelles demandes et leurs PDF.</p></div><form onSubmit={e => { e.preventDefault(); void save("settings-save", { company, remiseRate: store.settings.remiseRate, revision: store.settings.revision }); }}>
       <fieldset disabled={isLocked} className="admin-fields"><label className="field admin-full">Adresse<textarea required maxLength={400} rows={2} value={company.address} onChange={e => setCompany({ ...company, address: e.target.value })}/></label>{companyFields.map(field => <label className={`field${field.key === "name" ? " admin-full" : ""}`} key={field.key}>{field.label}<input type={field.type || "text"} maxLength={field.max} required={!field.optional} value={company[field.key] ?? ""} onChange={e => setCompany({ ...company, [field.key]: e.target.value })}/></label>)}</fieldset>
       <div className="admin-save"><button className="primary-button" disabled={isLocked}>{busy ? <Loader2 className="spin" size={18}/> : <Save size={18}/>}Enregistrer les coordonnées</button></div></form></section>
@@ -125,7 +119,6 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
         <button type="submit" className="primary-button" disabled={isLocked}><Save size={17} aria-hidden="true"/>Enregistrer les liens</button>
       </form>
     </section></TabsContent>
-    <TabsContent className="admin-tab-panel" value="remise"><section className="admin-panel admin-remise-panel"><form onSubmit={e => { e.preventDefault(); void save("settings-save", { company: store.settings.company, remiseRate: sampleRate, revision: store.settings.revision }); }}><div className="admin-panel-heading"><h2>Pourcentage de remise</h2><p>Le taux s’applique aux demandes de remise.</p></div><label className="field admin-rate-field">Remise (%)<input inputMode="decimal" type="number" min={0} max={100} step="0.01" required value={rate} onChange={e => setRate(e.target.value)} disabled={isLocked}/></label><p className="admin-help">Les clients voient le taux et ne peuvent pas le modifier. Les anciennes demandes gardent leur calcul d’origine.</p><button className="primary-button" disabled={isLocked || !example}>{busy ? <Loader2 className="spin" size={18}/> : <Save size={18}/>}Enregistrer le taux</button></form><aside className="admin-rate-example"><span>REMISE D’ACHAT SUR 1 000 MAD</span><strong>{example ? money(example.discount) : "—"}</strong><dl><div><dt>Avant remise</dt><dd>{money(1000)}</dd></div><div><dt>Remise de {example?.rate ?? "—"} %</dt><dd>{example ? money(example.discount) : "—"}</dd></div></dl><small>Taux enregistré : {store.settings.remiseRate} %</small></aside></section></TabsContent>
     <TabsContent className="admin-tab-panel" value="access-banners"><AccessBannersPanel key={store.settings.revision} settings={store.settings} locked={isLocked} onSave={save}/>
       <AccessPromotionPanel key={`promo-${store.settings.revision}`} promotion={store.settings.accessPromotion} revision={store.settings.revision} locked={isLocked} onSave={save}/>
     </TabsContent>
@@ -134,11 +127,9 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
     <TabsContent className="admin-tab-panel" value="access-requests"><AccessRequestsPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="security">{security&&<SecurityPanel settings={security} locked={isLocked} onSave={save}/>}</TabsContent>
     <TabsContent className="admin-tab-panel" value="service-requests">
-      <CompanyContentPanel section="otherServices" entries={store.settings.content.otherServices} locked={isLocked} onRefresh={()=>void load()} onSave={entry=>save("company-content-save",{ ...entry, section:"otherServices", revision:store.settings.revision })}/>
-      <details className="company-request-history"><summary>Demandes de services reçues</summary><ServiceRequestsPanel token={token}/></details>
-    </TabsContent>
-    <TabsContent className="admin-tab-panel" value="references">
-      <CompanyContentPanel section="references" entries={store.settings.content.references} locked={isLocked} onRefresh={()=>void load()} onSave={entry=>save("company-content-save",{ ...entry, section:"references", revision:store.settings.revision })}/>
+      <div className="bdg-admin-content-list">
+        {(Object.keys(contentServices) as (keyof typeof contentServices)[]).map(section => <CompanyContentPanel key={section} section={section} entries={store.settings.content[section]} locked={isLocked} onRefresh={()=>void load()} onSave={entry=>save("company-content-save", { ...entry, section, revision:store.settings.revision })}/>)}
+      </div>
     </TabsContent>
     <TabsContent className="admin-tab-panel" value="documents"><DocumentsPanel token={token} onSessionExpired={onSessionExpired} company={store.settings.company}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="payouts"><PayoutPanel requests={payoutRequests} locked={isLocked} onSend={values=>save("payout-send",values)} onSearch={q=>void load(q)}/></TabsContent>

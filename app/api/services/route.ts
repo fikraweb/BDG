@@ -22,46 +22,48 @@ export async function GET(request: Request) {
   }
 }
 
-function cautionRequest(fields: Record<string, unknown>) {
-  const maitreOuvrage = countryCode(fields.maitreOuvrage);
-  if (!maitreOuvrage) throw new ApiError("Choisissez un pays proposé dans la liste.");
-  const devisReference = textField(fields.devisReference, "La référence du devis", 100);
-  const objet = textField(fields.objet, "L’objet de la prestation", 1000);
-  const amount = textField(fields.montant, "Le montant de la caution", 32).replace(/[ \u00a0\u202f]/g, "").replace(",", ".");
-  if (!/^\d{1,11}(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || Number(amount) > 1e10) {
-    throw new ApiError("Saisissez un montant de caution positif avec deux décimales au maximum.");
+function projectRequest(kind: string, fields: Record<string, unknown>) {
+  const country = countryCode(fields.maitreOuvrage);
+  if (!country) throw new ApiError("اختر البلد من اللائحة.");
+  const title = textField(fields.subject, "عنوان الطلب", 160);
+  const message = textField(fields.message, "رسالة الطلب", 3000);
+  const sector = textField(fields.sector, "القطاع المعني", 160);
+  const body = [`البلد: ${countryName(country)}`, `القطاع: ${sector}`];
+  if (kind !== "livraison") {
+    const amount = textField(fields.montant, "الميزانية المقترحة", 32)
+      .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632))
+      .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776))
+      .replace(/[ \u00a0\u202f٬]/g, "").replace(/[,٫]/, ".");
+    if (!/^\d{1,11}(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || Number(amount) > 1e10) {
+      throw new ApiError("أدخل ميزانية موجبة بمنزلتين عشريتين على الأكثر.");
+    }
+    body.push(`الميزانية المقترحة: ${money(Number(amount))}`);
   }
-  return {
-    title: devisReference,
-    body: [
-      `Pays : ${countryName(maitreOuvrage)}`,
-      `Objet de la prestation : ${objet}`,
-      `Montant de la caution : ${money(Number(amount))}`,
-    ].join("\n"),
-  };
+  body.push(`رسالة الطلب:\n${message}`);
+  return { title, body: body.join("\n") };
 }
 
 export async function POST(request: Request) {
   try {
     const { buyer } = await session(request, true);
     checkAdminOrigin(request);
-    if (!request.headers.get("content-type")?.startsWith("application/json")) throw new ApiError("Requête invalide.");
+    if (!request.headers.get("content-type")?.startsWith("application/json")) throw new ApiError("الطلب غير صالح.");
     let data: unknown;
     try {
-      data = JSON.parse(new TextDecoder().decode(await limitedBody(request, 16000)));
+      data = JSON.parse(new TextDecoder().decode(await limitedBody(request, 32000)));
     } catch (error) {
       if (error instanceof ApiError) throw error;
-      throw new ApiError("Requête invalide.");
+      throw new ApiError("الطلب غير صالح.");
     }
-    if (!data || typeof data !== "object" || Array.isArray(data)) throw new ApiError("Requête invalide.");
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new ApiError("الطلب غير صالح.");
     const fields = data as Record<string, unknown>;
     const { kind, subject, message, key } = fields;
     if (!isServiceRequestKind(kind) || typeof key !== "string" || !/^[0-9a-f-]{36}$/i.test(key)) {
-      throw new ApiError("Requête invalide.");
+      throw new ApiError("الطلب غير صالح.");
     }
-    const { title, body } = kind === "caution"
-      ? cautionRequest(fields)
-      : { title: textField(subject, "L’objet", 160), body: textField(message, "Le message", 3000) };
+    const { title, body } = kind === "echanges"
+      ? { title: textField(subject, "الموضوع", 160), body: textField(message, "الرسالة", 3000) }
+      : projectRequest(kind, fields);
     const reference = "BDG-" + (await hash(buyer!.id + ":" + kind + ":" + key)).slice(0, 16).toUpperCase();
     await db().prepare(
       `INSERT INTO buyer_service_requests (id, buyer_id, kind, subject, message, created_at)
@@ -71,6 +73,6 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof ApiError) return reply({ error: error.message }, error.status);
     console.error("BDG service request failed", error instanceof Error ? error.message : "unknown");
-    return reply({ error: "La demande n’a pas pu être enregistrée. Réessayez." }, 503);
+    return reply({ error: "تعذّر تسجيل الطلب. حاول مرة أخرى." }, 503);
   }
 }

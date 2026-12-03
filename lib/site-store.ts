@@ -1,3 +1,4 @@
+import { contentServices } from "@/lib/buyer-services";
 import type { PdfCompany } from "@/lib/pdf-company";
 import { emptyAccessPromotion, promotionImageLimit, promotionTextLimit } from "@/lib/access-promotion";
 import { socialPlatforms, type SocialLinks } from "@/lib/social-links";
@@ -18,7 +19,8 @@ export async function readSettings(): Promise<SiteSettings> {
   const stored = JSON.parse(row.value) as Omit<SiteSettings, "revision">;
   const accessPromotion = stored.accessPromotion ?? emptyAccessPromotion;
   const socialLinks = stored.socialLinks ?? {};
-  const content = stored.content ?? { otherServices: [], references: [] };
+  const previousContent: Partial<SiteSettings["content"]> = stored.content ?? {};
+  const content = { destitutions: [], nominations: [], decisions: [], references: [], otherServices: [], ...previousContent };
   const accessBanners = stored.accessBanners ?? DEFAULT_ACCESS_BANNERS;
   if (accessBanners.flagCatalogVersion !== FLAG_CATALOG_VERSION) {
     return { ...stored, content, socialLinks, accessPromotion, revision: row.revision, accessBanners: {
@@ -36,10 +38,8 @@ export async function readPublicSettings(): Promise<SiteSettings> {
     ? { ...settings.accessPromotion, image: `/api/access-promotion?v=${settings.revision}` }
     : emptyAccessPromotion;
   const { pdfSigner: _pdfSigner, ...company } = settings.company;
-  return { ...settings, company, accessPromotion, content: {
-    otherServices: settings.content.otherServices.filter(entry => entry.visible),
-    references: settings.content.references.filter(entry => entry.visible),
-  } };
+  const content = Object.fromEntries(Object.entries(settings.content).map(([section, entries]) => [section, entries.filter(entry => entry.visible)])) as SiteSettings["content"];
+  return { ...settings, company, accessPromotion, content };
 }
 
 function cleanText(value: unknown, label: string, max: number) {
@@ -77,7 +77,7 @@ export async function saveAccessBanners(body: Record<string, unknown>) {
 
 export async function saveCompanyContent(body: Record<string, unknown>) {
   const { section, id, visible } = body;
-  if ((section !== "references" && section !== "otherServices") ||
+  if (typeof section !== "string" || !Object.hasOwn(contentServices, section) ||
       typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) || typeof visible !== "boolean") {
     throw new ApiError("Contenu invalide.");
   }
@@ -88,13 +88,14 @@ export async function saveCompanyContent(body: Record<string, unknown>) {
     visible,
   };
   const settings = await readSettings();
-  const current = settings.content[section];
+  const category = section as keyof typeof contentServices;
+  const current = settings.content[category];
   const index = current.findIndex(item => item.id === id);
   if (index < 0 && current.length >= 100) throw new ApiError("Cette rubrique contient déjà 100 entrées.");
   const entries = [...current];
   if (index < 0) entries.unshift(entry);
   else entries[index] = entry;
-  await updateSettings({ ...settings, content: { ...settings.content, [section]: entries } }, revision(body.revision));
+  await updateSettings({ ...settings, content: { ...settings.content, [category]: entries } }, revision(body.revision));
 }
 
 export async function saveSocialLinks(body: Record<string, unknown>) {

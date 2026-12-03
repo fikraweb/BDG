@@ -30,21 +30,22 @@ function FurniturePhoto({ photo }: { photo: PreviewPhoto }) {
   </Dialog>;
 }
 
-export function CatalogueContent({ category, onReturn }: {
+export function CatalogueContent({ category, onReturn, language = "fr" }: {
   category: typeof furnitureCategories[number];
   onReturn?: () => void;
+  language?: "fr" | "ar";
 }) {
   return <main className="furniture-catalogue bdg-themed">
     <header className="furniture-catalogue-hero">
       <div className="furniture-catalogue-body">
         {onReturn
-          ? <button type="button" className="furniture-catalogue-back" onClick={onReturn}><ArrowLeft size={18} aria-hidden="true"/>Retour aux services</button>
-          : <a className="furniture-catalogue-back" href="/"><ArrowLeft size={18} aria-hidden="true"/>Retour à l’accès</a>}
+          ? <button type="button" className="furniture-catalogue-back" onClick={onReturn}><ArrowLeft size={18} aria-hidden="true"/>{language === "ar" ? "العودة إلى الرئيسية" : "Retour aux services"}</button>
+          : <a className="furniture-catalogue-back" href="/"><ArrowLeft size={18} aria-hidden="true"/>{language === "ar" ? "العودة إلى صفحة الدخول" : "Retour à l’accès"}</a>}
         <h1>{category.label}</h1>
       </div>
     </header>
     <div className="furniture-catalogue-body">
-      <p>Photos d’illustration · Prix indicatifs en MAD</p>
+      <p>{language === "ar" ? "صور توضيحية · الأسعار بالدرهم المغربي" : "Photos d’illustration · Prix indicatifs en MAD"}</p>
       <FurnitureGallery photos={category.photos}/>
     </div>
   </main>;

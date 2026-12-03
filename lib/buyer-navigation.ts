@@ -1,16 +1,19 @@
 import { extraServices } from "@/lib/buyer-services";
 
-export const navigation = [
- ["remise", "Remise d’achat"],
- ["imported", "Mobilier de bureaux importation haut de gamme"],
- ["moroccan", "Mobilier de bureaux marocain"],
- ["china", "Mobilier de bureaux de Chine"],
- ["facture", "Demande de facture"],
- ["livraison", "Demande de bon de livraison"],
- ["echantillons", "Demande de bon de livraison des échantillons"],
- ...Object.entries(extraServices),
-];
-export const paths: Record<string,string> = {access:"/",register:"/inscription",hub:"/marches-publics",remise:"/remise",requests:"/demandes",facture:"/demandes?type=facture",livraison:"/demandes?type=livraison",echantillons:"/demandes?type=echantillons",imported:"/catalogue/bureau",moroccan:"/catalogue/maroc",china:"/catalogue/chine",...Object.fromEntries(Object.keys(extraServices).map(id=>[id,`/services/${id}`]))};
+const serviceNavigation = [
+  "destitutions", "nominations", "decisions", "livraison", "echantillons",
+  "caution", "references", "reglementation", "echanges", "autres",
+].map(id => [id, extraServices[id as keyof typeof extraServices]] as const);
+export const chinaCatalogueLabel = "أثاث المكاتب الصيني";
+export const navigation = [...serviceNavigation, ["china", chinaCatalogueLabel] as const];
+
+export const paths: Record<string, string> = {
+  access: "/", register: "/inscription", hub: "/marches-publics", requests: "/demandes",
+  facture: "/demandes?type=facture", legacyDelivery: "/demandes?type=livraison",
+  legacySamples: "/demandes?type=echantillons",
+  china: "/catalogue/chine",
+  ...Object.fromEntries(Object.keys(extraServices).map(id => [id, `/services/${id}`])),
+};
 
 export function buyerDestination(id: string) {
   const path = paths[id];
@@ -30,7 +33,7 @@ export function buyerCatalogueId(id: string) {
 export function buyerPageId(pathname: string, search: URLSearchParams) {
   if (pathname === paths.requests) {
     const type = search.get("type");
-    return type === "facture" || type === "livraison" || type === "echantillons" ? type : "requests";
+    return type === "facture" ? "facture" : type === "livraison" ? "legacyDelivery" : type === "echantillons" ? "legacySamples" : "requests";
   }
   return Object.keys(paths).find(id => {
     if (id === "access" || id === "register" || paths[id] !== pathname) return false;
