@@ -1339,21 +1339,18 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   gap: 14px;
   padding-block: clamp(32px, 9vh, 96px);
 }
-.bdg-arabic-portal .access-minimal .access-card {
-  width: min(100%, 350px);
-  padding: clamp(18px, 3vw, 26px);
-  background: linear-gradient(145deg, #fff9f1f5, #f5e9fcf5);
-  border: 1px solid #c4a4e3;
-  border-radius: 22px;
-  box-shadow: 0 18px 44px #35245c39, inset 0 1px #fff;
+.bdg-arabic-portal .access-login-controls {
+  width: min(100%, 300px);
+  color: #241945;
 }
-.bdg-arabic-portal .access-minimal .access-card h1 {
-  font-size: clamp(1.15rem, 3vw, 1.45rem);
-  color: #4d296f;
-}
-.bdg-arabic-portal .access-minimal .access-card .primary-button {
+.bdg-arabic-portal .access-login-controls .primary-button {
   background: linear-gradient(125deg, #683c94, #442760);
   border-color: #59327c;
+  color: #fff8ed;
+  box-shadow: none;
+}
+.bdg-arabic-portal .access-login-controls .access-request-trigger {
+  color: #3e255c;
 }
 .bdg-arabic-portal .access-minimal .access-emblem-footer {
   background: transparent;

@@ -177,17 +177,13 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="register"&&<RegistrationBackground/>}
-  <section className="access-form-panel"><div className="access-card">
+  <section className="access-form-panel"><div className={screen==="access"?"access-login-controls":"access-card"}>
    {screen==="register"&&<>
     <h1>{accountMode==="signin"?"تسجيل الدخول":buyer?"تفعيل الحساب":"التسجيل"}</h1>
     <p className="lead">{accountMode==="signin"?"ادخل إلى حسابك بالبريد الإلكتروني وكلمة المرور.":buyer?"تم حفظ بياناتك. اختر كلمة مرور لحسابك.":"أنشئ حساباً للدخول إلى بوابة BDG."}</p>
    </>}
    {screen==="access"?<>
-    <div className="access-card-title">
-     <h1 lang="ar" dir="rtl">المخابرات الإلهية</h1>
-    </div>
     <form className="access-form" onSubmit={login}>
-    <p className="access-form-caption">دخول آمن</p>
     <Field label="رمز الدخول" icon={<LockKeyhole size={19}/>}>
      <input name="password" type={passwordVisible?"text":"password"} required maxLength={128} placeholder="كلمة المرور" autoComplete="current-password"/>
      <button type="button" className="show-password" aria-label={passwordVisible?"إخفاء كلمة المرور":"إظهار كلمة المرور"} onClick={()=>setPasswordVisible(!passwordVisible)}>{passwordVisible?<EyeOff size={19}/>:<Eye size={19}/>}</button>
