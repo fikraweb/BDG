@@ -167,14 +167,13 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  async function signIn(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!ready||busy)return;const epoch=++authEpoch.current;setBusy(true);setError("");try{const d=await api("account-login",Object.fromEntries(new FormData(e.currentTarget)));if(epoch!==authEpoch.current)return;if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);go("hub");}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function logout(){authEpoch.current++;setBusy(true);try{await api("logout");forgetClientContinuation();setStore(value=>({...value,products:[]}));setBuyer(null);setHasAccount(false);setAccountOpen(false);setAuthenticated(false);setAccountPasswordVisible(false);go("access");}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
  async function leaveAccess(){authEpoch.current++;setBusy(true);try{await api("logout");forgetClientContinuation();setStore(value=>({...value,products:[]}));setBuyer(null);setHasAccount(false);setAccountOpen(false);setAccountMode("signup");setAuthenticated(false);go("access");}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
- const { brandText, welcomeText, flags } = store.settings.accessBanners;
+ const { flags } = store.settings.accessBanners;
  const promotion = store.settings.accessPromotion;
  const access=screen==="access"||screen==="register";
 
  return <div className={screen==="access"?"bdg-arabic-portal bdg-access-page":"bdg-arabic-portal"} lang="ar" dir="rtl"><Toaster position="top-center" theme="light"/>
  {access&&<header className="site-header access-header access-header-emblem">
   <FlagStrip flags={flags}/>
-  {screen==="register"&&<AccessStrip label={brandText}><Brand name={brandText}/></AccessStrip>}
  </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="access"&&<div className="bdg-access-furniture"><AccessFurnitureMenu/></div>}
@@ -236,14 +235,11 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
 </div>}</div>
   {screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>بوابة BDG</span></div>}
  </section>
- {screen==="register"&&<AccessStrip label={welcomeText === "Bienvenue" ? "مرحباً" : welcomeText}>
-   {welcomeText === "Bienvenue" ? "مرحباً" : welcomeText}
- </AccessStrip>}
   {screen==="access"&&<footer className="access-emblem-footer">
    <span>© {new Date().getFullYear()} {brandName}</span>
   </footer>}
 
-  {screen==="access"&&promotion.enabled&&<aside className="access-promotion-banner" aria-label="إعلان BDG">
+  {promotion.enabled&&<aside className="access-promotion-banner" aria-label="إعلان BDG">
    <img src={promotion.image} alt=""/>
    <p className="sr-only" dir="auto">{promotion.text}</p>
    <div className="access-promotion-window" aria-hidden="true">
