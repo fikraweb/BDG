@@ -10,7 +10,6 @@ import { toast } from "sonner";
 import AccessPromotionPanel from "@/app/admin/access-promotion-panel";
 import RegistrationReviewPanel from "@/app/admin/registration-review-panel";
 import AccessRequestsPanel from "@/app/admin/access-requests-panel";
-import AccessBannersPanel from "@/app/admin/access-banners-panel";
 import SecurityPanel from "@/app/admin/security-panel";
 import type {SecuritySettings} from "@/lib/security-types";
 import InvitationPanel from "@/app/admin/invitation-panel";
@@ -31,7 +30,7 @@ const adminSections = [
   { id: "service-requests", label: "إدارة الأقسام", icon: BriefcaseBusiness },
   { id: "payouts", label: "أرشيف التحويلات", icon: Coins },
   { id: "company", label: "المؤسسة", icon: Building2 },
-  { id: "access-banners", label: "الأشرطة المتحركة", icon: Globe2 },
+  { id: "access-banners", label: "شريط الصورة والنص", icon: Globe2 },
   { id: "invitation", label: "الدعوات", icon: Send },
   { id: "registrations", label: "طلبات التسجيل", icon: BadgeCheck },
   { id: "access-requests", label: "طلبات الدخول", icon: ShieldCheck },
@@ -119,7 +118,7 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
         <button type="submit" className="primary-button" disabled={isLocked}><Save size={17} aria-hidden="true"/>Enregistrer les liens</button>
       </form>
     </section></TabsContent>
-    <TabsContent className="admin-tab-panel" value="access-banners"><AccessBannersPanel key={store.settings.revision} settings={store.settings} locked={isLocked} onSave={save}/>
+    <TabsContent className="admin-tab-panel" value="access-banners">
       <AccessPromotionPanel key={`promo-${store.settings.revision}`} promotion={store.settings.accessPromotion} revision={store.settings.revision} locked={isLocked} onSave={save}/>
     </TabsContent>
     <TabsContent className="admin-tab-panel" value="invitation"><InvitationPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>

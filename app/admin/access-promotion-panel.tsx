@@ -43,7 +43,7 @@ export default function AccessPromotionPanel({ promotion, revision, locked, onSa
 
   return <section className="admin-panel admin-access-promotion">
     <div className="admin-panel-heading">
-      <h2>Bandeau publicitaire</h2>
+      <h2>Bandeau image et texte</h2>
       <p>Affichez une image et un texte sur la page d’accès.</p>
     </div>
     <form onSubmit={event => { event.preventDefault(); if (!reading) void onSave("access-promotion-save", { ...draft, revision }); }}>
@@ -73,7 +73,7 @@ export default function AccessPromotionPanel({ promotion, revision, locked, onSa
           <textarea rows={3} value={draft.text} maxLength={promotionTextLimit} required={draft.enabled} onChange={event => setDraft({ ...draft, text: event.target.value })}/>
         </label>
         <label className="company-content-visibility admin-full"><input type="checkbox" checked={draft.enabled} onChange={event => setDraft({ ...draft, enabled: event.target.checked })}/>Afficher sur la page d’accès</label>
-        <div className="admin-full"><button type="submit" className="primary-button" disabled={draft.enabled && !draft.image}>Enregistrer le bandeau publicitaire</button></div>
+        <div className="admin-full"><button type="submit" className="primary-button" disabled={draft.enabled && !draft.image}>Enregistrer le bandeau</button></div>
       </fieldset>
       {reading && <p role="status">Préparation de l’image…</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
