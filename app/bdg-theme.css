@@ -1362,14 +1362,17 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   font-weight: 700;
 }
 .access-promotion-banner img {
+  --promotion-image-size: clamp(80px, 9vw, 116px);
+  position: relative;
   box-sizing: border-box;
-  width: clamp(92px, 12vw, 156px);
-  height: 49px;
+  width: var(--promotion-image-size);
+  height: var(--promotion-image-size);
+  margin-block-start: calc(49px - var(--promotion-image-size));
   flex: none;
-  border: 2px solid #ad7939;
-  border-radius: 10px;
+  border: 3px solid #ad7939;
+  border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 1px 4px #37231570, 0 0 0 1px #fff0c9;
+  box-shadow: 0 3px 10px #37231585, 0 0 0 1px #fff0c9;
 }
 .access-promotion-window {
   flex: 1;
