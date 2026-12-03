@@ -1046,7 +1046,7 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   padding: 9px clamp(14px, 4vw, 54px);
   background: #fffef8ed; border-bottom: 1px solid #c3d3c6; backdrop-filter: blur(12px);
 }
-.bdg-portal-toolbar img { object-fit: contain; }
+.bdg-portal-toolbar > img { display: block; flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; }
 .bdg-portal-toolbar nav, .bdg-menu-links { display: flex; gap: 8px; flex-wrap: wrap; }
 .bdg-portal-toolbar button, .bdg-menu-links button {
   min-height: 44px; display: inline-flex; align-items: center; gap: 7px;
