@@ -173,7 +173,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  return <div className="bdg-arabic-portal" lang="ar" dir="rtl"><Toaster position="top-center" theme="light"/>
  {access&&<header className="site-header access-header access-header-emblem">
   <FlagStrip flags={flags}/>
-  <AccessStrip label={brandText}><Brand name={brandText}/></AccessStrip>
+  {screen==="register"&&<AccessStrip label={brandText}><Brand name={brandText}/></AccessStrip>}
  </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="register"&&<RegistrationBackground/>}
@@ -235,21 +235,16 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   <button className="primary-button" disabled={busy||!ready}>{busy?<Loader2 size={18} className="spin"/>:<LockKeyhole size={17}/>} {accountMode==="signin"?"تسجيل الدخول":"إرسال طلب التسجيل"}</button>
   <button type="button" className="text-button" onClick={leaveAccess} disabled={busy}>العودة إلى صفحة الدخول</button>
  </form>
-</div>}</div>{screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>بوابة BDG</span></div>}</section>
-  {screen==="access"&&promotion.enabled&&<aside className="access-promotion" aria-label="Annonce BDG">
+</div>}</div>
+  {screen==="access"&&promotion.enabled&&<aside className="access-login-note" aria-label="إعلان BDG">
    <img src={promotion.image} alt=""/>
-   <p className="sr-only access-promotion-static">{promotion.text}</p>
-   <div className="access-promotion-window" aria-hidden="true">
-    <div className="access-promotion-track" style={{animationDuration:`${Math.max(25, promotion.text.length / 3)}s`}}>
-     {[0, 1].map(group=><div className="access-promotion-group" key={group}>
-      {[0, 1, 2].map(item=><span dir="auto" key={item}>{promotion.text}</span>)}
-     </div>)}
-    </div>
-   </div>
+   <p dir="auto">{promotion.text}</p>
   </aside>}
-  <AccessStrip label={welcomeText === "Bienvenue" ? "مرحباً" : welcomeText}>
+  {screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>بوابة BDG</span></div>}
+ </section>
+ {screen==="register"&&<AccessStrip label={welcomeText === "Bienvenue" ? "مرحباً" : welcomeText}>
    {welcomeText === "Bienvenue" ? "مرحباً" : welcomeText}
-  </AccessStrip>
+ </AccessStrip>}
   {screen==="access"&&<footer className="access-emblem-footer">
    <span>© {new Date().getFullYear()} {brandName}</span>
   </footer>}

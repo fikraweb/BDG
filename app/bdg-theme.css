@@ -897,57 +897,6 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .admin-access-promotion { margin-top: 16px; }
 .admin-access-promotion-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .admin-access-promotion-preview img { width: min(200px, 100%); max-height: 140px; object-fit: contain; border-radius: 8px; }
-.access-promotion {
-  align-self: center;
-  display: flex;
-  align-items: center;
-  gap: clamp(10px, 2vw, 24px);
-  width: min(calc(100% - 24px), 900px);
-  margin-block: 4px 10px;
-  padding: 8px 12px;
-  border: 1px solid #dabc7980;
-  border-radius: 12px;
-  background: #102d24;
-  color: #fff4dd;
-}
-.access-promotion img {
-  flex: none;
-  width: clamp(52px, 10vw, 76px);
-  height: clamp(52px, 10vw, 76px);
-  object-fit: cover;
-  border: 1px solid #dabc7980;
-  border-radius: 50%;
-}
-.access-promotion-window { flex: 1; min-width: 0; overflow: hidden; container-type: inline-size; }
-.access-promotion-track { display: flex; width: max-content; animation: access-strip-scroll 25s linear infinite; }
-.access-promotion[data-paused="true"] .access-promotion-track { animation-play-state: paused; }
-.access-promotion-group {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  min-width: 100cqw;
-}
-.access-promotion-group > span {
-  padding-inline: 20px;
-  font-size: clamp(.85rem, 2.9vw, 1.05rem);
-  line-height: 1.4;
-  white-space: nowrap;
-}
-@media (prefers-reduced-motion: reduce) {
-  .access-promotion-window { display: none; }
-  .access-promotion .access-promotion-static {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: .9rem;
-  }
-}
-
 .access-request-trigger {
   display: block;
   min-height: 44px;
@@ -1089,22 +1038,10 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .bdg-arabic-portal .access-strip { direction: ltr; }
 .bdg-arabic-portal .access-strip-item { direction: rtl; }
 .bdg-arabic-portal .access-header { background: #f2e9fb; }
-.bdg-arabic-portal .access-minimal .access-form-panel {
-  flex: 1 0 auto;
-  justify-content: center;
-  min-block-size: min(52svh, 350px);
-}
-@media (max-width: 640px) {
-  .bdg-arabic-portal .access-minimal .access-form-panel {
-    justify-content: flex-start;
-    min-block-size: min(57svh, 400px);
-  }
-}
 .bdg-arabic-portal .access-strip:not(.access-flag-strip) { background: #f2e9fb; color: #362249; border-color: #d8c5ed; }
 .bdg-president-strip { display: inline-flex; align-items: center; gap: 14px; font: 650 1rem/1.55 Tahoma, sans-serif; direction: rtl; }
 .bdg-president-strip img { display: block; flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; }
 .bdg-arabic-portal .access-layout.access-emblem { background: var(--bdg-light-backdrop); }
-.bdg-arabic-portal .access-layout.access-minimal::before { opacity: .24; background-blend-mode: multiply; }
 .bdg-arabic-portal .access-card, .bdg-arabic-portal .access-registration .access-card {
   background: #fffafff2; color: #241945; box-shadow: 0 14px 36px #39235724; border-color: #c4aedf;
 }
@@ -1377,3 +1314,82 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   color: #fff8ed;
 }
 .bdg-account-dialog .primary-button:hover:not(:disabled) { background: #4d296f; }
+
+.bdg-arabic-portal .access-layout.access-emblem.access-minimal {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--bdg-flag-height) - 68px);
+  background: var(--bdg-light-backdrop);
+}
+.bdg-arabic-portal .access-layout.access-emblem.access-minimal::before {
+  inset: 0;
+  opacity: 1;
+  background:
+    linear-gradient(90deg, transparent 20%, #f8eff648 42%, #f5ebfbd9 64%, #f1e6f9 85%),
+    url("/images/access-cover-desktop.webp") left center / cover no-repeat;
+}
+.bdg-arabic-portal .access-layout.access-minimal::after {
+  z-index: -1;
+  inset: 0;
+  opacity: .19;
+}
+.bdg-arabic-portal .access-minimal .access-form-panel {
+  flex: 1 0 auto;
+  justify-content: center;
+  gap: 14px;
+  padding-block: clamp(32px, 9vh, 96px);
+}
+.bdg-arabic-portal .access-minimal .access-card {
+  width: min(100%, 350px);
+  padding: clamp(18px, 3vw, 26px);
+  background: linear-gradient(145deg, #fff9f1f5, #f5e9fcf5);
+  border: 1px solid #c4a4e3;
+  border-radius: 22px;
+  box-shadow: 0 18px 44px #35245c39, inset 0 1px #fff;
+}
+.bdg-arabic-portal .access-minimal .access-card h1 {
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  color: #4d296f;
+}
+.bdg-arabic-portal .access-minimal .access-card .primary-button {
+  background: linear-gradient(125deg, #683c94, #442760);
+  border-color: #59327c;
+}
+.bdg-arabic-portal .access-minimal .access-emblem-footer {
+  background: transparent;
+  color: #4d296f;
+  justify-content: center;
+}
+.access-login-note {
+  display: flex;
+  width: min(100%, 350px);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  color: #4d296f;
+  background: #fff9f1ed;
+  border: 1px solid #d8c2e9;
+  border-radius: 14px;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.access-login-note img {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+@media (max-width: 640px) {
+  .bdg-arabic-portal .access-layout.access-emblem.access-minimal::before {
+    background:
+      linear-gradient(180deg, #e9dbfa0a 15%, #efdef474 47%, #f9ecf2e6 90%),
+      url("/images/access-cover-mobile.webp") center / cover no-repeat;
+  }
+  .bdg-arabic-portal .access-minimal .access-form-panel {
+    justify-content: flex-end;
+    padding-block-start: clamp(120px, 27svh, 240px);
+    padding-block-end: 18px;
+  }
+  .bdg-arabic-portal .access-minimal .input-wrap input { font-size: 1rem; }
+}
