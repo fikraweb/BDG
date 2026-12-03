@@ -1457,3 +1457,79 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
     padding-block-start: clamp(230px, 68vw, 420px);
   }
 }
+
+.bdg-access-furniture {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: clamp(12px, 3vw, 28px);
+  inset-inline-start: clamp(14px, 4vw, 54px);
+}
+.bdg-furniture-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 1px solid #be9352;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #674626, #2b1b11);
+  color: #ffebbc;
+  box-shadow: 0 5px 16px #170d0880, inset 0 1px #f6d89848;
+  font-weight: 650;
+  transition: background 180ms, box-shadow 180ms, transform 180ms;
+}
+.bdg-furniture-trigger:hover, .bdg-furniture-trigger[data-state="open"] {
+  background: linear-gradient(135deg, #80562c, #3a2415);
+  box-shadow: 0 7px 20px #160b08a8, inset 0 1px #f6d8986b;
+}
+.bdg-furniture-trigger:active { transform: translateY(1px); }
+.bdg-furniture-trigger:focus-visible { outline: 2px solid #f9d58f; outline-offset: 3px; }
+.bdg-furniture-trigger svg:last-child { transition: transform 180ms; }
+.bdg-furniture-trigger[data-state="open"] svg:last-child { transform: rotate(180deg); }
+[data-slot="dropdown-menu-content"].bdg-furniture-menu {
+  width: min(240px, calc(100vw - 28px));
+  padding: 6px;
+  border: 1px solid #be9352;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #3d2719, #20150f);
+  color: #ffebbc;
+  box-shadow: 0 12px 28px #190c0880;
+  font-family: "Noto Sans Arabic", Tahoma, sans-serif;
+}
+.bdg-furniture-menu [data-slot="dropdown-menu-item"] {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 160ms, color 160ms;
+}
+.bdg-furniture-menu [data-slot="dropdown-menu-item"]:is([data-highlighted], [aria-current="page"]) {
+  background: #f3d8a5;
+  color: #392215;
+}
+.bdg-furniture-page {
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 90% 0%, #664228, #21160f 62%);
+  color: #ffebbc;
+  font-family: "Noto Sans Arabic", Tahoma, sans-serif;
+}
+.bdg-furniture-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px clamp(14px, 4vw, 54px);
+  border-bottom: 1px solid #a27b49;
+  background: #2a1b12;
+}
+.bdg-furniture-page h1 {
+  margin-block: clamp(24px, 5vw, 58px);
+  font-size: clamp(1.55rem, 4vw, 2.6rem);
+  line-height: 1.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bdg-furniture-trigger, .bdg-furniture-trigger svg, .bdg-furniture-menu, .bdg-furniture-menu [data-slot="dropdown-menu-item"] {
+    animation: none !important;
+    transition: none;
+  }
+}

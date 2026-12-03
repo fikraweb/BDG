@@ -4,6 +4,7 @@ import { socialPlatforms } from "@/lib/social-links";
 import { flagName, type FlagCode } from "@/lib/access-banners";
 import CountrySelect from "@/app/country-select";
 import AccessRequestDialog from "@/app/access-request-dialog";
+import AccessFurnitureMenu from "@/app/access-furniture-menu";
 import BuyerService from "@/app/buyer-service";
 import { extraServices, isExtraService } from "@/lib/buyer-services";
 import { flushSync } from "react-dom";
@@ -176,6 +177,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   {screen==="register"&&<AccessStrip label={brandText}><Brand name={brandText}/></AccessStrip>}
  </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
+  {screen==="access"&&<div className="bdg-access-furniture"><AccessFurnitureMenu/></div>}
   {screen==="register"&&<RegistrationBackground/>}
   <section className="access-form-panel"><div className={screen==="access"?"access-login-controls":"access-card"}>
    {screen==="register"&&<>
