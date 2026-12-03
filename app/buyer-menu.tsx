@@ -30,12 +30,12 @@ export default function BuyerMenu({ current, onNavigate, onAccount, onLogout, bu
   const [open, setOpen] = useState(false);
   const entries = [["hub", "الرئيسية"], ...navigation, ["requests", "الوثائق السابقة"]];
   return <header className="bdg-portal-toolbar">
-    <img src="/images/bdg-logo.webp" width={48} height={48} alt="BDG"/>
     <nav aria-label="التنقل">
+      <button type="button" onClick={() => onNavigate("hub")} aria-label="الرئيسية" aria-current={current === "hub" ? "page" : undefined}><House size={20}/><span>الرئيسية</span></button>
+      {onAccount && <button type="button" onClick={onAccount} aria-label="حسابي"><UserRound size={20}/></button>}
       {current !== "hub" && <>
-        <button type="button" onClick={() => onNavigate("hub")}><House size={20}/>الرئيسية</button>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><button type="button"><Menu size={20}/>القائمة</button></DialogTrigger>
+          <DialogTrigger asChild><button type="button" aria-label="القائمة"><Menu size={20}/><span>القائمة</span></button></DialogTrigger>
           <DialogContent dir="rtl" className="bdg-portal-menu" showCloseButton={false}>
             <DialogTitle>أقسام البوابة</DialogTitle>
             <DialogClose className="bdg-menu-close" aria-label="إغلاق القائمة"><X size={20}/></DialogClose>
@@ -47,8 +47,8 @@ export default function BuyerMenu({ current, onNavigate, onAccount, onLogout, bu
           </DialogContent>
         </Dialog>
       </>}
-      {onAccount && <button type="button" onClick={onAccount} aria-label="حسابي"><UserRound size={20}/></button>}
       <button type="button" disabled={busy} onClick={() => void onLogout()} aria-label="تسجيل الخروج"><LogOut size={20}/></button>
     </nav>
+    <div className="bdg-toolbar-emblem"><img src="/images/bdg-logo.webp" width={84} height={84} alt="BDG"/></div>
   </header>;
 }
