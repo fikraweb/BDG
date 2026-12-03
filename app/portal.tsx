@@ -8,7 +8,7 @@ import BuyerService from "@/app/buyer-service";
 import { extraServices, isExtraService } from "@/lib/buyer-services";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, UserRound, Mail, Phone, Loader2, Download, BadgePercent, Pause, Play, X } from "lucide-react";
+import { LockKeyhole, Eye, EyeOff, ShieldCheck, LogOut, Calculator, Clock, CheckCircle2, ChevronRight, UserRound, Mail, Phone, Loader2, Download, BadgePercent, X } from "lucide-react";
 import { initializeClientVisit, endClientVisit, finishClientPage, isInternalVisitExit, prepareAdminVisit, forgetClientContinuation } from "@/lib/client-visit";
 import type { DocumentKind } from "@/lib/document-types";
 import { arabicDocumentTitles } from "@/lib/document-arabic";
@@ -31,22 +31,21 @@ async function api(action:string,data:Record<string,unknown>={}) {await initiali
 function Brand({name=BRAND_NAME}:{name?:string}) {
  return <span className="brand"><img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/><span className="brand-word">{name}</span></span>;
 }
-function AccessStrip({label, paused, children, onToggle, pauseLabel="les bandeaux"}:{label:string;paused:boolean;children?:React.ReactNode;onToggle?:()=>void;pauseLabel?:string}) {
- return <div className="access-strip" data-paused={paused} style={{ overflow: "hidden", maxHeight: 68 }}>
+function AccessStrip({label, children, className = ""}:{label:string;children:React.ReactNode;className?:string}) {
+ return <div className={`access-strip ${className}`} style={{ overflow: "hidden", maxHeight: 68 }}>
   <span className="sr-only">{label}</span>
   <div className="access-strip-track" aria-hidden="true">
    {[0, 1].map(group=><div className="access-strip-group" key={group}>
     {[0, 1, 2].map(item=><span className="access-strip-item" key={item}>{children}</span>)}
    </div>)}
   </div>
-  {onToggle&&<button type="button" className="access-strip-pause" onClick={onToggle} aria-label={paused?`Reprendre ${pauseLabel}`:`Mettre ${pauseLabel} en pause`}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>}
  </div>;
 }
-function FlagStrip({ flags, paused }: { flags: FlagCode[]; paused: boolean }) {
+function FlagStrip({ flags }: { flags: FlagCode[] }) {
  const repeats = Math.ceil(40 / Math.max(1, flags.length));
- return <div className="access-strip access-flag-strip" data-paused={paused} style={{ overflow: "hidden", maxHeight: 64 }}>
+ return <div className="access-strip access-flag-strip" style={{ overflow: "hidden", maxHeight: 64 }}>
   <span className="sr-only">Drapeaux : {flags.map(flagName).join(", ")}</span>
-  <div className="access-strip-track" aria-hidden="true">
+  <div className="access-strip-track" style={{ animationDuration: `${repeats * flags.length * 4}s` }} aria-hidden="true">
    {[0, 1].map(group => <div className="access-flag-group" key={group}>
     {Array.from({ length: repeats }, (_, repeat) => <span className="access-flag-cycle" key={repeat}>
      {flags.map(code => <span className="access-flag" key={code}><svg width={48} height={32} focusable="false"><use href={`/images/access-flags.svg#${code}`}/></svg></span>)}
@@ -55,7 +54,7 @@ function FlagStrip({ flags, paused }: { flags: FlagCode[]; paused: boolean }) {
   </div>
  </div>;
 }
-function RegistrationBackground({ paused }: { paused: boolean }) {
+function RegistrationBackground() {
  const video = useRef<HTMLVideoElement>(null);
 
  useEffect(() => {
@@ -69,7 +68,7 @@ function RegistrationBackground({ paused }: { paused: boolean }) {
    const source = `/videos/${asset}.mp4`;
    player.poster = `/images/${asset}.webp`;
    if (player.getAttribute("src") !== source) player.src = source;
-   if (paused || reducedMotion.matches) player.pause();
+   if (reducedMotion.matches) player.pause();
    else void player.play().catch(() => {});
   }
   syncPlayback();
@@ -79,7 +78,7 @@ function RegistrationBackground({ paused }: { paused: boolean }) {
    phone.removeEventListener("change", syncPlayback);
    reducedMotion.removeEventListener("change", syncPlayback);
   };
- }, [paused]);
+ }, []);
 
  return <video ref={video} className="registration-background" aria-hidden="true" muted playsInline loop preload="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}/>;
 }
@@ -167,18 +166,17 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  async function signIn(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!ready||busy)return;const epoch=++authEpoch.current;setBusy(true);setError("");try{const d=await api("account-login",Object.fromEntries(new FormData(e.currentTarget)));if(epoch!==authEpoch.current)return;if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);go("hub");}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function logout(){authEpoch.current++;setBusy(true);try{await api("logout");forgetClientContinuation();setStore(value=>({...value,products:[]}));setBuyer(null);setHasAccount(false);setAccountOpen(false);setAuthenticated(false);setAccountPasswordVisible(false);go("access");}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
  async function leaveAccess(){authEpoch.current++;setBusy(true);try{await api("logout");forgetClientContinuation();setStore(value=>({...value,products:[]}));setBuyer(null);setHasAccount(false);setAccountOpen(false);setAccountMode("signup");setAuthenticated(false);go("access");}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
- const [welcomePaused,setWelcomePaused]=useState(false);
  const { brandText, welcomeText, flags } = store.settings.accessBanners;
  const promotion = store.settings.accessPromotion;
  const access=screen==="access"||screen==="register";
 
  return <div className="bdg-arabic-portal" lang="ar" dir="rtl"><Toaster position="top-center" theme="light"/>
  {access&&<header className="site-header access-header access-header-emblem">
-  <FlagStrip flags={flags} paused={welcomePaused}/>
-  <AccessStrip label={brandText} paused={welcomePaused}><Brand name={brandText}/></AccessStrip>
+  <FlagStrip flags={flags}/>
+  <AccessStrip label={brandText}><Brand name={brandText}/></AccessStrip>
  </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
-  {screen==="register"&&<RegistrationBackground paused={welcomePaused}/>}
+  {screen==="register"&&<RegistrationBackground/>}
   <section className="access-form-panel"><div className="access-card">
    {screen==="register"&&<>
     <h1>{accountMode==="signin"?"تسجيل الدخول":buyer?"تفعيل الحساب":"التسجيل"}</h1>
@@ -238,7 +236,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   <button type="button" className="text-button" onClick={leaveAccess} disabled={busy}>العودة إلى صفحة الدخول</button>
  </form>
 </div>}</div>{screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>بوابة BDG</span></div>}</section>
-  {screen==="access"&&promotion.enabled&&<aside className="access-promotion" data-paused={welcomePaused} aria-label="Annonce BDG">
+  {screen==="access"&&promotion.enabled&&<aside className="access-promotion" aria-label="Annonce BDG">
    <img src={promotion.image} alt=""/>
    <p className="sr-only access-promotion-static">{promotion.text}</p>
    <div className="access-promotion-window" aria-hidden="true">
@@ -249,7 +247,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
     </div>
    </div>
   </aside>}
-  <AccessStrip label={welcomeText === "Bienvenue" ? "مرحباً" : welcomeText} pauseLabel={screen==="register"?"la vidéo et les bandeaux":"les bandeaux"} paused={welcomePaused} onToggle={()=>setWelcomePaused(paused=>!paused)}>
+  <AccessStrip label={welcomeText === "Bienvenue" ? "مرحباً" : welcomeText}>
    {welcomeText === "Bienvenue" ? "مرحباً" : welcomeText}
   </AccessStrip>
   {screen==="access"&&<footer className="access-emblem-footer">
@@ -261,7 +259,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  <div className="buyer-page-content">
  {screen==="hub"&&<main className="page-width hub-page compact-hub">
   <section className="bdg-hub-heading"><img src="/images/bdg-logo.webp" alt="" width={74} height={74}/><h1>بوابة المخابرات الإلهية</h1></section>
-  <div className="bdg-hub-flags"><FlagStrip flags={flags} paused={welcomePaused}/><button type="button" onClick={()=>setWelcomePaused(value=>!value)} aria-label={welcomePaused?"تشغيل حركة الأعلام":"إيقاف حركة الأعلام"}>{welcomePaused?<Play size={16}/>:<Pause size={16}/>}</button></div>
+  <div className="bdg-hub-flags"><FlagStrip flags={flags}/></div>
   <div className="service-tiles">{navigation.map(([id,label])=><button className={`service-tile service-tile-${id}`} key={id} onClick={()=>go(id)}><span className="tile-icon"><ServiceIcon id={id} size={35}/></span><span>{label}</span></button>)}</div>
   {Object.keys(store.settings.socialLinks).length>0&&<nav className="hub-social-links" aria-label="حسابات BDG">
    {socialPlatforms.map(({id,label})=>{
@@ -278,8 +276,8 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  {screen==="requests"&&<main className="page-width document-page"><button className="breadcrumb" onClick={()=>go("hub")}>الرئيسية<ChevronRight size={15}/><span>Demandes</span></button><div className="section-heading"><div><span className="eyebrow">الوثائق السابقة</span><h1>{documentKind?arabicDocumentTitles[documentKind]:"طلباتي السابقة"}<span>.</span></h1><p>متابعة الوثائق والطلبات السابقة.</p></div><div className="section-icon"><ServiceIcon id={documentKind||"facture"} size={48}/></div></div><DocumentRequests initialKind={documentKind} onSessionExpired={()=>{clearPrivateSpace();router.replace("/");}}/></main>}
  <footer className="site-footer page-width"><Brand name={brandName}/><div className="footer-copyright"><span>© {new Date().getFullYear()} {brandName}</span>{screen==="hub"&&<a className="hub-admin-access" href="/admin" onClick={prepareAdminVisit} aria-label="الإدارة" title="الإدارة"><ShieldCheck size={12}/></a>}</div><button className="text-button" onClick={logout} disabled={busy}><LogOut size={15}/>تسجيل الخروج</button></footer></div></div>}</div>}
  {buyer&&hasAccount&&<AccountPanel open={accountOpen} onOpenChange={setAccountOpen} buyer={buyer} onChangePassword={async values=>{const epoch=authEpoch.current;const d=await api("account-password",values);if(epoch!==authEpoch.current)return;if(d.buyer)setBuyer(d.buyer);setHasAccount(!!d.hasAccount);}}/>}
- <AccessStrip label="رئيس BDG Yassine Bensaoud" paused={welcomePaused} onToggle={()=>setWelcomePaused(value=>!value)} pauseLabel="الشريط">
-  <span className="bdg-president-strip"><img src="/images/bdg-logo.webp" alt="BDG" width={48} height={48}/><span>رئيس BDG <bdi>Yassine Bensaoud</bdi></span><img src="/images/divine-guard-marquee.webp" alt="الحرس الإلهي" width={48} height={48}/></span>
+ <AccessStrip label="BDG · رئيس BDG Yassine Bensaoud · الحرس الإلهي" className="bdg-president-marquee">
+  <span className="bdg-president-strip"><span className="bdg-marquee-emblem"><img src="/images/bdg-logo.webp" alt="" width={48} height={48}/></span><span>رئيس BDG <bdi>Yassine Bensaoud</bdi></span><span className="bdg-marquee-emblem"><img src="/images/divine-guard-marquee.webp" alt="" width={48} height={48}/></span></span>
  </AccessStrip>
  </div>;
 }
