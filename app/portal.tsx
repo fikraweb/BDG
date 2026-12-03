@@ -34,7 +34,7 @@ function Brand({name=BRAND_NAME}:{name?:string}) {
  return <span className="brand"><img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/><span className="brand-word">{name}</span></span>;
 }
 function AccessStrip({label, paused, children, onToggle, pauseLabel="les bandeaux"}:{label:string;paused:boolean;children?:React.ReactNode;onToggle?:()=>void;pauseLabel?:string}) {
- return <div className="access-strip" data-paused={paused}>
+ return <div className="access-strip" data-paused={paused} style={{ overflow: "hidden", maxHeight: 68 }}>
   <span className="sr-only">{label}</span>
   <div className="access-strip-track" aria-hidden="true">
    {[0, 1].map(group=><div className="access-strip-group" key={group}>
@@ -46,12 +46,12 @@ function AccessStrip({label, paused, children, onToggle, pauseLabel="les bandeau
 }
 function FlagStrip({ flags, paused }: { flags: FlagCode[]; paused: boolean }) {
  const repeats = Math.ceil(40 / Math.max(1, flags.length));
- return <div className="access-strip access-flag-strip" data-paused={paused}>
+ return <div className="access-strip access-flag-strip" data-paused={paused} style={{ overflow: "hidden", maxHeight: 64 }}>
   <span className="sr-only">Drapeaux : {flags.map(flagName).join(", ")}</span>
   <div className="access-strip-track" aria-hidden="true">
    {[0, 1].map(group => <div className="access-flag-group" key={group}>
     {Array.from({ length: repeats }, (_, repeat) => <span className="access-flag-cycle" key={repeat}>
-     {flags.map(code => <span className="access-flag" key={code}><svg focusable="false"><use href={`/images/access-flags.svg#${code}`}/></svg></span>)}
+     {flags.map(code => <span className="access-flag" key={code}><svg width={48} height={32} focusable="false"><use href={`/images/access-flags.svg#${code}`}/></svg></span>)}
     </span>)}
    </div>)}
   </div>
@@ -83,7 +83,7 @@ function RegistrationBackground({ paused }: { paused: boolean }) {
   };
  }, [paused]);
 
- return <video ref={video} className="registration-background" aria-hidden="true" muted playsInline loop preload="none"/>;
+ return <video ref={video} className="registration-background" aria-hidden="true" muted playsInline loop preload="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}/>;
 }
 function Field({label,icon,children}:{label:string;icon?:React.ReactNode;children:React.ReactNode}) {return <label className="field"><span>{label}</span><span className="input-wrap">{icon&&<span className="input-icon">{icon}</span>}{children}</span></label>;}
 function ProcurementField({buyer}:{buyer:Buyer|null}) {

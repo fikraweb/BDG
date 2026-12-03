@@ -1087,7 +1087,22 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .quran-reader .quran-verses { font-family: "Noto Naskh Arabic", "Traditional Arabic", serif; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 2.25; overflow-wrap: anywhere; }
 .quran-verse-number { color: #816327; }
 .quran-source a { text-decoration: underline; }
-.bdg-arabic-portal .access-strip-track { direction: ltr; }
+.bdg-arabic-portal { max-inline-size: 100%; overflow-x: clip; }
+.bdg-arabic-portal .access-strip { direction: ltr; }
+.bdg-arabic-portal .access-strip-item { direction: rtl; }
+.bdg-arabic-portal .access-strip-pause { right: 8px; left: auto; }
+.bdg-arabic-portal .access-header { background: #edf4e9; }
+.bdg-arabic-portal .access-minimal .access-form-panel {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-block-size: min(52svh, 350px);
+}
+@media (max-width: 640px) {
+  .bdg-arabic-portal .access-minimal .access-form-panel {
+    justify-content: flex-start;
+    min-block-size: min(57svh, 400px);
+  }
+}
 .bdg-arabic-portal .access-strip:not(.access-flag-strip) { background: #edf4e9; color: #253f30; border-color: #c2d2bf; }
 .bdg-arabic-portal .access-strip-pause { background: #fffefa; color: #1c4034; }
 .bdg-president-strip { display: inline-flex; align-items: center; gap: 14px; font: 650 1rem/1.55 Tahoma, sans-serif; direction: rtl; }
