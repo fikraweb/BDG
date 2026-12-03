@@ -170,7 +170,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const promotion = store.settings.accessPromotion;
  const access=screen==="access"||screen==="register";
 
- return <div className="bdg-arabic-portal" lang="ar" dir="rtl"><Toaster position="top-center" theme="light"/>
+ return <div className={screen==="access"?"bdg-arabic-portal bdg-access-page":"bdg-arabic-portal"} lang="ar" dir="rtl"><Toaster position="top-center" theme="light"/>
  {access&&<header className="site-header access-header access-header-emblem">
   <FlagStrip flags={flags}/>
   {screen==="register"&&<AccessStrip label={brandText}><Brand name={brandText}/></AccessStrip>}
