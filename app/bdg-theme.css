@@ -1877,3 +1877,54 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   .mushaf-index { position: static; }
   .mushaf-surah-list { max-height: 220px; }
 }
+
+.bdg-themed .buyer-service-form {
+  padding: clamp(16px, 3vw, 32px);
+  border-color: #c9a774;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fffdf8, #faf1e2);
+}
+.buyer-service-form > fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.buyer-service-form > fieldset > * { grid-column: 1 / -1; }
+.buyer-service-form .field {
+  min-width: 0;
+  gap: 7px;
+  margin: 0;
+  font-weight: 650;
+}
+.bdg-themed .buyer-service-form .field > :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #a9885e;
+  border-radius: 10px;
+  background: #fffdf7;
+  color: #39261a;
+  caret-color: #79502d;
+  font: inherit;
+  font-weight: 400;
+  transition: border-color 160ms, box-shadow 160ms;
+}
+.bdg-themed .buyer-service-form .field > :is(input, select, textarea):focus {
+  outline: 0;
+  border-color: #916332;
+  box-shadow: 0 0 0 3px #ad793e45;
+}
+.buyer-service-form textarea { resize: vertical; }
+.buyer-service-form > fieldset > .primary-button { justify-self: start; min-height: 44px; }
+@media (min-width: 680px) {
+  .buyer-service-form .field:has([name="maitreOuvrage"], [name="sector"], [name="montant"]),
+  .buyer-service-form > fieldset:has([name="montant"]) .field:has([name="subject"]) { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bdg-themed .buyer-service-form .field > :is(input, select, textarea) { transition: none; }
+}
