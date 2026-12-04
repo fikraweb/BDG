@@ -17,7 +17,7 @@ import DocumentRequests from "@/app/document-requests";
 import CityField from "@/app/city-field";
 import AccountPanel from "@/app/account-panel";
 import BuyerMenu, { ServiceIcon } from "@/app/buyer-menu";
-import { buyerDestination, buyerPageId, navigation, paths } from "@/lib/buyer-navigation";
+import { buyerDestination, buyerPageId, buyerServiceGroups, paths } from "@/lib/buyer-navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
@@ -257,7 +257,21 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  {screen==="hub"&&<main className="page-width hub-page compact-hub">
   <section className="bdg-hub-heading"><img src="/images/bdg-logo.webp" alt="" width={74} height={74}/><h1>بوابة المخابرات الإلهية</h1></section>
   <div className="bdg-hub-flags"><FlagStrip flags={flags}/></div>
-  <div className="service-tiles">{navigation.map(([id,label])=><button className={`service-tile service-tile-${id}`} key={id} onClick={()=>go(id)}><span className="tile-icon"><ServiceIcon id={id} size={35}/></span><span>{label}</span></button>)}</div>
+  <div className="bdg-service-groups">
+   {buyerServiceGroups.map(({ title, entries })=>(
+    <section className="bdg-service-group" key={title}>
+     <h2>{title}</h2>
+     <div className="service-tiles">
+      {entries.map(([id,label])=>(
+       <button className="service-tile" type="button" key={id} onClick={()=>go(id)}>
+        <span className="tile-icon"><ServiceIcon id={id} size={35}/></span>
+        <span>{label}</span>
+       </button>
+      ))}
+     </div>
+    </section>
+   ))}
+  </div>
   {Object.keys(store.settings.socialLinks).length>0&&<nav className="hub-social-links" aria-label="حسابات BDG">
    {socialPlatforms.map(({id,label})=>{
     const href=store.settings.socialLinks[id];

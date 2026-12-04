@@ -1,9 +1,17 @@
 import { extraServices } from "@/lib/buyer-services";
 
-export const navigation = [
-  "destitutions", "nominations", "decisions", "livraison", "echantillons",
-  "caution", "references", "reglementation", "echanges", "autres",
-].map(id => [id, extraServices[id as keyof typeof extraServices]] as const);
+const serviceGroups = [
+  { title: "القرارات والتعيينات", ids: ["destitutions", "nominations", "decisions"] },
+  { title: "طلبات الإصلاح والميزانية", ids: ["livraison", "echantillons", "caution"] },
+  { title: "المراجع والتواصل", ids: ["references", "reglementation", "echanges", "autres"] },
+] as const;
+
+export const buyerServiceGroups = serviceGroups.map(({ title, ids }) => ({
+  title,
+  entries: ids.map(id => [id, extraServices[id]] as const),
+}));
+
+export const navigation = buyerServiceGroups.flatMap(({ entries }) => entries);
 
 export const paths: Record<string, string> = {
   access: "/", register: "/inscription", hub: "/marches-publics", requests: "/demandes",

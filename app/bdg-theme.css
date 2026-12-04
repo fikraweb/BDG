@@ -1718,3 +1718,40 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 @media (prefers-reduced-motion: reduce) {
   .admin-dashboard :is(.admin-site-link, .admin-header-signout, .admin-navigation-toggle svg:last-child, .admin-section-list [role="tab"]) { transition: none; }
 }
+
+.bdg-service-groups { display: grid; gap: clamp(22px, 4vw, 38px); }
+.bdg-service-group h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: #52341f;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 750;
+}
+.bdg-service-group h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to left, #b38a50a0, transparent);
+}
+.bdg-arabic-portal .bdg-service-group .service-tiles { margin: 0; }
+.bdg-arabic-portal .bdg-service-group .service-tile {
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 148px;
+  text-align: center;
+}
+.bdg-service-group .service-tile > span:last-child {
+  display: block;
+  max-width: 28ch;
+}
+@media (min-width: 960px) {
+  .bdg-arabic-portal .bdg-service-group:last-child .service-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .bdg-arabic-portal .bdg-service-group .service-tile {
+    min-height: 138px;
+    font-size: clamp(.75rem, 3vw, .88rem);
+  }
+}
