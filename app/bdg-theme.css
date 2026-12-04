@@ -1814,3 +1814,66 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   font-size: .8rem;
 }
 .bdg-request-status[data-ready="true"] { color: #24513a; background: #e5efdc; }
+
+.mushaf-reader { color: #4c321d; }
+.mushaf-reader > h2 { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; }
+.mushaf-layout { display: grid; grid-template-columns: minmax(205px, 255px) minmax(0, 1fr); gap: clamp(12px, 2.5vw, 28px); align-items: start; }
+.mushaf-index {
+  position: sticky;
+  top: 110px;
+  padding: 14px;
+  border: 1px solid #b48a4f;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #513421, #2f1f14);
+  color: #fff0cf;
+}
+.mushaf-index h3 { margin: 0 0 10px; font-size: 1.1rem; color: inherit; }
+.mushaf-search { display: flex; align-items: center; gap: 6px; padding-inline: 8px; border: 1px solid #bc955a; border-radius: 8px; background: #fff8e9; color: #50331c; }
+.mushaf-search input { width: 100%; min-width: 0; min-height: 40px; background: transparent; color: inherit; font-size: .85rem; }
+.mushaf-surah-list { max-height: min(50vh, 430px); overflow-y: auto; padding: 3px; margin: 8px -3px 0; list-style: none; scrollbar-width: thin; }
+.mushaf-surah-list button {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  align-items: center;
+  gap: 6px;
+  text-align: start;
+  width: 100%;
+  min-height: 42px;
+  padding-inline: 6px;
+  border-radius: 8px;
+  color: inherit;
+}
+.mushaf-surah-list button:hover { background: #ffffff20; }
+.mushaf-surah-list button[aria-current="true"] { background: #f0d4a0; color: #432a17; font-weight: 750; }
+.mushaf-surah-number { font-variant-numeric: tabular-nums; }
+.mushaf-surah-list small { font-size: .7rem; white-space: nowrap; }
+.mushaf-page {
+  min-width: 0;
+  min-height: 280px;
+  padding: clamp(14px, 4vw, 44px);
+  border: 5px double #876033;
+  outline: 1px solid #c6a16a;
+  outline-offset: -10px;
+  border-radius: 13px;
+  scroll-margin-top: 112px;
+  background: radial-gradient(ellipse at 50% 28%, #fffdf4, #f6e7c7);
+  box-shadow: 0 10px 28px #53351b29, inset 0 0 25px #ad7f3730;
+}
+.mushaf-page .mushaf-surah-title {
+  width: fit-content;
+  margin: 0 auto 16px;
+  padding: 5px 24px;
+  border-block: 1px solid #b98a4c;
+  color: #563819;
+  font: 700 clamp(1.55rem, 3vw, 2.1rem)/1.45 "Noto Naskh Arabic", "Traditional Arabic", serif;
+  text-align: center;
+}
+.bdg-arabic-portal .mushaf-page .quran-verses { text-align: center; color: #2e2319; }
+.mushaf-page-controls { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.mushaf-reader :is(button, input):focus-visible { outline: 2px solid #af7932; outline-offset: 2px; }
+.mushaf-reader .quran-source { font-size: .8rem; color: #65472c; }
+@media (max-width: 740px) {
+  .mushaf-layout { grid-template-columns: minmax(0, 1fr); }
+  .mushaf-index { position: static; }
+  .mushaf-surah-list { max-height: 220px; }
+}
