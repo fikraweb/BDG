@@ -1109,8 +1109,15 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   font-weight: 800;
   line-height: 1.35;
   text-wrap: balance;
-  color: #fff0cb;
-  text-shadow: 0 3px 12px #180c06af;
+  color: #ffe4a2;
+  text-shadow:
+    0 -1px 0 #fff7d5,
+    0 1px 0 #bf8b3d,
+    0 2px 0 #a46e2d,
+    1px 3px 0 #885320,
+    1px 4px 0 #70411a,
+    2px 5px 0 #573014,
+    2px 8px 12px #170c08c9;
 }
 .bdg-hub-heading img {
   display: block;
