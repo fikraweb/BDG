@@ -4,7 +4,7 @@ import { adminFailure, checkAdminOrigin, limitedBody, requireAdmin } from "@/lib
 import { readPayoutRequests, sendPayoutCode } from "@/lib/payouts";
 import { publicSecurity,saveAdminCredentials,saveGatePassword } from "@/lib/security";
 import { ApiError } from "@/lib/server";
-import { readSettings, saveSettings, saveAccessBanners, saveCompanyContent, saveSocialLinks, saveAccessPromotion } from "@/lib/site-store";
+import { readSettings, saveSettings, saveAccessBanners, saveFooterBanner, saveCompanyContent, saveSocialLinks, saveAccessPromotion } from "@/lib/site-store";
 
 export const dynamic = "force-dynamic";
 const json = (value: unknown,cookie?:string) => Response.json(value, { headers: { "Cache-Control": "no-store",...(cookie?{"Set-Cookie":cookie}:{}) } });
@@ -31,6 +31,7 @@ export async function POST(request: Request) {
     else if (body.action === "settings-save") await saveSettings(body);
     else if (body.action === "access-promotion-save") await saveAccessPromotion(body);
     else if (body.action === "access-banners-save") await saveAccessBanners(body);
+    else if (body.action === "footer-banner-save") await saveFooterBanner(body);
     else throw new ApiError("Action inconnue.");
     return json({settings:await readSettings(), products:[],security:await publicSecurity(),payoutRequests:await readPayoutRequests(),...(payoutDelivery?{payoutDelivery}:{}),...(credentialChange?{adminEmail:credentialChange.email,sessionToken:credentialChange.sessionToken}:{})},credentialChange?credentialChange.cookie:undefined);
   } catch (error) { return adminFailure(error); }

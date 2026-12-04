@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { socialPlatforms } from "@/lib/social-links";
-import { flagName, type FlagCode } from "@/lib/access-banners";
+import { DEFAULT_FOOTER_BANNER_TEXT, flagName, type FlagCode } from "@/lib/access-banners";
 import CountrySelect from "@/app/country-select";
 import AccessRequestDialog from "@/app/access-request-dialog";
 import AccessFurnitureMenu from "@/app/access-furniture-menu";
@@ -167,7 +167,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  async function signIn(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!ready||busy)return;const epoch=++authEpoch.current;setBusy(true);setError("");try{const d=await api("account-login",Object.fromEntries(new FormData(e.currentTarget)));if(epoch!==authEpoch.current)return;if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);go("hub");}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function logout(){authEpoch.current++;setBusy(true);try{await api("logout");forgetClientContinuation();setStore(value=>({...value,products:[]}));setBuyer(null);setHasAccount(false);setAccountOpen(false);setAuthenticated(false);setAccountPasswordVisible(false);go("access");}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
  async function leaveAccess(){authEpoch.current++;setBusy(true);try{await api("logout");forgetClientContinuation();setStore(value=>({...value,products:[]}));setBuyer(null);setHasAccount(false);setAccountOpen(false);setAccountMode("signup");setAuthenticated(false);go("access");}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
- const { flags } = store.settings.accessBanners;
+ const { flags, footerText = DEFAULT_FOOTER_BANNER_TEXT } = store.settings.accessBanners;
  const promotion = store.settings.accessPromotion;
  const access=screen==="access"||screen==="register";
 
@@ -273,8 +273,8 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  {screen==="requests"&&<main className="page-width document-page"><button className="breadcrumb" onClick={()=>go("hub")}>الرئيسية<ChevronRight size={15}/><span>Demandes</span></button><div className="section-heading"><div><span className="eyebrow">الوثائق السابقة</span><h1>{documentKind?arabicDocumentTitles[documentKind]:"طلباتي السابقة"}<span>.</span></h1><p>متابعة الوثائق والطلبات السابقة.</p></div><div className="section-icon"><ServiceIcon id={documentKind||"facture"} size={48}/></div></div><DocumentRequests initialKind={documentKind} onSessionExpired={()=>{clearPrivateSpace();router.replace("/");}}/></main>}
  <footer className="site-footer page-width"><Brand name={brandName}/><div className="footer-copyright"><span>© {new Date().getFullYear()} {brandName}</span>{screen==="hub"&&<a className="hub-admin-access" href="/admin" onClick={prepareAdminVisit} aria-label="الإدارة" title="الإدارة"><ShieldCheck size={12}/></a>}</div><button className="text-button" onClick={logout} disabled={busy}><LogOut size={15}/>تسجيل الخروج</button></footer></div></div>}</div>}
  {buyer&&hasAccount&&<AccountPanel open={accountOpen} onOpenChange={setAccountOpen} buyer={buyer} onChangePassword={async values=>{const epoch=authEpoch.current;const d=await api("account-password",values);if(epoch!==authEpoch.current)return;if(d.buyer)setBuyer(d.buyer);setHasAccount(!!d.hasAccount);}}/>}
- <AccessStrip label="BDG · رئيس BDG Yassine Bensaoud · الحرس الإلهي" className="bdg-president-marquee">
-  <span className="bdg-president-strip"><span className="bdg-marquee-emblem"><img src="/images/bdg-logo.webp" alt="" width={48} height={48}/></span><span>رئيس BDG <bdi>Yassine Bensaoud</bdi></span><span className="bdg-marquee-emblem"><img src="/images/divine-guard-marquee.webp" alt="" width={48} height={48}/></span></span>
+ <AccessStrip label={footerText} className="bdg-president-marquee">
+  <span className="bdg-president-strip"><span className="bdg-marquee-emblem"><img src="/images/bdg-logo.webp" alt="" width={48} height={48}/></span><bdi>{footerText}</bdi><span className="bdg-marquee-emblem"><img src="/images/divine-guard-marquee.webp" alt="" width={48} height={48}/></span></span>
  </AccessStrip>
  </div>;
 }

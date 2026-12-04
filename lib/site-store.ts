@@ -71,8 +71,14 @@ export async function saveAccessBanners(body: Record<string, unknown>) {
   const settings = await readSettings();
   const flags = body.flags;
   if (!Array.isArray(flags) || flags.length < 1 || flags.length > OIC_FLAG_CODES.length || !flags.every(isFlagCode) || new Set(flags).size !== flags.length) throw new ApiError("Sélectionnez au moins un drapeau, sans doublon.");
-  const accessBanners = { brandText: cleanText(body.brandText, "Le texte du bandeau supérieur", BANNER_TEXT_LIMIT), welcomeText: cleanText(body.welcomeText, "Le texte du bandeau inférieur", BANNER_TEXT_LIMIT), flags, flagCatalogVersion: FLAG_CATALOG_VERSION };
+  const accessBanners = { ...settings.accessBanners, brandText: cleanText(body.brandText, "Le texte du bandeau supérieur", BANNER_TEXT_LIMIT), welcomeText: cleanText(body.welcomeText, "Le texte du bandeau inférieur", BANNER_TEXT_LIMIT), flags, flagCatalogVersion: FLAG_CATALOG_VERSION };
   await updateSettings({ ...settings, accessBanners }, revision(body.revision));
+}
+
+export async function saveFooterBanner(body: Record<string, unknown>) {
+  const footerText = cleanText(body.footerText, "نص الشريط السفلي", BANNER_TEXT_LIMIT);
+  const settings = await readSettings();
+  await updateSettings({ ...settings, accessBanners: { ...settings.accessBanners, footerText } }, revision(body.revision));
 }
 
 export async function saveCompanyContent(body: Record<string, unknown>) {

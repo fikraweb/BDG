@@ -7,6 +7,7 @@ import { Building2, BadgePercent, Save, Loader2, ShieldCheck, RefreshCw, Coins, 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
+import { BANNER_TEXT_LIMIT, DEFAULT_FOOTER_BANNER_TEXT } from "@/lib/access-banners";
 import AccessPromotionPanel from "@/app/admin/access-promotion-panel";
 import RegistrationReviewPanel from "@/app/admin/registration-review-panel";
 import AccessRequestsPanel from "@/app/admin/access-requests-panel";
@@ -30,7 +31,7 @@ const adminSections = [
   { id: "service-requests", label: "إدارة الأقسام", icon: BriefcaseBusiness },
   { id: "payouts", label: "أرشيف التحويلات", icon: Coins },
   { id: "company", label: "المؤسسة", icon: Building2 },
-  { id: "access-banners", label: "شريط الصورة والنص", icon: Globe2 },
+  { id: "access-banners", label: "الأشرطة المتحركة", icon: Globe2 },
   { id: "invitation", label: "الدعوات", icon: Send },
   { id: "registrations", label: "طلبات التسجيل", icon: BadgeCheck },
   { id: "access-requests", label: "طلبات الدخول", icon: ShieldCheck },
@@ -124,6 +125,21 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
     </section></TabsContent>
     <TabsContent className="admin-tab-panel" value="access-banners">
       <AccessPromotionPanel key={`promo-${store.settings.revision}`} promotion={store.settings.accessPromotion} revision={store.settings.revision} locked={isLocked} onSave={save}/>
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><h2>الشريط السفلي</h2></div>
+        <form key={`footer-${store.settings.revision}`} onSubmit={event => {
+          event.preventDefault();
+          const footerText = new FormData(event.currentTarget).get("footerText");
+          void save("footer-banner-save", { footerText, revision: store.settings.revision });
+        }}>
+          <fieldset className="admin-fields" disabled={isLocked}>
+            <label className="field admin-full">النص بين الشعارين
+              <input name="footerText" dir="auto" required maxLength={BANNER_TEXT_LIMIT} defaultValue={store.settings.accessBanners.footerText ?? DEFAULT_FOOTER_BANNER_TEXT}/>
+            </label>
+            <div className="admin-full"><button type="submit" className="primary-button">حفظ الشريط السفلي</button></div>
+          </fieldset>
+        </form>
+      </section>
     </TabsContent>
     <TabsContent className="admin-tab-panel" value="invitation"><InvitationPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="registrations"><RegistrationReviewPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>

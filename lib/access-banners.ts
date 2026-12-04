@@ -6,8 +6,9 @@ export const OIC_FLAG_CODES = [
   "TJ", "TG", "TN", "TR", "TM", "UG", "AE", "UZ", "YE",
 ] as const;
 export type FlagCode = typeof OIC_FLAG_CODES[number];
-export type AccessBanners = { brandText: string; welcomeText: string; flags: FlagCode[]; flagCatalogVersion: number };
+export type AccessBanners = { brandText: string; welcomeText: string; footerText?: string; flags: FlagCode[]; flagCatalogVersion: number };
 export const BANNER_TEXT_LIMIT = 80;
+export const DEFAULT_FOOTER_BANNER_TEXT = "رئيس BDG Yassine Bensaoud";
 export const FLAG_CATALOG_VERSION = 3;
 export const DEFAULT_ACCESS_BANNERS: AccessBanners = { brandText: "BDG", welcomeText: "Bienvenue", flags: [...OIC_FLAG_CODES], flagCatalogVersion: FLAG_CATALOG_VERSION };
 
