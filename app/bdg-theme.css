@@ -1071,11 +1071,12 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   overflow: hidden;
   position: relative;
   container-type: inline-size;
-  display: grid;
-  justify-items: center;
+  display: flex;
+  align-items: center;
+  min-block-size: clamp(108px, 15vw, 174px);
   gap: clamp(8px, 1.4vw, 18px);
   margin-bottom: 20px;
-  padding: clamp(18px, 3vw, 38px);
+  padding: clamp(15px, 3vw, 36px);
   border: 1px solid #b18945;
   border-radius: 24px;
   text-align: center;
@@ -1101,9 +1102,10 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   mask-image: linear-gradient(108deg, #000, transparent 43%, transparent 57%, #000);
 }
 .bdg-arabic-portal .bdg-hub-heading h1 {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  font-size: clamp(1.55rem, 7.2cqi, 6rem);
+  font-size: clamp(1.25rem, 5.4cqi, 4.25rem);
   font-weight: 800;
   line-height: 1.35;
   text-wrap: balance;
@@ -1112,7 +1114,8 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 }
 .bdg-hub-heading img {
   display: block;
-  width: clamp(68px, 11cqi, 128px);
+  flex: none;
+  width: clamp(48px, 9vw, 74px);
   height: auto;
   aspect-ratio: 1;
   object-fit: contain;
