@@ -3,7 +3,7 @@
 import CountrySelect from "@/app/country-select";
 import { useRef, useState, type FormEvent } from "react";
 import { type ExtraService, type ServiceRequestKind, isServiceRequestKind } from "@/lib/buyer-services";
-import { Send } from "lucide-react";
+import { FileText, Send } from "lucide-react";
 import QuranReader from "@/app/quran-reader";
 import type { CompanyContent, CompanyContentEntry } from "@/lib/site-types";
 
@@ -65,7 +65,7 @@ function ServiceRequestForm({ kind, maitreOuvrage }: { kind: ServiceRequestKind;
 
 function PublishedContent({ entries }: { entries: CompanyContentEntry[] }) {
   return <div className="buyer-published-content">
-    {entries.map(entry => <article className="form-section" key={entry.id}>
+    {entries.map(entry => <article className="form-section bdg-publication-card" key={entry.id}>
       <h2>{entry.title}</h2>
       <p>{entry.description}</p>
     </article>)}
@@ -76,5 +76,5 @@ export default function BuyerService({ service, content, maitreOuvrage }: { serv
   if (isServiceRequestKind(service)) return <ServiceRequestForm key={service} kind={service} maitreOuvrage={maitreOuvrage}/>;
   if (service === "reglementation") return <QuranReader/>;
   const entries = content[service === "autres" ? "otherServices" : service];
-  return entries.length ? <PublishedContent entries={entries}/> : <p className="form-section">لا توجد منشورات في هذا القسم حالياً.</p>;
+  return entries.length ? <PublishedContent entries={entries}/> : <div className="form-section bdg-service-empty"><FileText size={30} aria-hidden="true"/><p>لا توجد منشورات في هذا القسم حالياً.</p></div>;
 }

@@ -9,6 +9,21 @@ function reply(value: unknown, status = 200) {
 }
 
 export async function GET(request: Request) {
+  if (new URL(request.url).searchParams.get("mine") === "1") {
+    try {
+      const { buyer } = await session(request, true);
+      if (!buyer) return reply({ error: "سجّل الدخول لعرض طلباتك." }, 401);
+      const rows = await db().prepare(
+        `SELECT id, kind, subject, created_at AS createdAt
+         FROM buyer_service_requests WHERE buyer_id = ?
+         ORDER BY created_at DESC, id DESC LIMIT 100`,
+      ).bind(buyer.id).all<Pick<ServiceRequest, "id" | "kind" | "subject" | "createdAt">>();
+      return reply({ requests: rows.results });
+    } catch (error) {
+      if (error instanceof ApiError) return reply({ error: error.message }, error.status);
+      return reply({ error: "تعذّر تحميل الطلبات." }, 503);
+    }
+  }
   try {
     await requireAdmin(request);
     const rows = await db().prepare(

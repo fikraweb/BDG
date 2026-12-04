@@ -29,6 +29,13 @@ import { BRAND_NAME } from "@/lib/company";
 
 type ApiReply = { error?: string; next: string; buyer: Buyer | null; authenticated: boolean; hasAccount: boolean; orderId: string; total?: number; summary?: PriceQuote; pdfUrl?: string; notification?: string; customerNotification?: string; store?: SiteStore; isAdmin?: boolean };
 async function api(action:string,data:Record<string,unknown>={}) {await initializeClientVisit();const r=await fetch("/api/tawzala",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...data})});const result=await r.json() as ApiReply;if(!r.ok)throw Object.assign(new Error(result.error||"La demande n’a pas pu être enregistrée."),{status:r.status});return result;}
+function BuyerBreadcrumb({ title, onHome }: { title: string; onHome: () => void }) {
+ return <nav className="bdg-buyer-breadcrumb" aria-label="مسار التنقل">
+  <button type="button" onClick={onHome}>الرئيسية</button>
+  <ChevronRight size={15} aria-hidden="true"/>
+  <span aria-current="page">{title}</span>
+ </nav>;
+}
 function Brand({name=BRAND_NAME}:{name?:string}) {
  return <span className="brand"><img className="brand-logo" src="/images/bdg-logo.webp" width={32} height={32} alt=""/><span className="brand-word">{name}</span></span>;
 }
@@ -252,7 +259,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   </aside>}
 
  </main>:<div className="bdg-themed buyer-workspace">{!ready||!buyer?<main className="page-width loading-page"><Skeleton className="h-12 w-72 mb-8"/><Skeleton className="h-72 w-full"/><p>جارٍ تحميل البوابة…</p>{error&&<p role="alert">{error}</p>}</main>:<div className="buyer-page-layout">
- <BuyerMenu current={screen==="requests"?(documentKind ?? "requests"):screen} onNavigate={go} onAccount={hasAccount?()=>setAccountOpen(true):undefined} onLogout={logout} busy={busy}/>
+ <BuyerMenu current={screen} onNavigate={go} onAccount={hasAccount?()=>setAccountOpen(true):undefined} onLogout={logout} busy={busy}/>
  <div className="buyer-page-content">
  {screen==="hub"&&<main className="page-width hub-page compact-hub">
   <section className="bdg-hub-heading"><img src="/images/bdg-logo.webp" alt="" width={74} height={74}/><h1>بوابة المخابرات الإلهية</h1></section>
@@ -280,11 +287,11 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   </nav>}
  </main>}
  {isExtraService(screen)&&<main key={screen} className="page-width document-page">
-  <button className="breadcrumb" onClick={()=>go("hub")}>الرئيسية<ChevronRight size={15}/><span>{extraServices[screen]}</span></button>
+  <BuyerBreadcrumb title={extraServices[screen]} onHome={()=>go("hub")}/>
   <div className="section-heading"><div><h1>{extraServices[screen]}</h1></div><div className="section-icon"><ServiceIcon id={screen} size={48}/></div></div>
   <BuyerService service={screen} content={store.settings.content} maitreOuvrage={buyer.maitreOuvrage ?? ""}/>
  </main>}
- {screen==="requests"&&<main className="page-width document-page"><button className="breadcrumb" onClick={()=>go("hub")}>الرئيسية<ChevronRight size={15}/><span>Demandes</span></button><div className="section-heading"><div><span className="eyebrow">الوثائق السابقة</span><h1>{documentKind?arabicDocumentTitles[documentKind]:"طلباتي السابقة"}<span>.</span></h1><p>متابعة الوثائق والطلبات السابقة.</p></div><div className="section-icon"><ServiceIcon id={documentKind||"facture"} size={48}/></div></div><DocumentRequests initialKind={documentKind} onSessionExpired={()=>{clearPrivateSpace();router.replace("/");}}/></main>}
+ {screen==="requests"&&<main className="page-width document-page"><BuyerBreadcrumb title={documentKind?arabicDocumentTitles[documentKind]:"طلباتي السابقة"} onHome={()=>go("hub")}/><div className="section-heading"><div><span className="eyebrow">الوثائق السابقة</span><h1>{documentKind?arabicDocumentTitles[documentKind]:"طلباتي السابقة"}<span>.</span></h1><p>متابعة الوثائق والطلبات السابقة.</p></div><div className="section-icon"><ServiceIcon id={documentKind||"facture"} size={48}/></div></div><DocumentRequests key={documentKind ?? "all"} initialKind={documentKind} onSessionExpired={()=>{clearPrivateSpace();router.replace("/");}}/></main>}
  <footer className="site-footer page-width"><Brand name={brandName}/><div className="footer-copyright"><span>© {new Date().getFullYear()} {brandName}</span>{screen==="hub"&&<a className="hub-admin-access" href="/admin" onClick={prepareAdminVisit} aria-label="الإدارة" title="الإدارة"><ShieldCheck size={12}/></a>}</div><button className="text-button" onClick={logout} disabled={busy}><LogOut size={15}/>تسجيل الخروج</button></footer></div></div>}</div>}
  {buyer&&hasAccount&&<AccountPanel open={accountOpen} onOpenChange={setAccountOpen} buyer={buyer} onChangePassword={async values=>{const epoch=authEpoch.current;const d=await api("account-password",values);if(epoch!==authEpoch.current)return;if(d.buyer)setBuyer(d.buyer);setHasAccount(!!d.hasAccount);}}/>}
  <AccessStrip label={footerText} className="bdg-president-marquee">
