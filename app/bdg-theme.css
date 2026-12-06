@@ -1928,3 +1928,21 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 @media (prefers-reduced-motion: reduce) {
   .bdg-themed .buyer-service-form .field > :is(input, select, textarea) { transition: none; }
 }
+
+.bdg-access-menu-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bdg-access-menu-brand img {
+  display: block;
+  flex: none;
+  width: clamp(72px, 8vw, 110px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 3px #8b5c2b) drop-shadow(0 7px 10px #150a07b0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bdg-access-menu-brand img { animation: bdg-hero-logo 7s ease-in-out infinite; }
+}

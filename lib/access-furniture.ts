@@ -1,7 +1,7 @@
 export const accessFurnitureCategories = [
-  { slug: "maroc", title: "الأثاث المغربي" },
-  { slug: "algerie", title: "الأثاث الجزائري" },
-  { slug: "espagne", title: "الأثاث الإسباني" },
-  { slug: "france", title: "الأثاث الفرنسي" },
-  { slug: "chine", title: "الأثاث الصيني" },
+  { slug: "maroc", title: "دولة مالك الملك" },
+  { slug: "algerie", title: "إصلاحات الخاصة ب BDG" },
+  { slug: "espagne", title: "إقالات إلهية" },
+  { slug: "france", title: "تعيينات إلهية" },
+  { slug: "chine", title: "إصلاحات و اقتراحات إلهية" },
 ] as const;
