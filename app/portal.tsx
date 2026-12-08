@@ -4,6 +4,8 @@ import { socialPlatforms } from "@/lib/social-links";
 import { DEFAULT_FOOTER_BANNER_TEXT, flagName, type FlagCode } from "@/lib/access-banners";
 import CountrySelect from "@/app/country-select";
 import AccessRequestDialog from "@/app/access-request-dialog";
+import AccessNotice from "@/app/access-notice";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import AccessFurnitureMenu from "@/app/access-furniture-menu";
 import BuyerService from "@/app/buyer-service";
 import { extraServices, isExtraService } from "@/lib/buyer-services";
@@ -102,6 +104,21 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  const [passwordVisible,setPasswordVisible]=useState(false);
  const [registrationNotice,setRegistrationNotice]=useState("");
  const [hasAccount,setHasAccount]=useState(false),[accountMode,setAccountMode]=useState<"signup"|"signin">(initialAccountMode),[accountPasswordVisible,setAccountPasswordVisible]=useState(false);
+ const [registrationConfirmed, setRegistrationConfirmed] = useState(false);
+ const signupTab = useRef<HTMLButtonElement>(null);
+ const signinTab = useRef<HTMLButtonElement>(null);
+ function selectAccountMode(mode: "signup" | "signin") {
+  setAccountMode(mode);
+  setRegistrationConfirmed(false);
+  setError("");
+  setRegistrationNotice("");
+  setAccountPasswordVisible(false);
+  window.history.replaceState(null, "", mode === "signin" ? "/inscription?mode=connexion" : "/inscription");
+ }
+ function cancelRegistration() {
+  selectAccountMode("signin");
+  requestAnimationFrame(() => signinTab.current?.focus());
+ }
  const authEpoch=useRef(0);
  function go(next: string, entry?: "signup" | "signin") { navigate(next, entry); }
  function selectBuyerPage(next: string) {
@@ -133,7 +150,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  },[ready,buyer,hasAccount]);
  useEffect(()=>{setDocumentKind(initialDocumentKind);},[initialDocumentKind]);
  useEffect(()=>{setScreen(initialScreen);setError("");window.scrollTo({top:0,behavior:"instant"});},[initialScreen]);
- useEffect(()=>{if(initialScreen==="register"){setAccountMode(initialAccountMode);setAccountPasswordVisible(false);}},[initialScreen,initialAccountMode]);
+ useEffect(()=>{if(initialScreen==="register"){setAccountMode(initialAccountMode);setRegistrationConfirmed(false);setAccountPasswordVisible(false);}},[initialScreen,initialAccountMode]);
  useEffect(()=>{let active=true;const epoch=authEpoch.current;initializeClientVisit().then(()=>fetch("/api/tawzala",{cache:"no-store"})).then(async r=>{const d=await r.json() as ApiReply;if(!r.ok)throw new Error(d.error);if(active&&epoch===authEpoch.current){if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);setAuthenticated(d.authenticated);setReady(true);}}).catch(e=>{if(active&&epoch===authEpoch.current){setReady(true);setError(e.message||"Impossible de charger votre espace.");}});return()=>{active=false;}},[initialScreen]);
  useEffect(()=>{if(!ready||screen==="access")return;if(!authenticated){router.replace("/");setScreen("access");}else if(!buyer&&screen!=="register"){setAccountMode("signin");router.replace("/inscription?mode=connexion");setScreen("register");}else if(buyer&&!hasAccount&&screen!=="register"){router.replace("/inscription");setScreen("register");}else if(buyer&&hasAccount&&screen==="register"){router.replace("/marches-publics");setScreen("hub");}},[ready,authenticated,buyer,hasAccount,screen,router]);
  useEffect(()=>{document.title=brandName+" | البوابة";},[brandName]);
@@ -165,8 +182,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
    const result=await response.json() as {submitted?:boolean;error?:string};
    if(epoch!==authEpoch.current)return;
    if(!response.ok||!result.submitted)throw new Error(result.error||"تعذّر تسجيل الطلب.");
-   setAccountMode("signin");
-   window.history.replaceState(null,"","/inscription?mode=connexion");
+   selectAccountMode("signin");
    setRegistrationNotice("تم إرسال طلب التسجيل. يمكنك الدخول بعد موافقة الإدارة.");
   }catch(reason){if(epoch===authEpoch.current)setError((reason as Error).message);}
   finally{if(epoch===authEpoch.current)setBusy(false);}
@@ -201,13 +217,20 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
    </form>
    <AccessRequestDialog/>
    </>:<div className="account-entry">
- <Tabs value={accountMode} onValueChange={value=>{setAccountMode(value as "signup"|"signin");setError("");setRegistrationNotice("");setAccountPasswordVisible(false);window.history.replaceState(null,"",value==="signin"?"/inscription?mode=connexion":"/inscription");}}>
+ <Tabs value={accountMode} activationMode="manual" onValueChange={value=>selectAccountMode(value as "signup" | "signin")}>
   <TabsList className="account-tabs" aria-label="التسجيل أو الدخول">
-   <TabsTrigger value="signup" disabled={busy}>{buyer?"تفعيل الحساب":"إنشاء حساب"}</TabsTrigger>
-   <TabsTrigger value="signin" disabled={busy}>تسجيل الدخول</TabsTrigger>
+   <TabsTrigger ref={signupTab} value="signup" disabled={busy}>{buyer?"تفعيل الحساب":"إنشاء حساب"}</TabsTrigger>
+   <TabsTrigger ref={signinTab} value="signin" disabled={busy}>تسجيل الدخول</TabsTrigger>
   </TabsList>
  </Tabs>
- <form key={accountMode} className="access-form registration-form" onSubmit={accountMode==="signin"?signIn:register}>
+ {accountMode==="signup"&&!registrationConfirmed&&ready&&authenticated&&<Dialog open onOpenChange={open=>{if(!open)cancelRegistration();}}>
+  <DialogContent dir="rtl" className="bdg-access-notice-dialog" showCloseButton={false}>
+   <AccessNotice title="قبل التسجيل"
+    description="أكمل بياناتك وأرفق وثيقة إثبات الهوية واختر كلمة مرور لحسابك. بعد إرسال الطلب، يمكنك تسجيل الدخول بعد موافقة الإدارة."
+    onContinue={()=>{setRegistrationConfirmed(true);requestAnimationFrame(()=>signupTab.current?.focus());}} onBack={cancelRegistration}/>
+  </DialogContent>
+ </Dialog>}
+ {(accountMode==="signin"||registrationConfirmed)&&<form key={accountMode} className="access-form registration-form" onSubmit={accountMode==="signin"?signIn:register}>
   {accountMode==="signup"&&!buyer&&<div className="account-field-row">
    <Field label="الاسم الكامل" icon={<UserRound size={18}/>}><input name="name" required maxLength={100} autoComplete="name" placeholder="الاسم الكامل"/></Field>
    <Field label="رقم الهاتف" icon={<Phone size={18}/>}><input name="phone" type="tel" required maxLength={30} autoComplete="tel" placeholder="06 00 00 00 00"/></Field>
@@ -238,7 +261,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   {error&&<p className="form-error" role="alert">{error}</p>}
   <button className="primary-button" disabled={busy||!ready}>{busy?<Loader2 size={18} className="spin"/>:<LockKeyhole size={17}/>} {accountMode==="signin"?"تسجيل الدخول":"إرسال طلب التسجيل"}</button>
   <button type="button" className="text-button" onClick={leaveAccess} disabled={busy}>العودة إلى صفحة الدخول</button>
- </form>
+ </form>}
 </div>}</div>
   {screen==="register"&&<div className="access-copyright">© {new Date().getFullYear()} {brandName} <span>بوابة BDG</span></div>}
  </section>

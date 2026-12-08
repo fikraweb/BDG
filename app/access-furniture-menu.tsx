@@ -1,28 +1,45 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { Menu } from "lucide-react";
 import Link from "next/link";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import AccessNotice from "@/app/access-notice";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { accessFurnitureCategories } from "@/lib/access-furniture";
 
 export default function AccessFurnitureMenu({ active }: { active?: string }) {
+  const [open, setOpen] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const firstLink = useRef<HTMLAnchorElement>(null);
+
+  function close() {
+    setOpen(false);
+    setConfirmed(false);
+  }
+
   return (
-    <DropdownMenu dir="rtl">
+    <Dialog open={open} onOpenChange={value => value ? setOpen(true) : close()}>
       <div className="bdg-access-menu-brand">
-        <DropdownMenuTrigger className="bdg-furniture-trigger" aria-label="القائمة">
-          <Menu size={24} aria-hidden="true"/>
-        </DropdownMenuTrigger>
+        <DialogTrigger asChild>
+          <button type="button" className="bdg-furniture-trigger" aria-label="القائمة"><Menu size={24} aria-hidden="true"/></button>
+        </DialogTrigger>
         <img src="/images/bdg-logo.webp" width={96} height={96} alt="BDG"/>
       </div>
-      <DropdownMenuContent align="start" sideOffset={8} className="bdg-furniture-menu" aria-label="أقسام الموقع">
-        {accessFurnitureCategories.map(({ slug, title }) => (
-          <DropdownMenuItem asChild key={slug}>
-            <Link href={`/mobilier/${slug}`} aria-current={slug === active ? "page" : undefined}>
-              {title}
-            </Link>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      <DialogContent dir="rtl" className="bdg-access-notice-dialog" showCloseButton={false}>
+        {confirmed ? <>
+          <DialogTitle>أقسام الموقع</DialogTitle>
+          <DialogDescription>اختر القسم الذي تريد تصفّحه.</DialogDescription>
+          <nav className="bdg-access-menu-list" aria-label="أقسام الموقع">
+            {accessFurnitureCategories.map(({ slug, title }, index) => (
+              <Link key={slug} ref={index === 0 ? firstLink : undefined} href={`/mobilier/${slug}`} aria-current={slug === active ? "page" : undefined} onClick={close}>
+                {title}
+              </Link>
+            ))}
+          </nav>
+          <button type="button" className="secondary-button" onClick={close}>رجوع</button>
+        </> : <AccessNotice title="قبل تصفّح القائمة" description="ستظهر لك أقسام الموقع. اختر القسم الذي ترغب في الاطلاع عليه، ويمكنك العودة إلى هذه الصفحة في أي وقت."
+          onContinue={() => { setConfirmed(true); requestAnimationFrame(() => firstLink.current?.focus()); }} onBack={close}/>}
+      </DialogContent>
+    </Dialog>
   );
 }
