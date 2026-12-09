@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "بوابة BDG للطلبات والوثائق.",
   robots: { index: false, follow: false },
   icons: {
-    icon: { url: "/images/bdg-logo.webp", type: "image/webp" },
+    icon: { url: "/images/bdg-logo.webp", type: "image/webp", sizes: "384x384" },
   },
 };
 

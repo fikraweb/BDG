@@ -153,7 +153,6 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  useEffect(()=>{if(initialScreen==="register"){setAccountMode(initialAccountMode);setRegistrationConfirmed(false);setAccountPasswordVisible(false);}},[initialScreen,initialAccountMode]);
  useEffect(()=>{let active=true;const epoch=authEpoch.current;initializeClientVisit().then(()=>fetch("/api/tawzala",{cache:"no-store"})).then(async r=>{const d=await r.json() as ApiReply;if(!r.ok)throw new Error(d.error);if(active&&epoch===authEpoch.current){if(d.store)setStore(d.store);setBuyer(d.buyer);setHasAccount(!!d.hasAccount);setAuthenticated(d.authenticated);setReady(true);}}).catch(e=>{if(active&&epoch===authEpoch.current){setReady(true);setError(e.message||"Impossible de charger votre espace.");}});return()=>{active=false;}},[initialScreen]);
  useEffect(()=>{if(!ready||screen==="access")return;if(!authenticated){router.replace("/");setScreen("access");}else if(!buyer&&screen!=="register"){setAccountMode("signin");router.replace("/inscription?mode=connexion");setScreen("register");}else if(buyer&&!hasAccount&&screen!=="register"){router.replace("/inscription");setScreen("register");}else if(buyer&&hasAccount&&screen==="register"){router.replace("/marches-publics");setScreen("hub");}},[ready,authenticated,buyer,hasAccount,screen,router]);
- useEffect(()=>{document.title=brandName+" | البوابة";},[brandName]);
  function clearPrivateSpace(){authEpoch.current++;setReady(true);setBusy(false);setBuyer(null);setAuthenticated(false);setHasAccount(false);setAccountOpen(false);setPasswordVisible(false);setAccountPasswordVisible(false);setStore(value=>({...value,products:[]}));setScreen("access");setError("");}
  useEffect(()=>{
   function leave(){if(isInternalVisitExit())return;flushSync(clearPrivateSpace);finishClientPage();}
@@ -267,7 +266,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  </section>
   {screen==="access"&&<footer className="access-emblem-footer">
    <span>© {new Date().getFullYear()} {brandName}</span>
-   <a href="/about">عن بوابة BDG</a>
+   <a href="/about">عن بوابة By BDG</a>
   </footer>}
 
   {promotion.enabled&&<aside className="access-promotion-banner" aria-label="إعلان BDG">
