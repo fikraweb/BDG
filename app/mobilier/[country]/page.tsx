@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { House } from "lucide-react";
 import AccessFurnitureMenu from "@/app/access-furniture-menu";
@@ -16,7 +15,7 @@ export default async function FurnitureCountryPage({ params }: { params: Promise
   return (
     <div className="bdg-furniture-page" dir="rtl">
       <header className="bdg-furniture-header">
-        <Link href="/" className="bdg-furniture-trigger bdg-category-back"><House size={19} aria-hidden="true"/>الرجوع إلى صفحة الدخول</Link>
+        <a href="/" className="bdg-furniture-trigger bdg-category-back"><House size={19} aria-hidden="true"/>الرجوع إلى صفحة الدخول</a>
         <AccessFurnitureMenu active={category.slug}/>
       </header>
       <main className="page-width">
