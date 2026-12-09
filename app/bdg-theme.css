@@ -1525,21 +1525,24 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .bdg-furniture-trigger[data-state="open"] svg:last-child { transform: rotate(180deg); }
 .bdg-furniture-page {
   min-height: 100svh;
-  background: radial-gradient(ellipse at 90% 0%, #664228, #21160f 62%);
-  color: #ffebbc;
+  background: radial-gradient(ellipse at 90% 0%, #f1dbb2, #fffaf1 68%);
+  color: #462c19;
   font-family: "Noto Sans Arabic", Tahoma, sans-serif;
 }
 .bdg-furniture-header {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
   padding: 14px clamp(14px, 4vw, 54px);
-  border-bottom: 1px solid #a27b49;
-  background: #2a1b12;
+  border-bottom: 1px solid #d7b785;
+  background: #fff3de;
 }
+.bdg-category-back { text-align: center; font-size: .9rem; }
 .bdg-furniture-page h1 {
   margin-block: clamp(24px, 5vw, 58px);
-  font-size: clamp(1.55rem, 4vw, 2.6rem);
+  font-size: clamp(1rem, 2vw, 1.35rem);
   line-height: 1.55;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1995,9 +1998,10 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   gap: clamp(18px, 4vw, 42px);
   margin-block: clamp(22px, 5vw, 54px);
   padding: clamp(18px, 4vw, 45px);
-  border: 1px solid #b78c56;
+  border: 1px solid #d1af7c;
   border-radius: 22px;
-  background: radial-gradient(ellipse at 0 0, #634125, #322117 72%);
+  background: linear-gradient(135deg, #fffdf7, #f5e6cb);
+  box-shadow: 0 12px 32px #6b49251c;
 }
 .bdg-access-category-hero h1 { margin: 0; overflow-wrap: anywhere; }
 .bdg-access-category-art {
