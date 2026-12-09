@@ -10,6 +10,6 @@ export function findAccessCategory(slug: unknown) {
   return accessFurnitureCategories.find(category => category.slug === slug);
 }
 
-export function accessCategoryImageUrl(slug: string) {
-  return "/api/access-category-image/" + slug;
+export function accessCategoryImageUrl(slug: string, item = "") {
+  return "/api/access-category-image/" + slug + (item ? "?image=" + encodeURIComponent(item) : "");
 }

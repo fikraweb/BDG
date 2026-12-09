@@ -2,9 +2,24 @@ import { findAccessCategory } from "@/lib/access-furniture";
 import { promotionImageLimit } from "@/lib/access-promotion";
 import { ApiError, db } from "@/lib/server";
 
-export async function readAccessCategoryImage(slug: string) {
+function imageKey(slug: string, item: string) {
+  return "access-category-image:" + slug + (item ? ":" + item : "");
+}
+
+export function isCategoryGalleryItem(value: unknown): value is string {
+  return typeof value === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+}
+
+export async function listAccessGalleryItems(slug: string) {
+  const prefix = imageKey(slug, "") + ":";
+  const result = await db().prepare("SELECT id FROM site_settings WHERE id LIKE ? ORDER BY updated_at, id")
+    .bind(prefix + "%").all<{ id: string }>();
+  return result.results.map(({id}) => id.slice(prefix.length)).filter(isCategoryGalleryItem);
+}
+
+export async function readAccessCategoryImage(slug: string, item = "") {
   const row = await db().prepare("SELECT value FROM site_settings WHERE id = ?")
-    .bind("access-category-image:" + slug).first<{ value: string }>();
+    .bind(imageKey(slug, item)).first<{ value: string }>();
   return row?.value;
 }
 
@@ -14,7 +29,9 @@ export async function saveAccessCategoryImage(body: Record<string, unknown>) {
   if (!category || typeof image !== "string" || image.length > promotionImageLimit) {
     throw new ApiError("الصورة أو القسم غير صالح.");
   }
-  const id = "access-category-image:" + category.slug;
+  const item = body.item ?? "";
+  if (item !== "" && !isCategoryGalleryItem(item)) throw new ApiError("معرّف الصورة غير صالح.");
+  const id = imageKey(category.slug, item);
   if (!image) {
     await db().prepare("DELETE FROM site_settings WHERE id = ?").bind(id).run();
     return;

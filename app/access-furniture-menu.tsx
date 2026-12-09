@@ -24,8 +24,8 @@ export default function AccessFurnitureMenu({ active }: { active?: string }) {
         </DialogTrigger>
         <img src="/images/bdg-logo.webp" width={96} height={96} alt="BDG"/>
       </div>
-      <DialogContent dir="rtl" className="bdg-access-notice-dialog" showCloseButton={false}>
-        {confirmed ? <>
+      <DialogContent dir="rtl" className={active || confirmed ? "bdg-access-notice-dialog bdg-category-menu-dialog" : "bdg-access-notice-dialog"} showCloseButton={false}>
+        {active || confirmed ? <>
           <DialogTitle>أقسام الموقع</DialogTitle>
           <DialogDescription>اختر القسم الذي تريد تصفّحه.</DialogDescription>
           <nav className="bdg-access-menu-list" aria-label="أقسام الموقع">
