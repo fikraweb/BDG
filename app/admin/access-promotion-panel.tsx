@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { emptyAccessPromotion, promotionImageLimit, promotionTextLimit, type AccessPromotion } from "@/lib/access-promotion";
 
-async function prepareImage(file: File) {
+export async function prepareImage(file: File) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 12_000_000) {
     throw new Error("Choisissez une image JPG, PNG ou WebP de 12 Mo maximum.");
   }

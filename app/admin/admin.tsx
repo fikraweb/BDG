@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { BANNER_TEXT_LIMIT, DEFAULT_FOOTER_BANNER_TEXT } from "@/lib/access-banners";
+import AccessCategoryImagesPanel from "@/app/admin/access-category-images-panel";
 import AccessPromotionPanel from "@/app/admin/access-promotion-panel";
 import RegistrationReviewPanel from "@/app/admin/registration-review-panel";
 import AccessRequestsPanel from "@/app/admin/access-requests-panel";
@@ -31,6 +32,7 @@ const adminSections = [
   { id: "service-requests", label: "إدارة الأقسام", icon: BriefcaseBusiness },
   { id: "payouts", label: "أرشيف التحويلات", icon: Coins },
   { id: "company", label: "المؤسسة", icon: Building2 },
+  { id: "access-category-images", label: "صور أقسام الموقع", icon: Globe2 },
   { id: "access-banners", label: "الأشرطة المتحركة", icon: Globe2 },
   { id: "invitation", label: "الدعوات", icon: Send },
   { id: "registrations", label: "طلبات التسجيل", icon: BadgeCheck },
@@ -123,6 +125,7 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
         <button type="submit" className="primary-button" disabled={isLocked}><Save size={17} aria-hidden="true"/>Enregistrer les liens</button>
       </form>
     </section></TabsContent>
+    <TabsContent className="admin-tab-panel" value="access-category-images"><AccessCategoryImagesPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="access-banners">
       <AccessPromotionPanel key={`promo-${store.settings.revision}`} promotion={store.settings.accessPromotion} revision={store.settings.revision} locked={isLocked} onSave={save}/>
       <section className="admin-panel">

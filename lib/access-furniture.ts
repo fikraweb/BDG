@@ -5,3 +5,11 @@ export const accessFurnitureCategories = [
   { slug: "france", title: "تعيينات إلهية", image: "/images/service-facture-mark.webp" },
   { slug: "chine", title: "إصلاحات و اقتراحات إلهية", image: "/images/service-livraison-mark.webp" },
 ] as const;
+
+export function findAccessCategory(slug: unknown) {
+  return accessFurnitureCategories.find(category => category.slug === slug);
+}
+
+export function accessCategoryImageUrl(slug: string) {
+  return "/api/access-category-image/" + slug;
+}

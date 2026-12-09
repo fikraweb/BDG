@@ -1,3 +1,4 @@
+import { saveAccessCategoryImage } from "@/lib/access-category-store";
 import { promotionImageLimit } from "@/lib/access-promotion";
 import { sendInvitation } from "@/lib/invitations";
 import { adminFailure, checkAdminOrigin, limitedBody, requireAdmin } from "@/lib/admin-auth";
@@ -21,6 +22,10 @@ export async function POST(request: Request) {
     if (body.action === "invitation-send") {
       await sendInvitation(body);
       return json({ sent: true });
+    }
+    if (body.action === "access-category-image-save") {
+      await saveAccessCategoryImage(body);
+      return json({ saved: true });
     }
     let payoutDelivery,credentialChange;
     if(body.action==="access-password-save")await saveGatePassword(body);

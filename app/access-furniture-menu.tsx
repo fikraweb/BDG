@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { ChevronLeft, Menu } from "lucide-react";
-import Link from "next/link";
 import AccessNotice from "@/app/access-notice";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { accessFurnitureCategories } from "@/lib/access-furniture";
@@ -31,13 +30,13 @@ export default function AccessFurnitureMenu({ active }: { active?: string }) {
           <DialogDescription>اختر القسم الذي تريد تصفّحه.</DialogDescription>
           <nav className="bdg-access-menu-list" aria-label="أقسام الموقع">
             {accessFurnitureCategories.map(({ slug, title, image }, index) => (
-              <Link key={slug} ref={index === 0 ? firstLink : undefined} href={`/mobilier/${slug}`} aria-current={slug === active ? "page" : undefined} onClick={close}>
+              <a key={slug} ref={index === 0 ? firstLink : undefined} href={`/mobilier/${slug}`} aria-current={slug === active ? "page" : undefined}>
                 <span className={slug === "maroc" ? "bdg-access-category-thumbnail bdg-blue-flag" : "bdg-access-category-thumbnail"}>
                   <img src={image} alt="" width={44} height={44}/>
                 </span>
                 <span>{title}</span>
                 <ChevronLeft size={17} aria-hidden="true"/>
-              </Link>
+              </a>
             ))}
           </nav>
           <button type="button" className="secondary-button" onClick={close}>رجوع</button>
