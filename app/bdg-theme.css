@@ -2055,15 +2055,15 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .bdg-category-heading h1 { margin: 0; font-size: clamp(1.05rem, 2vw, 1.3rem); font-weight: 750; }
 .bdg-category-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: clamp(12px, 2vw, 22px);
+  grid-template-columns: repeat(auto-fill, min(100%, clamp(120px, 27vw, 184px)));
+  gap: clamp(9px, 2vw, 16px);
   padding: 0;
   margin: 0;
   list-style: none;
 }
 .bdg-category-gallery li {
   overflow: hidden;
-  padding: 10px;
+  padding: 6px;
   border: 1px solid #d1af7c;
   border-radius: 16px;
   background: #fff9ed;
@@ -2072,7 +2072,8 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .bdg-category-gallery img {
   display: block;
   width: 100%;
-  height: clamp(220px, 35vw, 420px);
+  height: auto;
+  aspect-ratio: 4 / 3;
   object-fit: contain;
   border-radius: 10px;
 }
