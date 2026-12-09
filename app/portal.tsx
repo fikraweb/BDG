@@ -267,6 +267,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  </section>
   {screen==="access"&&<footer className="access-emblem-footer">
    <span>© {new Date().getFullYear()} {brandName}</span>
+   <a href="/about">عن بوابة BDG</a>
   </footer>}
 
   {promotion.enabled&&<aside className="access-promotion-banner" aria-label="إعلان BDG">

@@ -4,6 +4,7 @@ import "./globals.css";
 import "./bdg-theme.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://by-bdg.com"),
   title: `${BRAND_NAME} | البوابة`,
   description: "بوابة BDG للطلبات والوثائق.",
   robots: { index: false, follow: false },
