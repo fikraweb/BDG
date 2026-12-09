@@ -52,12 +52,14 @@ function AccessStrip({label, children, className = ""}:{label:string;children:Re
  </div>;
 }
 function FlagStrip({ flags }: { flags: FlagCode[] }) {
- const repeats = Math.ceil(40 / Math.max(1, flags.length));
+ const flagCount = flags.length + 1;
+ const repeats = Math.ceil(40 / flagCount);
  return <div className="access-strip access-flag-strip" style={{ overflow: "hidden", maxHeight: 64 }}>
-  <span className="sr-only">Drapeaux : {flags.map(flagName).join(", ")}</span>
-  <div className="access-strip-track" style={{ animationDuration: `${repeats * flags.length * 4}s` }} aria-hidden="true">
+  <span className="sr-only">Drapeaux : دولة مالك الملك، {flags.map(flagName).join(", ")}</span>
+  <div className="access-strip-track" style={{ animationDuration: `${repeats * flagCount * 4}s` }} aria-hidden="true">
    {[0, 1].map(group => <div className="access-flag-group" key={group}>
     {Array.from({ length: repeats }, (_, repeat) => <span className="access-flag-cycle" key={repeat}>
+     <span className="access-flag bdg-blue-flag" title="دولة مالك الملك"><img src="/images/tawzala-crown.png" alt="" width={35} height={17}/></span>
      {flags.map(code => <span className="access-flag" key={code}><svg width={48} height={32} focusable="false"><use href={`/images/access-flags.svg#${code}`}/></svg></span>)}
     </span>)}
    </div>)}

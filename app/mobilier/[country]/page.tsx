@@ -19,7 +19,14 @@ export default async function FurnitureCountryPage({ params }: { params: Promise
         <Link href="/" className="bdg-furniture-trigger"><House size={19} aria-hidden="true"/>صفحة الدخول</Link>
         <AccessFurnitureMenu active={category.slug}/>
       </header>
-      <main className="page-width"><h1>{category.title}</h1></main>
+      <main className="page-width">
+        <section className="bdg-access-category-hero">
+          <h1>{category.title}</h1>
+          <div className={category.slug === "maroc" ? "bdg-access-category-art bdg-blue-flag" : "bdg-access-category-art"}>
+            <img src={category.image} alt="" width={220} height={220}/>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

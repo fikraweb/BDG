@@ -1,7 +1,7 @@
 export const accessFurnitureCategories = [
-  { slug: "maroc", title: "دولة مالك الملك" },
-  { slug: "algerie", title: "الأسلحة الخاصة ب BDG" },
-  { slug: "espagne", title: "إقالات إلهية" },
-  { slug: "france", title: "تعيينات إلهية" },
-  { slug: "chine", title: "إصلاحات و اقتراحات إلهية" },
+  { slug: "maroc", title: "دولة مالك الملك", image: "/images/tawzala-crown.png" },
+  { slug: "algerie", title: "الأسلحة الخاصة ب BDG", image: "/images/divine-guard-marquee.webp" },
+  { slug: "espagne", title: "إقالات إلهية", image: "/images/service-references.webp" },
+  { slug: "france", title: "تعيينات إلهية", image: "/images/service-facture-mark.webp" },
+  { slug: "chine", title: "إصلاحات و اقتراحات إلهية", image: "/images/service-livraison-mark.webp" },
 ] as const;

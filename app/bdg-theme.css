@@ -1967,3 +1967,57 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 @media (prefers-reduced-motion: reduce) {
   [data-slot="dialog-content"].bdg-access-notice-dialog { animation: none; }
 }
+
+.bdg-blue-flag { background: #32a8cc; }
+.access-flag.bdg-blue-flag { display: grid; place-items: center; }
+.access-flag.bdg-blue-flag img { width: 52%; height: 58%; object-fit: contain; }
+.bdg-access-menu-list a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+.bdg-access-category-thumbnail {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 9px;
+}
+.bdg-access-category-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
+.bdg-access-category-thumbnail.bdg-blue-flag img { width: 77%; height: 60%; }
+.bdg-access-category-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 300px);
+  align-items: center;
+  gap: clamp(18px, 4vw, 42px);
+  margin-block: clamp(22px, 5vw, 54px);
+  padding: clamp(18px, 4vw, 45px);
+  border: 1px solid #b78c56;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 0 0, #634125, #322117 72%);
+}
+.bdg-access-category-hero h1 { margin: 0; overflow-wrap: anywhere; }
+.bdg-access-category-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid #d4af70;
+  border-radius: 15px;
+  background-color: #fff1d7;
+}
+.bdg-access-category-art.bdg-blue-flag { background-color: #32a8cc; }
+.bdg-access-category-art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.bdg-access-category-art.bdg-blue-flag img { width: 55%; }
+@media (max-width: 620px) {
+  .bdg-access-category-hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bdg-access-menu-list a { transition: background-color 160ms, border-color 160ms, transform 160ms; }
+  .bdg-access-menu-list a:hover { transform: translateX(-2px); }
+}
