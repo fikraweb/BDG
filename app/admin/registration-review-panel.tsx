@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { flagName, isFlagCode } from "@/lib/access-banners";
+import { countryOptionName, isCountryCode } from "@/lib/countries";
 import type { RegistrationReview } from "@/lib/registration-review";
 
 export default function RegistrationReviewPanel({ token, onSessionExpired }: { token: string; onSessionExpired: () => void }) {
@@ -63,7 +63,7 @@ export default function RegistrationReviewPanel({ token, onSessionExpired }: { t
       <ul className="company-content-list">{requests.map(entry => <li key={entry.id}>
         <div>
           <h3>{entry.name}</h3>
-          <p>{entry.email} · {entry.phone} · {isFlagCode(entry.country) ? flagName(entry.country) : entry.country}</p>
+          <p>{entry.email} · {entry.phone} · {isCountryCode(entry.country) ? countryOptionName(entry.country) : entry.country}</p>
           <small>{entry.status === "accepted" ? "Acceptée" : entry.status === "refused" ? "Refusée" : "En attente"}</small>
         </div>
         <div className="company-content-actions">

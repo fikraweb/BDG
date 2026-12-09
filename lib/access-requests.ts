@@ -1,4 +1,4 @@
-import { isFlagCode, flagName } from "@/lib/access-banners";
+import { countryOptionName, isCountryCode } from "@/lib/countries";
 import { verifyGatePassword } from "@/lib/security";
 import { ApiError, config, db, emailField, hash, phoneField, textField } from "@/lib/server";
 
@@ -18,13 +18,13 @@ type State = {
 type Row = { id: string; value: string; revision: number; updated_at: number };
 
 export async function createAccessRequest(body: Record<string, unknown>, request: Request) {
-  if (!isFlagCode(body.country)) throw new ApiError("Choisissez un pays dans la liste.");
+  if (!isCountryCode(body.country)) throw new ApiError("Choisissez un pays dans la liste.");
   const state: State = {
     firstName: textField(body.firstName, "Le prénom", 80),
     lastName: textField(body.lastName, "Le nom", 80),
     phone: phoneField(body.phone),
     email: emailField(body.email),
-    country: flagName(body.country),
+    country: countryOptionName(body.country),
     source: await hash(request.headers.get("cf-connecting-ip") || "local"),
     createdAt: Date.now(),
     status: "pending",

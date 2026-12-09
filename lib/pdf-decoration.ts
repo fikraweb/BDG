@@ -1,6 +1,6 @@
 import { drawPdfText, pdfTextWidth } from "@/lib/pdf-text";
 import { BlendMode, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
-import { countryCode, countryName } from "@/lib/countries";
+import { BDG_COUNTRY_CODE, countryCode, countryName } from "@/lib/countries";
 import { embedBdgLogo } from "@/lib/company-mark";
 import { quranMedallion } from "@/lib/pdf-mark-art";
 import { pdfHeaderMark } from "@/lib/pdf-header-mark";
@@ -13,8 +13,12 @@ export const pdfGreen = rgb(.11, .29, .23);
 const gold = pdfGold, green = pdfGreen;
 const blue = rgb(.20, .65, .79);
 
+// The site’s gold crown on its blue flag, sized for PDF country labels.
+const bdgFlag = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAsCAIAAAB9k6hAAAAHPklEQVR42u2Ze4xUdxXHv+fcuXdmd2d2d2ZfvIogy2sXCm1MKRZbS0GLz1gUqUZppPUR26Ah2tbGFl+JtW3ARkza2D9K7EvUpAJqU0ukJUADFbCwlN3W8lzZHZjd2d3ZuXMfv69/zAJKJWHZZTEyv/9u7r2/3/mcc77n/s7vyrXP78KVNBRX2CgBl4BLwCXgEnAJuAR85QAL+J+XZoQNiIzweoQkmL1Wdij4Bq7vQfX/LbDCGOhYHl4lK94fPQ7gsD/mQf78GCcUb/2vp7SQgwwuAczC67OSx7P9dlfemZVqn8mdI7H0EIEFVBiKqBi9YBFSVMCtWLgpM9eJBOURf8PJudtxi4CEXHiaqBiKKMw55eASAhNSzEBDNdDz+Vtgih4pOoUQAXskeQBXRyN0IjzI5m6kcBq4+KSKOV8lE9JADRWAgV64m4aq4Qr0fVGemCr7M6z9jVnWJs3/JUokRc+6glQhIfX45234tesJgcX67GZ+opNjVIyBDsiY5y/vgka0LJGnUzjZiqZneVcfKgdrvDX6s18d7Dt38bHlyfWxfOfM+KFG742X5DOgiOIMs4AQmcO/fl0f/aBsaee4LqlThAbWcq7+QGxfzrcMJVXmOX52u8xXGEIb0fI1PHKrvJhH2TFMFBCnJ1QxSqqaVbx7Xnx33Ov4UPW+aD69Q24eiQh3S8oLYEeQLyCp2YlsbZUZIBSGAAiKjsWhe3l/MhbYFhp737wHL/QhMdvsuDWyKZtXpYEg268fcf681V+wU25MIPtdc39zVbvrYZb3+jew/hgnqJhi5hgqBI1sqZVMvgAnAi9Al9SMREoL+YIsP9nTMFX2JdA939nyo2DFn3jbJi5OY1QxGgIDUV8c1wtyUBHkpSxlOr8V+QmEhMiAX2AM7rF+ujJszEqtKrN5pTEeHQNVGBCEEqhFxyL8/uP621q7Z7N7Uw+q24Kmv+BTQlIGp2QZ4pnWV7hmWcUzQYBOv/o1LtjMRW9hZpFoEg58R79fi/Q3zfMBrFX67WmR1t68qpyVqaHEY+btcPKDZrWCa2VJl9Q9HP74HZlefGAq37xF/ziPr9Q7XU4E63JLfyUrh2LwxWhYSBUKDQS7ZW65d6rJPgDfvaas5cPhH67Dq6Ok3WGhXcbXmfYm3Vegc6d5dJJzpNe1VAg5o02IwDPWGOfkdf7LUbqzI3u2hfN2yM0zsHs+N9yBX9yOp64pa2HBtSP4nfvpJ+Q+gVEaEYCADLpQDynCAlNc8CGsuCG6o7vfiYhf5rA8hnwBXV65hSAqfryMfoC8rzR87xQAVCRmG9tCfwEuHd84SaevPIqcCzeQgHZ1zNvqzvmBPl584eI+SMPQPBADn8Q1eOhwYVS54xtKQDnYHimEGtf+qHhBiL6C9W5npN+F6ntngAp68zh6KtJbsLxQovASVp8baFuHQxVjpML2Dvuj1+gPCR3ULuWSdEvF6tKF2rW4D5BYFNsP2MseiT+z2TFQP1Q7ghMZuWNN4nvr4n4gFA2hFItiGSigfqgPrKtYtjp+IoOIwg+VoutfjX7p4bIte+2oAwN93DzQjdSwbLmHoXkwUGX4N7lhk/exL9ds8EO7ryCFQKI2Xd8yYHnUNF/lN44Ok3FDwrIGIkUiNIhYmDw6cKwwHiOhvpGEE/oGmT4NIal4+HTX4r06R8UU91hD7U+H5c+DwhCSYvqXertt+vtdiVpBKsGYgyBEbx6hRjNhstPU5azqHMt9OgBseGXSnzDd9ZpOImPBq6qACgo+uvokH0TKHZO3K+82z2WREnBYOqrhaQ+LiX1K6l8MP7dy1FM9vTjllu10px7wZh/CpA6MS5v6ALYobXoKY0kI0IgV0vLVIcRBoVbSdbn2CWibzr2TnYPjKvOVcfwsvaQbNcPYPw4PsMAoQlI26tKKdH8bm/6BKbZ4tewYw8NXy64GttewowK9jno2A4ERMKQGsD06OSQyUt8hY49y/EGZuU0WeHQm5g5OybdsxOcHmrPTNfIyAwtYTLYACkEcPW9z2jT8fSmfHC3H6ioZjQEGxsAYhCECg9AgNBBABJbl2VbO0i5Lj4juAuAWkOnBcV61V+a8hZmV6M4hESByRjhDrNLDo+EU0jfhpRvl5enaUlcDEJ0ZZMN4BrUdMqaLtT1S1WcSrlS4iAbihFQAlpgI/SjcGPvj6KlCd1JONaA9yZNVVl9DCgDS3dgfzniNC7fwoxe3eR42YAFB1MmJL8iTC7GxLIoTbmWrNLeh+SgnnMDYDoztlarBllYVk2C2AccbeHy8vDsF+6egpT7akyvIK/LJ53hnmqMGesURT2lSdDr31ESya8N7W92mI2z04Jx7VkCK8N/PK3mm6ZWzVhcBSDHQLJJZJFtlRvGWLd77Cu9Mwf7rrW3T/D2dsqiY25czpc+RNEiokBepNwFFCEOIDF20l/bUcsA+ATi0SSjDiln681ACLgGXgEvAJeAScAn4Mox/AQ6ckxJdygVAAAAAAElFTkSuQmCC";
+
 export async function embedCountryFlag(pdf: PDFDocument, country: unknown) {
   const code = countryCode(country);
+  if (code === BDG_COUNTRY_CODE) return pdf.embedPng(bdgFlag);
   return code ? pdf.embedPng(pdfFlags[code]) : undefined;
 }
 

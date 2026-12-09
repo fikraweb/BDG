@@ -1,5 +1,18 @@
 import { flagName, isFlagCode, OIC_FLAG_CODES, type FlagCode } from "@/lib/access-banners";
 
+export const BDG_COUNTRY_CODE = "BDG";
+export const BDG_COUNTRY_NAME = "دولة مالك الملك";
+export const COUNTRY_CODES = [...OIC_FLAG_CODES, BDG_COUNTRY_CODE] as const;
+export type CountryCode = typeof COUNTRY_CODES[number];
+
+export function isCountryCode(value: unknown): value is CountryCode {
+  return value === BDG_COUNTRY_CODE || isFlagCode(value);
+}
+
+export function countryOptionName(code: CountryCode) {
+  return code === BDG_COUNTRY_CODE ? BDG_COUNTRY_NAME : flagName(code);
+}
+
 const officialNames: Record<FlagCode, string> = {
   MA: "Royaume du Maroc", AF: "Afghanistan", AL: "République d’Albanie",
   DZ: "République algérienne démocratique et populaire", AZ: "République d’Azerbaïdjan",
@@ -25,12 +38,14 @@ const officialNames: Record<FlagCode, string> = {
 export function countryCode(value: unknown) {
   if (typeof value !== "string") return undefined;
   const name = value.trim();
-  if (isFlagCode(name)) return name;
+  if (isCountryCode(name)) return name;
+  if (name === BDG_COUNTRY_NAME) return BDG_COUNTRY_CODE;
   return OIC_FLAG_CODES.find(code => [flagName(code), officialNames[code]].some(label =>
     label.localeCompare(name, "fr", { sensitivity: "base" }) === 0));
 }
 
 export function countryName(value: unknown) {
   const code = countryCode(value);
+  if (code === BDG_COUNTRY_CODE) return BDG_COUNTRY_NAME;
   return code ? officialNames[code] : typeof value === "string" ? value : "";
 }

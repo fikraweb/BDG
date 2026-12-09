@@ -1,10 +1,10 @@
-import { isFlagCode } from "@/lib/access-banners";
+import { isCountryCode } from "@/lib/countries";
 import { ApiError, db } from "@/lib/server";
 
 export const identityMaxBytes = 1_048_576;
 
 export function registrationCountry(value: unknown) {
-  if (!isFlagCode(value)) throw new ApiError("Choisissez un pays dans la liste.");
+  if (!isCountryCode(value)) throw new ApiError("Choisissez un pays dans la liste.");
   return value;
 }
 

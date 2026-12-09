@@ -1,4 +1,4 @@
-import { countryCode, countryName } from "@/lib/countries";
+import { BDG_COUNTRY_CODE, BDG_COUNTRY_NAME, countryCode, countryName } from "@/lib/countries";
 import type { DocumentKind } from "@/lib/document-types";
 
 export const arabicDocumentTitles: Record<DocumentKind, string> = {
@@ -12,6 +12,7 @@ export const arabicDocumentTitles: Record<DocumentKind, string> = {
 
 const regions = new Intl.DisplayNames("ar", { type: "region" });
 const officialNames: Partial<Record<NonNullable<ReturnType<typeof countryCode>>, string>> = {
+  [BDG_COUNTRY_CODE]: BDG_COUNTRY_NAME,
   MA: "المملكة المغربية", DZ: "الجمهورية الجزائرية الديمقراطية الشعبية",
   TN: "الجمهورية التونسية", SA: "المملكة العربية السعودية", EG: "جمهورية مصر العربية",
   JO: "المملكة الأردنية الهاشمية", AE: "الإمارات العربية المتحدة", QA: "دولة قطر",

@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, LockKeyhole, UserRound, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { countryCode } from "@/lib/countries";
+import { BDG_COUNTRY_CODE, BDG_COUNTRY_NAME, countryCode } from "@/lib/countries";
 import type { Buyer } from "@/lib/catalog";
 import type { ProcurementType } from "@/lib/procurement";
 
@@ -80,7 +80,7 @@ export default function AccountPanel({ open, onOpenChange, buyer, onChangePasswo
           <div><dt>الاسم الكامل</dt><dd dir="auto">{buyer.name}</dd></div>
           <div><dt>البريد الإلكتروني</dt><dd><bdi dir="ltr">{buyer.email}</bdi></dd></div>
           <div><dt>الهاتف</dt><dd><bdi dir="ltr">{buyer.phone}</bdi></dd></div>
-          <div><dt>البلد</dt><dd dir="auto">{country ? regions.of(country) : buyer.maitreOuvrage || "غير محدد"}</dd></div>
+          <div><dt>البلد</dt><dd dir="auto">{country === BDG_COUNTRY_CODE ? BDG_COUNTRY_NAME : country ? regions.of(country) : buyer.maitreOuvrage || "غير محدد"}</dd></div>
           <div><dt>إطار الشراء</dt><dd>{buyer.procurementType ? procurementLabels[buyer.procurementType] : "غير محدد"}</dd></div>
           <div><dt>المدينة</dt><dd dir="auto">{buyer.city || "غير محددة"}</dd></div>
         </dl>

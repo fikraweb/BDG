@@ -1,9 +1,8 @@
 import type { ComponentProps } from "react";
-import { OIC_FLAG_CODES, flagName } from "@/lib/access-banners";
 import { arabicCountryName } from "@/lib/document-arabic";
-import { countryCode } from "@/lib/countries";
+import { COUNTRY_CODES, countryCode, countryOptionName } from "@/lib/countries";
 
-const countries = OIC_FLAG_CODES.map(code => ({ code, name: flagName(code) }))
+const countries = COUNTRY_CODES.map(code => ({ code, name: countryOptionName(code) }))
   .sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
 export default function CountrySelect({ name = "country", defaultValue = "", value, language = "fr", ...props }: Pick<ComponentProps<"select">, "name" | "onChange"> & { defaultValue?: string; value?: string; language?: "ar" | "fr" }) {
