@@ -98,14 +98,19 @@ export async function decideRegistration(id: string, decision: unknown) {
     await sendSiteEmail({
       from: SITE_EMAIL_FROM,
       to: row.email,
-      subject: accepted ? "BDG · Votre inscription a été acceptée" : "BDG · Votre inscription a été refusée",
+      subject: accepted ? "✅ BDG · Votre inscription a été acceptée" : "BDG · Votre inscription a été refusée",
       text: [
         `Bonjour ${row.name},`, "",
         accepted
-          ? "Bienvenue sur BDG ! Votre inscription a été acceptée. Vous pouvez vous connecter à votre compte sur https://by-bdg.com/."
+          ? [
+              "🎉 Bienvenue sur BDG ! L’administration BDG a approuvé votre inscription.",
+              `📧 Votre adresse de connexion : ${row.email}`,
+              "🔐 Connectez-vous avec le mot de passe que vous avez choisi lors de l’inscription.",
+            ].join("\n\n")
           : "Votre inscription à BDG a été refusée. Si vous souhaitez nous contacter au sujet de cette décision, vous pouvez répondre à cet e-mail.",
         "", "L’équipe BDG",
       ].join("\n"),
+      link: accepted ? { url: "https://by-bdg.com/inscription?mode=connexion", label: "Se connecter à mon compte" } : undefined,
       key: `bdg/registration-decision/${row.submission ?? id}/${decision}`,
     });
     delivery = "sent";
