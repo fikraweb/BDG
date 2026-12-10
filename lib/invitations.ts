@@ -1,4 +1,5 @@
-import { countryCode, countryName } from "@/lib/countries";
+import { ADMIN_EMAIL_FROM, INTERNATIONAL_EMAIL_FROM, sendSiteEmail } from "@/lib/site-email";
+import { BDG_COUNTRY_CODE, countryCode, countryName } from "@/lib/countries";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { regularFont, boldFont } from "@/lib/pdf-fonts";
@@ -58,8 +59,7 @@ export async function sendInvitation(body: Record<string, unknown>) {
   if (!Array.isArray(products) || products.length > available.length ||
       !products.every(id => typeof id === "string" && available.includes(id)) ||
       typeof key !== "string" || !/^[a-f0-9-]{36}$/i.test(key)) throw new ApiError("Invitation invalide.");
-  const apiKey = config("RESEND_API_KEY"), from = config("EMAIL_FROM");
-  if (!apiKey || !from) throw new ApiError("L’envoi des invitations nécessite la configuration de Resend et de l’expéditeur.", 503);
+  const from = maitreOuvrage === "MA" || maitreOuvrage === BDG_COUNTRY_CODE ? ADMIN_EMAIL_FROM : INTERNATIONAL_EMAIL_FROM;
   const url = new URL(config("SITE_ORIGIN") || "https://bdg.fikraweb00.workers.dev");
   if (url.protocol !== "https:" || url.username || url.password) throw new ApiError("L’adresse publique du site est invalide.", 503);
   const text = [
@@ -76,13 +76,7 @@ export async function sendInvitation(body: Record<string, unknown>) {
   const signer = body.signer === undefined || body.signer === "" ? undefined : textField(body.signer, "Le nom du signataire", 100);
   if (signer && /[\u0000-\u001f\u007f]/.test(signer)) throw new ApiError("Le nom du signataire contient un caractère invalide.");
   const attachments = products.length ? [await catalogueAttachment(products, maitreOuvrage, reference, signer)] : undefined;
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `bdg/invitation/${key}` },
-    body: JSON.stringify({ from, to: [email], subject: "BDG · Invitation à votre espace", text, attachments }),
-    signal: AbortSignal.timeout(15000),
-  }).catch(() => null);
-  if (!response?.ok) throw new ApiError("L’envoi n’a pas été confirmé. Réessayez avec la même invitation.", 502);
-  const result = await response.json().catch(() => null) as { id?: string } | null;
-  if (!result?.id) throw new ApiError("L’envoi n’a pas été confirmé. Réessayez avec la même invitation.", 502);
+  await sendSiteEmail({
+    from, to: email, subject: "BDG · Invitation à votre espace", text, attachments, key: `bdg/invitation/${key}`,
+  });
 }

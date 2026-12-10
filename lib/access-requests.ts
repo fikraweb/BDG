@@ -1,3 +1,4 @@
+import { SITE_EMAIL_FROM, confirmSiteSubmission } from "@/lib/site-email";
 import { countryOptionName, isCountryCode } from "@/lib/countries";
 import { verifyGatePassword } from "@/lib/security";
 import { ApiError, config, db, emailField, hash, phoneField, textField } from "@/lib/server";
@@ -30,6 +31,7 @@ export async function createAccessRequest(body: Record<string, unknown>, request
     status: "pending",
   };
   // A single statement deduplicates an email within a day and caps burst submissions.
+  const id = prefix + crypto.randomUUID();
   const inserted = await db().prepare(`INSERT INTO site_settings (id,value,revision,updated_at)
     SELECT ?,?,1,? WHERE NOT EXISTS (
       SELECT 1 FROM site_settings WHERE id GLOB 'access-request:*'
@@ -38,14 +40,16 @@ export async function createAccessRequest(body: Record<string, unknown>, request
       SELECT COUNT(*) FROM site_settings WHERE id GLOB 'access-request:*'
       AND json_extract(value,'$.source')=? AND json_extract(value,'$.createdAt')>=?
     ) < 8`)
-    .bind(prefix + crypto.randomUUID(), JSON.stringify(state), state.createdAt, state.email,
+    .bind(id, JSON.stringify(state), state.createdAt, state.email,
       state.createdAt - 86400000, state.source, state.createdAt - 3600000).run();
   if (!inserted.meta.changes) {
     const existing = await db().prepare(`SELECT 1 FROM site_settings WHERE id GLOB 'access-request:*'
       AND json_extract(value,'$.email')=? AND json_extract(value,'$.createdAt')>=?`)
       .bind(state.email, state.createdAt - 86400000).first();
     if (!existing) throw new ApiError("Trop de demandes. Réessayez dans une heure.", 429);
+    return;
   }
+  await confirmSiteSubmission(state.email, "access", id);
 }
 
 export async function listAccessRequests() {
@@ -71,8 +75,8 @@ export async function answerAccessRequest(body: Record<string, unknown>) {
   if (state.decision && state.decision !== decision) throw new ApiError("Une autre décision a déjà été enregistrée.", 409);
   if (state.status === "sent") return;
   if (state.status === "sending" && Date.now() - row.updated_at < 60000) throw new ApiError("Un envoi est déjà en cours.", 409);
-  const apiKey = config("RESEND_API_KEY"), from = config("EMAIL_FROM");
-  if (!apiKey || !from) throw new ApiError("Configurez Resend et EMAIL_FROM pour envoyer la réponse.", 503);
+  const apiKey = config("RESEND_API_KEY"), from = SITE_EMAIL_FROM;
+  if (!apiKey || !from) throw new ApiError("Configurez Resend pour envoyer la réponse.", 503);
   const lines = [`Bonjour ${state.firstName} ${state.lastName},`, ""];
   if (decision === "accepted") {
     if (typeof code !== "string" || !code || code.length > 128 || !await verifyGatePassword(code)) {

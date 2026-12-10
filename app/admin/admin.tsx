@@ -14,6 +14,7 @@ import RegistrationReviewPanel from "@/app/admin/registration-review-panel";
 import AccessRequestsPanel from "@/app/admin/access-requests-panel";
 import SecurityPanel from "@/app/admin/security-panel";
 import type {SecuritySettings} from "@/lib/security-types";
+import EmailPanel from "@/app/admin/email-panel";
 import InvitationPanel from "@/app/admin/invitation-panel";
 import CompanyContentPanel from "@/app/admin/company-content-panel";
 import ServiceRequestsPanel from "@/app/admin/service-requests-panel";
@@ -34,7 +35,7 @@ const adminSections = [
   { id: "company", label: "المؤسسة", icon: Building2 },
   { id: "access-category-images", label: "صور أقسام الموقع", icon: Globe2 },
   { id: "access-banners", label: "الأشرطة المتحركة", icon: Globe2 },
-  { id: "invitation", label: "الدعوات", icon: Send },
+  { id: "invitation", label: "البريد والدعوات", icon: Send },
   { id: "registrations", label: "طلبات التسجيل", icon: BadgeCheck },
   { id: "access-requests", label: "طلبات الدخول", icon: ShieldCheck },
   { id: "security", label: "الأمان", icon: ShieldCheck },
@@ -144,7 +145,7 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
         </form>
       </section>
     </TabsContent>
-    <TabsContent className="admin-tab-panel" value="invitation"><InvitationPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
+    <TabsContent className="admin-tab-panel" value="invitation"><EmailPanel token={token} onSessionExpired={onSessionExpired}/><InvitationPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="registrations"><RegistrationReviewPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="access-requests"><AccessRequestsPanel token={token} onSessionExpired={onSessionExpired}/></TabsContent>
     <TabsContent className="admin-tab-panel" value="security">{security&&<SecurityPanel settings={security} locked={isLocked} onSave={save}/>}</TabsContent>

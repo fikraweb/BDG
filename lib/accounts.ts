@@ -1,3 +1,4 @@
+import { confirmSiteSubmission } from "@/lib/site-email";
 import { identityDocument, registrationCountry } from "@/lib/registration-review";
 import { ApiError, config, db, emailField, equal, hash, normalizedCart, phoneField, procurementField, session, textField, cityField } from "@/lib/server";
 import { type Buyer } from "@/lib/catalog";
@@ -90,7 +91,8 @@ export async function registerAccount(request: Request, body: Record<string, unk
   const now = Date.now();
   const reviewId = "registration-review:" + id;
   const documentId = "identity-document:" + id;
-  const review = JSON.stringify({ country, status: "pending", createdAt: now, submission: crypto.randomUUID() });
+  const submission = crypto.randomUUID();
+  const review = JSON.stringify({ country, status: "pending", createdAt: now, submission });
   const statements = existing ? [
     db().prepare(`INSERT INTO site_settings(id,value,revision,updated_at) VALUES (?,?,1,?)
       ON CONFLICT(id) DO UPDATE SET value=excluded.value,revision=site_settings.revision+1,updated_at=excluded.updated_at
@@ -104,11 +106,16 @@ export async function registerAccount(request: Request, body: Record<string, unk
     db().prepare("INSERT INTO site_settings(id,value,revision,updated_at) VALUES (?,?,1,?),(?,?,1,?)")
       .bind(reviewId, review, now, documentId, JSON.stringify(proof), now),
   ];
-  try { await db().batch(statements); }
+  let saved = false;
+  try {
+    const result = await db().batch(statements);
+    saved = result[0].meta.changes > 0;
+  }
   catch (error) {
     if (error instanceof Error && /UNIQUE constraint failed: buyer_credentials\./.test(error.message)) throw new ApiError("Ce compte existe déjà. Réessayez avec votre mot de passe.", 409);
     throw error;
   }
+  if (saved) await confirmSiteSubmission(email, "registration", submission);
   return { submitted: true };
 }
 
