@@ -1384,7 +1384,7 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 }
 .bdg-arabic-portal .access-minimal .access-emblem-footer {
   background: transparent;
-  justify-content: center;
+  justify-content: right;
 }
 .access-promotion-banner {
   display: flex;
