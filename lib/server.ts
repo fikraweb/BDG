@@ -1,3 +1,4 @@
+import { brandedEmail } from "@/lib/branded-email";
 import { isProcurementType } from "@/lib/procurement";
 import { cartKey, productSize } from "@/lib/catalog";
 import { env } from "cloudflare:workers";
@@ -61,7 +62,7 @@ export async function notify(orderId: string, buyer: Buyer, kind: "remise" | "fu
     if (useGmail) {
       if (pdf.length > 4194304) throw new Error("pdf_too_large");
       if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,200}\/exec$/.test(gmailUrl)) throw new Error("Invalid Gmail relay URL");
-      const payload = JSON.stringify({ orderId, kind, to, replyTo: mail.contactEmail, subject: mail.company.subject, body: mail.company.body, pdf: attachment, confirmation: { to: mail.contactEmail, subject: mail.customer.subject, body: mail.customer.body } });
+      const payload = JSON.stringify({ orderId, kind, to, replyTo: mail.contactEmail, subject: mail.company.subject, body: mail.company.body, html: brandedEmail(mail.company.subject, mail.company.body), pdf: attachment, confirmation: { to: mail.contactEmail, subject: mail.customer.subject, body: mail.customer.body, html: brandedEmail(mail.customer.subject, mail.customer.body) } });
       const timestamp = Date.now();
       const signingKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(gmailSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
       const signed = await crypto.subtle.sign("HMAC", signingKey, new TextEncoder().encode(timestamp + "." + payload));
@@ -105,7 +106,7 @@ export async function notify(orderId: string, buyer: Buyer, kind: "remise" | "fu
       for (const audience of ["company", "customer"] as const) {
         try {
           const message = audience === "company" ? mail.company : mail.customer;
-          const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": "bdg/" + orderId + (audience === "company" ? "" : "/customer") }, body: JSON.stringify({ from, to: [audience === "company" ? to : mail.contactEmail], reply_to: audience === "company" ? mail.contactEmail : to, subject: message.subject, text: message.body, attachments: [attachment] }), signal: AbortSignal.timeout(10000) });
+          const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": "bdg/" + orderId + (audience === "company" ? "" : "/customer") }, body: JSON.stringify({ from, to: [audience === "company" ? to : mail.contactEmail], reply_to: audience === "company" ? mail.contactEmail : to, subject: message.subject, text: message.body, html: brandedEmail(message.subject, message.body), attachments: [attachment] }), signal: AbortSignal.timeout(10000) });
           if (!response.ok) throw new Error("Email provider unavailable");
           const result = await response.json() as { id?: string };
           if (!result.id) throw new Error("Email provider did not confirm delivery");

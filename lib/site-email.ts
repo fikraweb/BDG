@@ -1,3 +1,4 @@
+import { brandedEmail } from "@/lib/branded-email";
 import { ApiError, config } from "@/lib/server";
 
 export const SITE_EMAIL_FROM = "bdg@by-bdg.com";
@@ -19,7 +20,7 @@ export async function sendSiteEmail({ key, to, ...message }: SiteMessage) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json", "Idempotency-Key": key },
-    body: JSON.stringify({ ...message, to: [to] }),
+    body: JSON.stringify({ ...message, to: [to], html: brandedEmail(message.subject, message.text) }),
     signal: AbortSignal.timeout(10000),
   }).catch(() => null);
   const result = response?.ok ? await response.json().catch(() => null) as { id?: string } | null : null;

@@ -1,3 +1,4 @@
+import { brandedEmail } from "@/lib/branded-email";
 import { accessWelcomeEmail } from "@/lib/access-welcome-email";
 import { SITE_EMAIL_FROM, confirmSiteSubmission } from "@/lib/site-email";
 import { countryOptionName, isCountryCode } from "@/lib/countries";
@@ -101,7 +102,7 @@ export async function answerAccessRequest(body: Record<string, unknown>) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `bdg/access/${id.slice(prefix.length)}/${decision}` },
-      body: JSON.stringify({ from, to: [state.email], ...message }),
+      body: JSON.stringify({ from, to: [state.email], ...message, html: message.html ?? brandedEmail(message.subject, message.text) }),
       signal: AbortSignal.timeout(15000),
     });
     if (response.ok) sent = !!(await response.json() as { id?: string }).id;

@@ -1,7 +1,7 @@
 // TAWZALA Gmail relay v2: separate company and customer confirmations.
 // The private installation file preserves the current setup key.
 var TAWZALA_SETUP_SECRET = "REPLACE_WITH_PRIVATE_SETUP_KEY";
-var TAWZALA_RECIPIENTS = { remise: "remise@example.com", furniture: "commandes@example.com" };
+var TAWZALA_RECIPIENTS = { remise: "ste.tawzala.sarl@gmail.com", furniture: "yassinebensaoud46@gmail.com" };
 function initialiserTawzala() {
   if (!/^[a-f0-9]{64}$/.test(TAWZALA_SETUP_SECRET)) throw new Error("Utilisez le fichier privé de configuration fourni pour TAWZALA.");
   var properties = PropertiesService.getScriptProperties(), previous = properties.getProperty("TAWZALA_RELAY_SECRET");
@@ -29,6 +29,7 @@ function tawzalaDeliver_(properties, propertyName, id, message) {
   if (MailApp.getRemainingDailyQuota() < 1) return { status: "failed", code: "daily_quota" };
   properties.setProperty(propertyName, JSON.stringify({ status: "pending", timestamp: Date.now() }));
   try {
+    if (typeof message.htmlBody !== "string" || !message.htmlBody) delete message.htmlBody;
     MailApp.sendEmail(message);
     properties.setProperty(propertyName, JSON.stringify({ status: "sent", timestamp: Date.now() }));
     return { status: "sent", id: id };
@@ -53,7 +54,7 @@ function doPost(e) {
       lock = LockService.getScriptLock();
       if (!lock.tryLock(5000)) return tawzalaJson_({ok:false,code:"busy"});
       acquired = true;
-      var registration = tawzalaDeliver_(properties, "REGISTRATION_" + order.orderId, "gmail:" + order.orderId, {to:TAWZALA_RECIPIENTS.remise,replyTo:order.replyTo,name:"Société TAWZALA SARL",subject:order.subject,body:order.body});
+      var registration = tawzalaDeliver_(properties, "REGISTRATION_" + order.orderId, "gmail:" + order.orderId, {to:TAWZALA_RECIPIENTS.remise,replyTo:order.replyTo,name:"Société TAWZALA SARL",subject:order.subject,body:order.body,htmlBody:order.html});
       return tawzalaJson_({ok:registration.status === "sent",id:registration.id || null,code:registration.code || null});
     }
     var recipient = TAWZALA_RECIPIENTS[order.kind];
@@ -72,9 +73,9 @@ function doPost(e) {
       try { if (JSON.parse(all[key]).timestamp < cutoff) properties.deleteProperty(key); } catch (_) { /* Preserve uncertain records. */ }
     });
     var attachment = Utilities.newBlob(pdfBytes, "application/pdf", order.pdf.filename);
-    var company = tawzalaDeliver_(properties, "ORDER_" + order.orderId, "gmail:" + order.orderId, { to: recipient, replyTo: order.replyTo, name: BRAND_NAME, subject: order.subject, body: order.body, attachments: [attachment] });
+    var company = tawzalaDeliver_(properties, "ORDER_" + order.orderId, "gmail:" + order.orderId, { to: recipient, replyTo: order.replyTo, name: "Stè🕸TAWZALA🕸SARL", subject: order.subject, body: order.body, htmlBody: order.html, attachments: [attachment] });
     var customer = { status: "not_requested" };
-    if (order.confirmation) customer = tawzalaDeliver_(properties, "ORDER_" + order.orderId + "_customer", "gmail:" + order.orderId + ":customer", { to: order.confirmation.to, replyTo: recipient, name: BRAND_NAME, subject: order.confirmation.subject, body: order.confirmation.body, attachments: [attachment] });
+    if (order.confirmation) customer = tawzalaDeliver_(properties, "ORDER_" + order.orderId + "_customer", "gmail:" + order.orderId + ":customer", { to: order.confirmation.to, replyTo: recipient, name: "Stè🕸TAWZALA🕸SARL", subject: order.confirmation.subject, body: order.confirmation.body, htmlBody: order.confirmation.html, attachments: [attachment] });
     return tawzalaJson_({ version: 2, ok: company.status === "sent", id: company.id || null, company: company, customer: customer });
   } catch (_) { return tawzalaJson_({ ok: false, code: "relay_error" }); }
   finally { if (lock && acquired) lock.releaseLock(); }

@@ -1,3 +1,4 @@
+import { brandedEmail } from "@/lib/branded-email";
 import { countryName } from "@/lib/countries";
 import { config, hash } from "@/lib/server";
 import { procurementLabel } from "@/lib/procurement";
@@ -13,7 +14,7 @@ export async function notifyRegistration(buyer: Buyer) {
     if (!to) throw new Error("not_configured");
     if (url) {
       if (!secret || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,200}\/exec$/.test(url)) throw new Error("not_configured");
-      const payload = JSON.stringify({ kind:"registration", orderId:id, to, replyTo:buyer.email, subject:"BDG · Nouvelle inscription · " + id, body });
+      const payload = JSON.stringify({ kind:"registration", orderId:id, to, replyTo:buyer.email, subject:"BDG · Nouvelle inscription · " + id, body, html: brandedEmail("Nouvelle inscription", body) });
       const timestamp = Date.now(), key = await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
       const signature = Array.from(new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(timestamp+"."+payload))),v=>v.toString(16).padStart(2,"0")).join("");
       const signal = AbortSignal.timeout(15000);
@@ -28,7 +29,7 @@ export async function notifyRegistration(buyer: Buyer) {
     } else {
       const key=config("RESEND_API_KEY"),from=config("EMAIL_FROM");
       if (!key || !from) throw new Error("not_configured");
-      const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"bdg/"+id},body:JSON.stringify({from,to:[to],reply_to:buyer.email,subject:"BDG · Nouvelle inscription · "+id,text:body}),signal:AbortSignal.timeout(15000)});
+      const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"bdg/"+id},body:JSON.stringify({from,to:[to],reply_to:buyer.email,subject:"BDG · Nouvelle inscription · "+id,text:body,html:brandedEmail("Nouvelle inscription",body)}),signal:AbortSignal.timeout(15000)});
       if (!response.ok) throw new Error("not_confirmed");
     }
     return "sent";

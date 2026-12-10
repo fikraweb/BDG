@@ -65,9 +65,11 @@ export default function RegistrationReviewPanel({ token, onSessionExpired }: { t
           <h3>{entry.name}</h3>
           <p>{entry.email} · {entry.phone} · {isCountryCode(entry.country) ? countryOptionName(entry.country) : entry.country}</p>
           <small>{entry.status === "accepted" ? "Acceptée" : entry.status === "refused" ? "Refusée" : "En attente"}</small>
+          {entry.decisionEmail && <p role="status">{entry.decisionEmail === "sent" ? "E-mail envoyé" : entry.decisionEmail === "sending" ? "Envoi en cours" : "Envoi de l’e-mail à réessayer"}</p>}
         </div>
         <div className="company-content-actions">
           {entry.hasDocument && <button type="button" className="secondary-button" disabled={busy} onClick={() => void run(() => download(entry.id))}>Télécharger le justificatif</button>}
+          {entry.status !== "pending" && entry.decisionEmail === "failed" && <button type="button" className="secondary-button" disabled={busy} onClick={() => void run(() => decide(entry.id, entry.status as "accepted" | "refused"))}>Renvoyer l’e-mail</button>}
           {entry.status === "pending" && <>
             <button type="button" className="primary-button" disabled={busy || !entry.hasDocument} onClick={() => void run(() => decide(entry.id, "accepted"))}>Accepter</button>
             <button type="button" className="secondary-button" disabled={busy} onClick={() => void run(() => decide(entry.id, "refused"))}>Refuser</button>
