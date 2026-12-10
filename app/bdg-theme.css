@@ -1465,8 +1465,8 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   .access-promotion-group + .access-promotion-group, .access-promotion-group > span + span { display: none; }
 }
 @media (max-width: 640px) {
-  .bdg-arabic-portal .access-layout.access-emblem.access-minimal {
-    background-position: 58% center;
+  .bdg-access-page .access-layout.access-emblem.access-minimal {
+    background: #163b2a url("/images/access-cover-mobile.webp") center / contain no-repeat;
   }
   .bdg-arabic-portal .access-minimal .access-form-panel {
     justify-content: flex-end;
