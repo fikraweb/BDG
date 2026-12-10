@@ -1510,6 +1510,12 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 @media (max-width: 640px) {
   .bdg-access-page .access-minimal .access-form-panel {
     padding-block-start: clamp(60px, 14svh, 110px);
+    padding-block-end: 8px;
+  }
+  .bdg-access-page .access-minimal .access-login-controls {
+    width: min(94%, 296px);
+    padding: 10px;
+    border-radius: 14px;
   }
 }
 
