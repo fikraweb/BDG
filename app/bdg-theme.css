@@ -309,6 +309,24 @@ body:has(.admin-dashboard) :is(.document-editor-dialog, .payout-dialog, .documen
 .admin-dashboard :is(.admin-save, .admin-search, .document-request-row, .payout-request) { border-color: var(--admin-line); }
 .admin-dashboard .document-status:not(.available) { color: #29533e; background: var(--admin-tint); }
 .admin-dashboard .security-panels .admin-panel-heading > svg { color: #32684e; }
+.admin-dashboard .security-fields .field > input {
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #a38660;
+  border-radius: 8px;
+  background: #fffaf1;
+  color: #302319;
+  padding: 9px 12px;
+}
+.admin-dashboard .security-fields .field > input:focus-visible {
+  border-color: #815324;
+  outline: 2px solid #97632f;
+  outline-offset: 2px;
+}
+.admin-dashboard .security-fields .field > input:disabled {
+  background: #eee6da;
+  cursor: not-allowed;
+}
 .admin-dashboard .admin-rate-example { background: #173e30; }
 .admin-dashboard .admin-rate-example small { color: #d3e4d4; }
 .admin-dashboard :is(.admin-fields input, .admin-fields textarea, .admin-rate-field input, .admin-search) { color: var(--ink); }
