@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import type { AccessRequest } from "@/lib/access-requests";
 
 export default function AccessRequestsPanel({ token, onSessionExpired }: { token: string; onSessionExpired: () => void }) {
@@ -24,17 +24,15 @@ export default function AccessRequestsPanel({ token, onSessionExpired }: { token
   }
   useEffect(() => { void refresh(); }, [token]);
 
-  async function answer(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selection || busy) return;
-    const code = new FormData(event.currentTarget).get("code");
+  async function answer(decision: NonNullable<typeof selection>) {
+    if (busy) return;
     setBusy(true);
     setNotice("");
     try {
       const response = await fetch("/api/access-requests", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...selection, code }),
+        body: JSON.stringify(decision),
       });
       const data = await response.json() as { requests: AccessRequest[]; error?: string };
       if (response.status === 403) onSessionExpired();
@@ -65,16 +63,13 @@ export default function AccessRequestsPanel({ token, onSessionExpired }: { token
             <small>{request.status === "sent" ? request.decision === "accepted" ? "Acceptée · réponse envoyée" : "Refusée · réponse envoyée" : request.status === "failed" ? "Envoi à réessayer" : request.status === "sending" ? "Envoi en cours" : "En attente"}</small>
           </div>
           {request.status !== "sent" && request.status !== "sending" && selection?.id !== request.id && <div className="company-content-actions">
-            {(!request.decision || request.decision === "accepted") && <button type="button" className="primary-button" disabled={busy} onClick={() => setSelection({ id: request.id, decision: "accepted" })}>Accepter</button>}
+            {(!request.decision || request.decision === "accepted") && <button type="button" className="primary-button" disabled={busy} onClick={() => void answer({ id: request.id, decision: "accepted" })}>{busy ? "Envoi…" : "Accepter"}</button>}
             {(!request.decision || request.decision === "refused") && <button type="button" className="secondary-button" disabled={busy} onClick={() => setSelection({ id: request.id, decision: "refused" })}>Refuser</button>}
           </div>}
-          {selection?.id === request.id && <form key={selection.decision} className="admin-access-request-answer" onSubmit={answer}>
+          {selection?.id === request.id && <form key={selection.decision} className="admin-access-request-answer" onSubmit={event => { event.preventDefault(); void answer(selection); }}>
             <fieldset className="admin-fields" disabled={busy}>
-              {selection.decision === "accepted" && <label className="field admin-full">Code d’accès actuel
-                <input name="code" type="password" required maxLength={128} autoComplete="off"/>
-              </label>}
               <div className="company-content-actions admin-full">
-                <button type="submit" className="primary-button">{busy ? "Envoi…" : selection.decision === "accepted" ? "Envoyer le code" : "Envoyer le refus"}</button>
+                <button type="submit" className="primary-button">{busy ? "Envoi…" : "Envoyer le refus"}</button>
                 <button type="button" className="secondary-button" onClick={() => setSelection(null)}>Annuler</button>
               </div>
             </fieldset>
