@@ -1,11 +1,11 @@
 "use client";
 
 import CountrySelect from "@/app/country-select";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type ExtraService, type ServiceRequestKind, isServiceRequestKind } from "@/lib/buyer-services";
 import { FileText, Send } from "lucide-react";
 import QuranReader from "@/app/quran-reader";
-import type { CompanyContent, CompanyContentEntry } from "@/lib/site-types";
+import type { CompanyContent, CompanyContentEntry, CompanyContentSection } from "@/lib/site-types";
 
 function ServiceRequestForm({ kind, maitreOuvrage }: { kind: ServiceRequestKind; maitreOuvrage: string }) {
   const [busy, setBusy] = useState(false);
@@ -72,9 +72,33 @@ function PublishedContent({ entries }: { entries: CompanyContentEntry[] }) {
   </div>;
 }
 
+function SectionContent({ section, entries }: { section: CompanyContentSection; entries: CompanyContentEntry[] }) {
+  const [images, setImages] = useState<string[] | null>(null);
+  const url = "/api/company-category-image/" + section;
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(url, { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error();
+      const { items } = await response.json() as { items: string[] };
+      if (!controller.signal.aborted) setImages(items);
+    }).catch(() => { if (!controller.signal.aborted) setImages([]); });
+    return () => controller.abort();
+  }, [url]);
+
+  return <>
+    {!!images?.length && <ul className="bdg-category-gallery" aria-label="صور القسم">
+      {images.map((id, index) => <li key={id}>
+        <img src={url + "?image=" + encodeURIComponent(id)} alt={`صورة القسم ${index + 1}`} width={240} height={160} loading="lazy"/>
+      </li>)}
+    </ul>}
+    {!!entries.length && <PublishedContent entries={entries}/>}
+    {images?.length === 0 && !entries.length && <div className="form-section bdg-service-empty"><FileText size={30} aria-hidden="true"/><p>لا توجد منشورات في هذا القسم حالياً.</p></div>}
+  </>;
+}
+
 export default function BuyerService({ service, content, maitreOuvrage }: { service: ExtraService; content: CompanyContent; maitreOuvrage: string }) {
   if (isServiceRequestKind(service)) return <ServiceRequestForm key={service} kind={service} maitreOuvrage={maitreOuvrage}/>;
   if (service === "reglementation") return <QuranReader/>;
-  const entries = content[service === "autres" ? "otherServices" : service];
-  return entries.length ? <PublishedContent entries={entries}/> : <div className="form-section bdg-service-empty"><FileText size={30} aria-hidden="true"/><p>لا توجد منشورات في هذا القسم حالياً.</p></div>;
+  const section = service === "autres" ? "otherServices" : service;
+  return <SectionContent key={section} section={section} entries={content[section]}/>;
 }

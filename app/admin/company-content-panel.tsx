@@ -1,19 +1,45 @@
 "use client";
 
 import { contentServices } from "@/lib/buyer-services";
-import { useState, type FormEvent } from "react";
-import { BriefcaseBusiness, Pencil, Plus, RefreshCw } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { BriefcaseBusiness, ImagePlus, Pencil, Plus, RefreshCw } from "lucide-react";
+import { prepareImage } from "@/app/admin/access-promotion-panel";
 import type { CompanyContentEntry, CompanyContentSection } from "@/lib/site-types";
 
-export default function CompanyContentPanel({ section, entries, locked, onRefresh, onSave }: {
+export default function CompanyContentPanel({ section, entries, locked, token, onSessionExpired, onRefresh, onSave }: {
   section: CompanyContentSection;
   entries: CompanyContentEntry[];
   locked: boolean;
+  token: string;
+  onSessionExpired: () => void;
   onRefresh: () => void;
   onSave: (entry: CompanyContentEntry) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<CompanyContentEntry | null>(null);
   const title = contentServices[section];
+  const input = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [imageStatus, setImageStatus] = useState<{ error: boolean; message: string } | null>(null);
+
+  async function addImage(file: File) {
+    setUploading(true);
+    setImageStatus(null);
+    try {
+      const image = await prepareImage(file);
+      const response = await fetch("/api/company-category-image/" + section, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ image }),
+      });
+      if (response.status === 401 || response.status === 403) onSessionExpired();
+      if (!response.ok) throw new Error("تعذّر حفظ الصورة.");
+      setImageStatus({ error: false, message: "تمت إضافة الصورة إلى معرض القسم." });
+    } catch (reason) {
+      setImageStatus({ error: true, message: reason instanceof Error ? reason.message : "تعذّر حفظ الصورة." });
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,11 +54,20 @@ export default function CompanyContentPanel({ section, entries, locked, onRefres
       </div>
       <div className="company-content-actions">
         <button type="button" className="secondary-button" disabled={locked} onClick={onRefresh}><RefreshCw size={16} aria-hidden="true"/>تحديث</button>
+        <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={locked || uploading} onChange={event => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (file) void addImage(file);
+        }}/>
+        <button type="button" className="secondary-button" disabled={locked || uploading} onClick={() => input.current?.click()}>
+          <ImagePlus size={16} aria-hidden="true"/>{uploading ? "جارٍ حفظ الصورة…" : "إضافة صورة"}
+        </button>
         <button type="button" className="primary-button" disabled={locked || !!draft} onClick={() => setDraft({ id: crypto.randomUUID(), title: "", description: "", visible: true })}>
           <Plus size={16} aria-hidden="true"/>إضافة منشور
         </button>
       </div>
     </div>
+    {imageStatus && <p role={imageStatus.error ? "alert" : "status"}>{imageStatus.message}</p>}
     {draft && <form className="company-content-editor" onSubmit={submit}>
       <fieldset className="admin-fields" disabled={locked}>
         <label className="field admin-full">العنوان

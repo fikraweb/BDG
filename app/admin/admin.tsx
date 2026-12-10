@@ -151,7 +151,7 @@ export default function Admin({ token,onSessionChange,onSessionExpired,onSignOut
     <TabsContent className="admin-tab-panel" value="security">{security&&<SecurityPanel settings={security} locked={isLocked} onSave={save}/>}</TabsContent>
     <TabsContent className="admin-tab-panel" value="service-requests">
       <div className="bdg-admin-content-list">
-        {(Object.keys(contentServices) as (keyof typeof contentServices)[]).map(section => <CompanyContentPanel key={section} section={section} entries={store.settings.content[section]} locked={isLocked} onRefresh={()=>void load()} onSave={entry=>save("company-content-save", { ...entry, section, revision:store.settings.revision })}/>)}
+        {(Object.keys(contentServices) as (keyof typeof contentServices)[]).map(section => <CompanyContentPanel key={section} section={section} token={token} onSessionExpired={onSessionExpired} entries={store.settings.content[section]} locked={isLocked} onRefresh={()=>void load()} onSave={entry=>save("company-content-save", { ...entry, section, revision:store.settings.revision })}/>)}
       </div>
     </TabsContent>
     <TabsContent className="admin-tab-panel" value="documents"><DocumentsPanel token={token} onSessionExpired={onSessionExpired} company={store.settings.company}/></TabsContent>

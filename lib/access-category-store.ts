@@ -1,37 +1,41 @@
+import { contentServices } from "@/lib/buyer-services";
 import { findAccessCategory } from "@/lib/access-furniture";
 import { promotionImageLimit } from "@/lib/access-promotion";
 import { ApiError, db } from "@/lib/server";
 
-function imageKey(slug: string, item: string) {
-  return "access-category-image:" + slug + (item ? ":" + item : "");
+type GalleryScope = "access" | "company";
+
+function imageKey(slug: string, item: string, scope: GalleryScope) {
+  return scope + "-category-image:" + slug + (item ? ":" + item : "");
 }
 
 export function isCategoryGalleryItem(value: unknown): value is string {
   return typeof value === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 }
 
-export async function listAccessGalleryItems(slug: string) {
-  const prefix = imageKey(slug, "") + ":";
+export async function listAccessGalleryItems(slug: string, scope: GalleryScope = "access") {
+  const prefix = imageKey(slug, "", scope) + ":";
   const result = await db().prepare("SELECT id FROM site_settings WHERE id LIKE ? ORDER BY updated_at, id")
     .bind(prefix + "%").all<{ id: string }>();
   return result.results.map(({id}) => id.slice(prefix.length)).filter(isCategoryGalleryItem);
 }
 
-export async function readAccessCategoryImage(slug: string, item = "") {
+export async function readAccessCategoryImage(slug: string, item = "", scope: GalleryScope = "access") {
   const row = await db().prepare("SELECT value FROM site_settings WHERE id = ?")
-    .bind(imageKey(slug, item)).first<{ value: string }>();
+    .bind(imageKey(slug, item, scope)).first<{ value: string }>();
   return row?.value;
 }
 
-export async function saveAccessCategoryImage(body: Record<string, unknown>) {
-  const category = findAccessCategory(body.slug);
+export async function saveAccessCategoryImage(body: Record<string, unknown>, scope: GalleryScope = "access") {
+  const slug = scope === "access" ? findAccessCategory(body.slug)?.slug :
+    typeof body.slug === "string" && Object.hasOwn(contentServices, body.slug) ? body.slug : undefined;
   const { image } = body;
-  if (!category || typeof image !== "string" || image.length > promotionImageLimit) {
+  if (!slug || typeof image !== "string" || image.length > promotionImageLimit) {
     throw new ApiError("الصورة أو القسم غير صالح.");
   }
   const item = body.item ?? "";
   if (item !== "" && !isCategoryGalleryItem(item)) throw new ApiError("معرّف الصورة غير صالح.");
-  const id = imageKey(category.slug, item);
+  const id = imageKey(slug, item, scope);
   if (!image) {
     await db().prepare("DELETE FROM site_settings WHERE id = ?").bind(id).run();
     return;
