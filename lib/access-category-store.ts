@@ -1,4 +1,3 @@
-import { contentServices } from "@/lib/buyer-services";
 import { findAccessCategory } from "@/lib/access-furniture";
 import { promotionImageLimit } from "@/lib/access-promotion";
 import { ApiError, db } from "@/lib/server";
@@ -26,16 +25,15 @@ export async function readAccessCategoryImage(slug: string, item = "", scope: Ga
   return row?.value;
 }
 
-export async function saveAccessCategoryImage(body: Record<string, unknown>, scope: GalleryScope = "access") {
-  const slug = scope === "access" ? findAccessCategory(body.slug)?.slug :
-    typeof body.slug === "string" && Object.hasOwn(contentServices, body.slug) ? body.slug : undefined;
+export async function saveAccessCategoryImage(body: Record<string, unknown>) {
+  const category = findAccessCategory(body.slug);
   const { image } = body;
-  if (!slug || typeof image !== "string" || image.length > promotionImageLimit) {
+  if (!category || typeof image !== "string" || image.length > promotionImageLimit) {
     throw new ApiError("الصورة أو القسم غير صالح.");
   }
   const item = body.item ?? "";
   if (item !== "" && !isCategoryGalleryItem(item)) throw new ApiError("معرّف الصورة غير صالح.");
-  const id = imageKey(slug, item, scope);
+  const id = imageKey(category.slug, item, "access");
   if (!image) {
     await db().prepare("DELETE FROM site_settings WHERE id = ?").bind(id).run();
     return;

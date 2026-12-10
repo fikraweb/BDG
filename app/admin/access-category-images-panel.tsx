@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ImagePlus } from "lucide-react";
 import { prepareImage } from "@/app/admin/access-promotion-panel";
 import { accessCategoryImageUrl, accessFurnitureCategories } from "@/lib/access-furniture";
 
-export default function AccessCategoryImagesPanel({ token, onSessionExpired }: { token: string; onSessionExpired: () => void }) {
-  const [slug, setSlug] = useState<string>(accessFurnitureCategories[0].slug);
+type ImagePanelProps = { token: string; onSessionExpired: () => void };
+
+function CategoryGallery({ category: { slug, title }, token, onSessionExpired }: ImagePanelProps & {
+  category: typeof accessFurnitureCategories[number];
+}) {
+  const uploadInput = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -50,24 +55,17 @@ export default function AccessCategoryImagesPanel({ token, onSessionExpired }: {
   }
 
   return <section className="admin-panel">
-    <div className="admin-panel-heading"><h2>صور أقسام الموقع</h2><p>الصور المحفوظة تظهر في المعرض العمومي للقسم.</p></div>
-    <label className="field">القسم
-      <select value={slug} disabled={busy} onChange={event => {
-        setItems(null);
-        setNotice("");
-        setError("");
-        setSlug(event.target.value);
-      }}>
-        {accessFurnitureCategories.map(category => <option key={category.slug} value={category.slug}>{category.title}</option>)}
-      </select>
-    </label>
-    <label className="field">إضافة صورة إلى المعرض
-      <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || items === null} onChange={event => {
+    <div className="company-content-heading">
+      <div className="admin-panel-heading"><h2>{title}</h2></div>
+      <input ref={uploadInput} type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy || items === null} onChange={event => {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = "";
         if (file) void save(crypto.randomUUID(), file, true);
       }}/>
-    </label>
+      <button type="button" className="secondary-button" disabled={busy || items === null} onClick={() => uploadInput.current?.click()}>
+        <ImagePlus size={16} aria-hidden="true"/>{busy ? "جارٍ الحفظ…" : "إضافة صورة"}
+      </button>
+    </div>
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
     {items !== null && <div className="bdg-admin-category-images">
@@ -88,4 +86,9 @@ export default function AccessCategoryImagesPanel({ token, onSessionExpired }: {
       })}
     </div>}
   </section>;
+}
+
+
+export default function AccessCategoryImagesPanel(props: ImagePanelProps) {
+  return <>{accessFurnitureCategories.map(category => <CategoryGallery key={category.slug} category={category} {...props}/>)}</>;
 }

@@ -1,6 +1,5 @@
-import { isCategoryGalleryItem, listAccessGalleryItems, readAccessCategoryImage, saveAccessCategoryImage } from "@/lib/access-category-store";
-import { adminFailure, checkAdminOrigin, limitedBody, requireAdmin } from "@/lib/admin-auth";
-import { promotionImageLimit } from "@/lib/access-promotion";
+import { isCategoryGalleryItem, listAccessGalleryItems, readAccessCategoryImage } from "@/lib/access-category-store";
+import { adminFailure } from "@/lib/admin-auth";
 import { contentServices } from "@/lib/buyer-services";
 import { ApiError, session } from "@/lib/server";
 
@@ -23,18 +22,3 @@ export async function GET(request: Request, { params }: Context) {
   } catch (error) { return adminFailure(error); }
 }
 
-export async function POST(request: Request, { params }: Context) {
-  try {
-    await requireAdmin(request);
-    checkAdminOrigin(request);
-    const { section } = await params;
-    if (!request.headers.get("content-type")?.startsWith("application/json")) throw new ApiError("طلب غير صالح.");
-    const bytes = await limitedBody(request, promotionImageLimit + 1000);
-    let body: { image?: unknown } | null;
-    try { body = JSON.parse(new TextDecoder().decode(bytes)); }
-    catch { throw new ApiError("طلب غير صالح."); }
-    if (!body || typeof body.image !== "string" || !body.image) throw new ApiError("اختر صورة صالحة.");
-    await saveAccessCategoryImage({ slug: section, item: crypto.randomUUID(), image: body.image }, "company");
-    return Response.json({ saved: true }, { status: 201, headers });
-  } catch (error) { return adminFailure(error); }
-}
