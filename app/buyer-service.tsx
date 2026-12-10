@@ -1,5 +1,6 @@
 "use client";
 
+import CategoryImagePdf from "@/app/category-image-pdf";
 import CountrySelect from "@/app/country-select";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type ExtraService, type ServiceRequestKind, isServiceRequestKind } from "@/lib/buyer-services";
@@ -89,6 +90,7 @@ function SectionContent({ section, entries }: { section: CompanyContentSection; 
     {!!images?.length && <ul className="bdg-category-gallery" aria-label="صور القسم">
       {images.map((id, index) => <li key={id}>
         <img src={url + "?image=" + encodeURIComponent(id)} alt={`صورة القسم ${index + 1}`} width={240} height={160} loading="lazy"/>
+        <CategoryImagePdf src={url + "?image=" + encodeURIComponent(id)} filename={`BDG-${section}-${index + 1}`}/>
       </li>)}
     </ul>}
     {!!entries.length && <PublishedContent entries={entries}/>}

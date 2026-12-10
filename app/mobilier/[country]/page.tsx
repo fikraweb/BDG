@@ -1,3 +1,4 @@
+import CategoryImagePdf from "@/app/category-image-pdf";
 import { notFound } from "next/navigation";
 import { House } from "lucide-react";
 import AccessFurnitureMenu from "@/app/access-furniture-menu";
@@ -34,6 +35,7 @@ export default async function FurnitureCountryPage({ params }: { params: Promise
           {images.map((item, index) => (
             <li key={item}>
               <img src={accessCategoryImageUrl(category.slug, item)} alt={`صورة ${index + 1} — ${category.title}`} width={720} height={480} loading={index === 0 ? "eager" : "lazy"}/>
+              <CategoryImagePdf src={accessCategoryImageUrl(category.slug, item)} filename={`BDG-${category.slug}-${index + 1}`}/>
             </li>
           ))}
         </ul>

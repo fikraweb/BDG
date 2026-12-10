@@ -69,7 +69,6 @@ function BdgIdentityStrip() {
   { text: "دولة مالك الملك", image: "/images/tawzala-crown.png", flag: true },
   { text: "المخابرات الإلهية", image: "/images/bdg-logo.webp" },
   { text: "الحرص إلهي", image: "/images/divine-guard-marquee.webp" },
-  { text: "إله ملكوث سمواث الحي الذي لا يموت" },
  ];
  return <AccessStrip label={items.map(({ text }) => text).join("، ")} className="bdg-identity-strip">
   {items.map(({ text, image, flag }) => <span className="bdg-identity-item" key={text}>

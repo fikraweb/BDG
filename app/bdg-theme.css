@@ -1372,7 +1372,8 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 .bdg-arabic-portal .access-layout.access-emblem.access-minimal {
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - var(--bdg-flag-height) - 68px);
+  min-height: 0;
+  flex: 1 0 auto;
   background: #21170f url("/images/access-quran-gold.avif") center / cover no-repeat;
 }
 .bdg-arabic-portal .access-layout.access-emblem.access-minimal::before,
@@ -1383,7 +1384,7 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   flex: 1 0 auto;
   align-items: flex-end;
   justify-content: center;
-  padding-block: clamp(32px, 9vh, 96px);
+  padding-block: clamp(58px, 12svh, 96px) 12px;
   padding-inline: 16px clamp(16px, 9vw, 140px);
 }
 .bdg-arabic-portal .access-login-controls {
@@ -1508,7 +1509,7 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
 }
 @media (max-width: 640px) {
   .bdg-access-page .access-minimal .access-form-panel {
-    padding-block-start: clamp(230px, 68vw, 420px);
+    padding-block-start: clamp(60px, 14svh, 110px);
   }
 }
 
@@ -2164,3 +2165,45 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   .bdg-identity-strip .access-strip-item { flex-wrap: wrap; justify-content: center; white-space: normal; }
   .bdg-identity-strip .bdg-identity-item { padding-block: 3px; }
 }
+
+.bdg-access-page {
+  --bdg-flag-height: clamp(26px, 5svh, 42px);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.bdg-access-page .access-header.access-header-emblem { flex: none; padding-block: 0; }
+.bdg-access-page .access-strip.bdg-president-marquee {
+  flex: none;
+  height: 44px;
+}
+.bdg-access-page .bdg-marquee-emblem { width: 31px; height: 31px; }
+.bdg-access-page .bdg-marquee-emblem img { width: 29px; height: 29px; }
+
+@media (max-height: 580px) {
+  .bdg-access-page { --bdg-flag-height: 22px; }
+  .bdg-access-page .bdg-identity-icon { height: 23px; }
+  .bdg-access-page .access-minimal .access-form-panel { padding-block: 52px 6px; }
+  .bdg-access-page .access-login-controls { padding: 12px; }
+  .bdg-access-page .access-promotion-banner img { max-height: 34px; }
+}
+
+.bdg-category-gallery .bdg-category-pdf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-block-start: 6px;
+  min-height: 36px;
+  padding: 5px;
+  border: 1px solid #c09860;
+  border-radius: 8px;
+  color: #4a2d17;
+  background: #f4e3c8;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.bdg-category-gallery .bdg-category-pdf:hover:not(:disabled) { background: #ecd2a8; }
+.bdg-category-gallery .bdg-category-pdf:focus-visible { outline: 2px solid #956633; }
