@@ -1,82 +1,24 @@
-import { ADMIN_EMAIL_FROM, INTERNATIONAL_EMAIL_FROM, sendSiteEmail } from "@/lib/site-email";
-import { BDG_COUNTRY_CODE, countryCode, countryName } from "@/lib/countries";
-import { PDFDocument, rgb } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
-import { regularFont, boldFont } from "@/lib/pdf-fonts";
-import { readSettings } from "@/lib/site-store";
-import { drawPdfCountry, drawPdfDecoration, drawPdfSignature, drawPdfTitle, embedCountryFlag, embedPdfMarks } from "@/lib/pdf-decoration";
-import { money } from "@/lib/catalog";
-import { invitationCatalogue } from "@/lib/invitation-catalogue";
-import { bytesToBase64 } from "@/lib/order-pdf";
-import { ApiError, config, emailField, textField } from "@/lib/server";
-
-async function catalogueAttachment(selected: string[], country: string, reference: string, signer?: string) {
-  const pdf = await PDFDocument.create({ updateMetadata: false });
-  pdf.registerFontkit(fontkit);
-  const font = await pdf.embedFont(Uint8Array.from(atob(regularFont), c => c.charCodeAt(0)));
-  const bold = await pdf.embedFont(Uint8Array.from(atob(boldFont), c => c.charCodeAt(0)));
-  const page = pdf.addPage([595, 842]);
-
-  const ink = rgb(.09, .24, .18);
-  const draw = (text: string, y: number, size: number, strong = false) =>
-    page.drawText(text, { x: 42, y, size, font: strong ? bold : font, color: ink });
-
-  const marks = await embedPdfMarks(pdf);
-  drawPdfDecoration(page, marks);
-  const title = "SÉLECTION DE MOBILIER";
-  drawPdfTitle(page, [title], 717, 16, bold);
-  draw("Prix indicatifs en dirhams marocains", 685, 11);
-  drawPdfCountry(page, country, await embedCountryFlag(pdf, country), bold, 42, 662, 511);
-  const quote = "Référence du devis : " + reference;
-  draw(quote, 641, Math.min(9.5, 511 / font.widthOfTextAtSize(quote, 1)));
-  let y = 617;
-  for (const category of invitationCatalogue) {
-    const products = category.products.filter(product => selected.includes(product.id));
-    if (!products.length) continue;
-    draw(category.label, y, 14, true);
-    y -= 27;
-    for (const product of products) {
-      const price = money(product.price).replace(/[\u00a0\u202f]/g, " ");
-      draw(`${product.title} — ${price}`, y, 11);
-      y -= 23;
-    }
-    y -= 18;
-  }
-  const defaultSigner = signer === undefined ? (await readSettings()).company.pdfSigner : undefined;
-  const date = new Intl.DateTimeFormat("fr-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format();
-  drawPdfSignature(page, 160, 553, { signer: signer ?? defaultSigner, date, marks }, font, bold);
-  return { filename: "BDG-selection-mobilier.pdf", content: bytesToBase64(await pdf.save()) };
-}
+import { verifyGatePassword } from "@/lib/security";
+import { ApiError, config, emailField } from "@/lib/server";
+import { ADMIN_EMAIL_FROM, sendSiteEmail } from "@/lib/site-email";
 
 export async function sendInvitation(body: Record<string, unknown>) {
   const email = emailField(body.email);
-  const reference = textField(body.reference, "La référence du devis", 100);
-  const maitreOuvrage = countryCode(body.maitreOuvrage);
-  if (!maitreOuvrage) throw new ApiError("Choisissez un pays proposé dans la liste.");
-  const objet = textField(body.objet, "L’objet de la prestation", 1000);
-  const { products, key } = body;
-  const available = invitationCatalogue.flatMap(category => category.products.map(product => product.id));
-  if (!Array.isArray(products) || products.length > available.length ||
-      !products.every(id => typeof id === "string" && available.includes(id)) ||
-      typeof key !== "string" || !/^[a-f0-9-]{36}$/i.test(key)) throw new ApiError("Invitation invalide.");
-  const from = maitreOuvrage === "MA" || maitreOuvrage === BDG_COUNTRY_CODE ? ADMIN_EMAIL_FROM : INTERNATIONAL_EMAIL_FROM;
-  const url = new URL(config("SITE_ORIGIN") || "https://bdg.fikraweb00.workers.dev");
-  if (url.protocol !== "https:" || url.username || url.password) throw new ApiError("L’adresse publique du site est invalide.", 503);
-  const text = [
-    "Bonjour,", "",
-    "Nous vous invitons à accéder à l’espace BDG.",
-    `Lien : ${url.origin}/`,
-    "",
-    `Référence du devis : ${reference}`,
-    `Pays : ${countryName(maitreOuvrage)}`,
-    `Objet de la prestation : ${objet}`, "",
-    "Cette invitation est confidentielle. Veuillez ne pas les transférer ni les partager.", "",
-    "L’équipe BDG",
-  ].join("\n");
-  const signer = body.signer === undefined || body.signer === "" ? undefined : textField(body.signer, "Le nom du signataire", 100);
-  if (signer && /[\u0000-\u001f\u007f]/.test(signer)) throw new ApiError("Le nom du signataire contient un caractère invalide.");
-  const attachments = products.length ? [await catalogueAttachment(products, maitreOuvrage, reference, signer)] : undefined;
+  const { key } = body;
+  if (typeof key !== "string" || !/^[a-f0-9-]{36}$/i.test(key)) throw new ApiError("Invitation invalide.");
+
+  const code = config("ACCESS_EMAIL_CODE");
+  if (!code || code.length > 128 || !await verifyGatePassword(code)) {
+    throw new ApiError("Configurez ACCESS_EMAIL_CODE avec le code d’accès actif dans le Worker Cloudflare.", 503);
+  }
+
   await sendSiteEmail({
-    from, to: email, subject: "BDG · Invitation à votre espace", text, attachments, key: `bdg/invitation/${key}`,
+    from: ADMIN_EMAIL_FROM,
+    to: email,
+    subject: "Bienvenue sur BDG · Votre invitation",
+    text: "Bonjour,\n\nL’administration BDG vous invite à découvrir son espace en ligne. Utilisez le code d’accès ci-dessous sur la page d’accueil.\n\nMerci de garder ce code confidentiel.\n\nL’équipe BDG",
+    code,
+    link: { url: "https://by-bdg.com/", label: "Accéder à BDG" },
+    key: `bdg/invitation/${key}`,
   });
 }

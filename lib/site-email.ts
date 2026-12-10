@@ -12,20 +12,21 @@ type SiteMessage = {
   text: string;
   key: string;
   link?: { url: string; label: string };
-  attachments?: { filename: string; content: string }[];
+  code?: string;
 };
 
-export async function sendSiteEmail({ key, to, link, ...message }: SiteMessage) {
+export async function sendSiteEmail({ key, to, link, code, ...message }: SiteMessage) {
   const apiKey = config("RESEND_API_KEY");
   if (!apiKey) throw new ApiError("Le service d’envoi BDG doit être configuré dans Resend.", 503);
+  const text = [message.text, ...(code ? ["Votre code d’accès : " + code] : []), ...(link ? [link.label + " : " + link.url] : [])].join("\n\n");
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json", "Idempotency-Key": key },
     body: JSON.stringify({
       ...message,
       to: [to],
-      text: link ? message.text + "\n\n" + link.label + " : " + link.url : message.text,
-      html: brandedEmail(message.subject, message.text, { link: link?.url, linkLabel: link?.label }),
+      text,
+      html: brandedEmail(message.subject, message.text, { code, link: link?.url, linkLabel: link?.label }),
     }),
     signal: AbortSignal.timeout(10000),
   }).catch(() => null);
