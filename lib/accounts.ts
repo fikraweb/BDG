@@ -1,6 +1,6 @@
 import { confirmSiteSubmission } from "@/lib/site-email";
 import { identityDocument, registrationCountry } from "@/lib/registration-review";
-import { ApiError, config, db, emailField, equal, hash, normalizedCart, phoneField, procurementField, session, textField, cityField } from "@/lib/server";
+import { ApiError, config, db, emailField, equal, hash, normalizedCart, phoneField, session, textField } from "@/lib/server";
 import { type Buyer } from "@/lib/catalog";
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -70,8 +70,6 @@ export async function registerAccount(request: Request, body: Record<string, unk
   const email = emailField(body.email);
   const country = registrationCountry(body.country);
   const proof = identityDocument(body.identityDocument);
-  const city = cityField(body.city);
-  const procurementType = procurementField(body.procurementType);
   const name = textField(body.name, "Le nom", 100);
   const phone = phoneField(body.phone);
   const keys = await rateKeys(request, email, "registration-review");
@@ -101,7 +99,7 @@ export async function registerAccount(request: Request, body: Record<string, unk
       WHERE EXISTS(SELECT 1 FROM site_settings WHERE id=? AND value=?) ON CONFLICT(id) DO UPDATE SET value=excluded.value,revision=site_settings.revision+1,updated_at=excluded.updated_at`)
       .bind(documentId, JSON.stringify(proof), now, reviewId, review),
   ] : [
-    db().prepare("INSERT INTO buyers (id,name,phone,email,city,procurement_type,created_at) VALUES (?,?,?,?,?,?,?)").bind(id, name, phone, email, city, procurementType, now),
+    db().prepare("INSERT INTO buyers (id,name,phone,email,created_at) VALUES (?,?,?,?,?)").bind(id, name, phone, email, now),
     db().prepare("INSERT INTO buyer_credentials (buyer_id,email,password_hash,created_at) VALUES (?,?,?,?)").bind(id, email, await encodePassword(password), now),
     db().prepare("INSERT INTO site_settings(id,value,revision,updated_at) VALUES (?,?,1,?),(?,?,1,?)")
       .bind(reviewId, review, now, documentId, JSON.stringify(proof), now),

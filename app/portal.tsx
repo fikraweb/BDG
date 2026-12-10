@@ -16,7 +16,6 @@ import { initializeClientVisit, endClientVisit, finishClientPage, isInternalVisi
 import type { DocumentKind } from "@/lib/document-types";
 import { arabicDocumentTitles } from "@/lib/document-arabic";
 import DocumentRequests from "@/app/document-requests";
-import CityField from "@/app/city-field";
 import AccountPanel from "@/app/account-panel";
 import BuyerMenu, { ServiceIcon } from "@/app/buyer-menu";
 import { buyerDestination, buyerPageId, buyerServiceGroups, paths } from "@/lib/buyer-navigation";
@@ -24,7 +23,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
-import { PROCUREMENT_OPTIONS } from "@/lib/procurement";
 import { type PriceQuote, type Buyer } from "@/lib/catalog";
 import type { SiteSettings, SiteStore } from "@/lib/site-types";
 import { BRAND_NAME } from "@/lib/company";
@@ -95,9 +93,6 @@ function RegistrationBackground() {
  return <video ref={video} className="registration-background" aria-hidden="true" muted playsInline loop preload="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}/>;
 }
 function Field({label,icon,children}:{label:string;icon?:React.ReactNode;children:React.ReactNode}) {return <label className="field"><span>{label}</span><span className="input-wrap">{icon&&<span className="input-icon">{icon}</span>}{children}</span></label>;}
-function ProcurementField({buyer}:{buyer:Buyer|null}) {
- return <Field label="إطار الشراء"><select className="procurement-select" name="procurementType" required defaultValue={buyer?.procurementType||""}><option value="" disabled>اختر إطار الشراء</option>{Object.entries(PROCUREMENT_OPTIONS).map(([value])=><option value={value} key={value}>{value==="marches"?"صفقات":"سند طلب"}</option>)}</select></Field>;
-}
 export default function Portal({initialScreen,initialAccountMode="signup",initialSettings,initialDocumentKind=null}:{initialDocumentKind?:DocumentKind|null;initialScreen:string;initialAccountMode?:"signup"|"signin";initialSettings:SiteSettings}) {
  const [accountOpen,setAccountOpen]=useState(false),[documentKind,setDocumentKind]=useState<DocumentKind|null>(initialDocumentKind);
  const [store,setStore]=useState<SiteStore>({settings:initialSettings,products:[]});
@@ -241,8 +236,6 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
   <Field label="البريد الإلكتروني" icon={<Mail size={18}/>}><input name="email" type="email" required maxLength={254} autoComplete={accountMode==="signin"?"username":"email"} placeholder="vous@organisme.ma" defaultValue={buyer?.email||""} readOnly={accountMode==="signup"&&!!buyer}/></Field>
   {accountMode==="signup"&&<label className="field">البلد<CountrySelect language="ar"/></label>}
   </div>
-  {accountMode==="signup"&&<ProcurementField buyer={buyer}/>}
-  {accountMode==="signup"&&<CityField language="ar" defaultValue={buyer?.city||""}/>}
   {accountMode==="signup"&&<label className="field registration-identity">إثبات الهوية
     <input name="identityDocument" type="file" accept="application/pdf,image/jpeg,image/png" required aria-describedby="registration-identity-note"/>
     <small id="registration-identity-note">بطاقة وطنية أو إثبات آخر بصيغة PDF أو JPG أو PNG حتى 1 ميغابايت. الإدارة فقط يمكنها الاطلاع عليه.</small>
