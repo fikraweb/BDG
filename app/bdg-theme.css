@@ -2096,3 +2096,53 @@ body:has(.buyer-workspace) [data-slot="dialog-content"].remise-intro-dialog {
   .bdg-category-gallery li:hover { transform: translateY(-4px); box-shadow: 0 16px 30px #6b49253b; }
 }
 @keyframes bdg-category-light { to { transform: translate3d(5%, -4%, 0) scale(1.08); } }
+
+.bdg-arabic-portal .access-strip.bdg-identity-strip {
+  width: 100%;
+  color: #4a2d17;
+  background: linear-gradient(100deg, #d8ae72, #fff2d7 55%, #dbb37b);
+  border-block: 1px solid #b98a50;
+}
+
+.bdg-identity-strip .access-strip-track {
+  animation-duration: 64s;
+}
+
+.bdg-identity-strip .access-strip-item {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: clamp(.78rem, 1.6vw, .94rem);
+  font-weight: 700;
+}
+
+.bdg-identity-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 11px;
+}
+
+.bdg-identity-item + .bdg-identity-item { border-inline-start: 1px solid #9a6c4266; }
+
+.bdg-identity-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 28px;
+  border-radius: 5px;
+}
+
+.bdg-identity-icon img { width: 100%; height: 100%; object-fit: contain; }
+.bdg-identity-icon.bdg-blue-flag img { width: 78%; height: 68%; }
+
+@media (hover: hover) {
+  .bdg-identity-strip:hover .access-strip-track { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bdg-arabic-portal .access-strip.bdg-identity-strip { max-height: none !important; }
+  .bdg-identity-strip .access-strip-item { flex-wrap: wrap; justify-content: center; white-space: normal; }
+  .bdg-identity-strip .bdg-identity-item { padding-block: 3px; }
+}

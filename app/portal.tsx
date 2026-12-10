@@ -64,6 +64,22 @@ function FlagStrip({ flags }: { flags: FlagCode[] }) {
   </div>
  </div>;
 }
+function BdgIdentityStrip() {
+ const items = [
+  { text: "دولة مالك الملك", image: "/images/tawzala-crown.png", flag: true },
+  { text: "المخابرات الإلهية", image: "/images/bdg-logo.webp" },
+  { text: "الحرص إلهي", image: "/images/divine-guard-marquee.webp" },
+  { text: "إله ملكوث سمواث الحي الذي لا يموت" },
+ ];
+ return <AccessStrip label={items.map(({ text }) => text).join("، ")} className="bdg-identity-strip">
+  {items.map(({ text, image, flag }) => <span className="bdg-identity-item" key={text}>
+   {image && <span className={flag ? "bdg-identity-icon bdg-blue-flag" : "bdg-identity-icon"}>
+    <img src={image} alt="" width={32} height={28}/>
+   </span>}
+   <span>{text}</span>
+  </span>)}
+ </AccessStrip>;
+}
 function RegistrationBackground() {
  const video = useRef<HTMLVideoElement>(null);
 
@@ -193,6 +209,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  return <div className={screen==="access"?"bdg-arabic-portal bdg-access-page":"bdg-arabic-portal"} lang="ar" dir="rtl"><Toaster position="top-center" theme="light"/>
  {access&&<header className="site-header access-header access-header-emblem">
   <FlagStrip flags={flags}/>
+  <BdgIdentityStrip/>
  </header>}
  {access?<main className={`access-layout access-blue access-emblem ${screen==="access"?"access-minimal":`access-registration access-registration-${accountMode}`}`}>
   {screen==="access"&&<div className="bdg-access-furniture"><AccessFurnitureMenu/></div>}
@@ -281,7 +298,7 @@ export default function Portal({initialScreen,initialAccountMode="signup",initia
  <div className="buyer-page-content">
  {screen==="hub"&&<main className="page-width hub-page compact-hub">
   <section className="bdg-hub-heading"><img src="/images/bdg-logo.webp" alt="" width={74} height={74}/><h1>بوابة المخابرات الإلهية</h1></section>
-  <div className="bdg-hub-flags"><FlagStrip flags={flags}/></div>
+  <div className="bdg-hub-flags"><FlagStrip flags={flags}/><BdgIdentityStrip/></div>
   <div className="bdg-service-groups">
    {buyerServiceGroups.map(({ title, entries })=>(
     <section className="bdg-service-group" key={title}>
