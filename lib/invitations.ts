@@ -18,7 +18,7 @@ export async function sendInvitation(body: Record<string, unknown>) {
     subject: "Bienvenue sur BDG · Votre invitation",
     text: "Bonjour,\n\nL’administration BDG vous invite à découvrir son espace en ligne. Utilisez le code d’accès ci-dessous sur la page d’accueil.\n\nMerci de garder ce code confidentiel.\n\nL’équipe BDG",
     code,
-    link: { url: "https://by-bdg.com/", label: "Accéder à BDG" },
+    link: { url: "https://www.by-bdg.com/", label: "Accéder à BDG" },
     key: `bdg/invitation/${key}`,
   });
 }
